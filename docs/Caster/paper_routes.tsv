@@ -1,0 +1,59 @@
+# The routes of the proofs of CASTER (Zhang, Nielsen, Mirarab, Science 387 (2025) eadk9688, with its
+# Supplementary Materials): which results each claim rests on.
+# Columns: label, environment, the paper proves it (1/0), results used.
+# The paper has no TeX source: the rows are written by hand from the published text (First Release)
+# and the supplement. The labels are this formalization's: `main:` the running text of the paper,
+# `supp:` that of the supplement, `eq:Sn` the supplement's equation Sn, `eq:1` the paper's Eq. 1,
+# `fig1b:`, `fig1c:`, `figS1:` claims in figures and captions, `thm1`, `thm2`, `lem1`, `rem1`,
+# `rem2`, `prop1`, `prop2` the numbered results. A claim stated without an argument has 0.
+# Rows prefixed with another repository's id are results of that repository restated in
+# Caster/External/ (lean4-astral); `kemenysnell:` rows are cited results formalized here.
+astral:thm2:quartet	claim	0
+kemenysnell:thm6.3.2	theorem	0
+main:msc-quartet	claim	0	astral:thm2:quartet
+eq:1	definition	0
+main:jc69-informative	claim	0
+main:f84-signs	claim	0
+main:lm-seven	claim	0	lem1
+main:lm1-tn93	claim	0	rem1
+main:f81-k81	claim	0
+main:complexity	claim	0
+main:alg2	claim	0
+main:greedy-infinite	claim	0	thm2
+main:no-ils-same	claim	0	prop2
+fig1b:example	example	0
+fig1b:ae-cd	example	0
+fig1c:example	example	0
+figS1:zero	claim	0
+figS1:minus-one	claim	0
+figS1:equal	claim	0
+figS1:half	claim	0
+figS1:unique	claim	0
+rem1	remark	0
+lem1	lemma	1	kemenysnell:thm6.3.2
+supp:lm23-lumpable	claim	0	kemenysnell:thm6.3.2
+supp:lm1-params	claim	0
+supp:multi-site	claim	1	prop1
+supp:hudson	claim	1	thm1
+supp:S7	claim	0
+supp:S8	claim	0
+supp:S9	claim	0
+supp:S10	claim	0
+supp:alg1	claim	0	supp:S7
+supp:stack	claim	0
+supp:lowmem	claim	0
+supp:dac	claim	0
+thm1:premises	claim	0
+thm1	theorem	1	prop1,thm1:premises
+prop1	proposition	1	prop2
+prop2	proposition	1	eq:S22,eq:S30,eq:S33,eq:S35,lem1,eq:S44,eq:S45
+eq:S22	equation	0
+eq:S30	equation	1	eq:S22
+eq:S33	equation	1	eq:S35
+eq:S35	equation	0
+eq:S44	equation	1	lem1
+eq:S45	equation	1	lem1
+eq:S47	equation	0	lem1
+eq:S48	equation	1	eq:S47
+thm2	theorem	1	thm1
+main:pair-sum	claim	0	prop2

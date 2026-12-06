@@ -1,0 +1,4 @@
+# Differences between the routes of the Lean proofs and those of the paper's proofs
+# (docs/Caster/paper_routes.tsv), each with its reason. Columns: label, difference (-X: the paper's
+# proof cites X and the Lean proof does not use it; +X: the Lean proof uses X, which the paper's
+# argument does not reach), reason.
