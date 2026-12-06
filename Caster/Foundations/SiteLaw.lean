@@ -136,15 +136,14 @@ private theorem siteLaw_sum_leaf_indicator (S : Finset X) (y : S → α) (t : Fi
     refine (prod_eq_zero (mem_univ a.1) ?_).symm
     simp [siteLaw_restrictEv, a.2, ha]
 
-set_option linter.unusedVariables false in
 /-- **Marginalization.** For a stationary `π` and a rate matrix `Q`, summing the pattern law over
 the states of the leaves outside `S` gives the pattern law on the induced tree on `S`. By the
 pruning recursion: the subtrees with no leaf in `S` carry no evidence since the rows of the
 transition matrices sum to one, a chain of clusters with the same trace on `S` acts as one edge of
 the summed length (Chapman–Kolmogorov), and the edges above the smallest cluster containing `S`
-leave `π` unchanged (stationarity). The lengths need not be nonnegative. -/
+leave `π` unchanged (stationarity). -/
 theorem treePatternProb_marginal {H : Finset (Finset X)} (hH : IsHierarchy H)
-    {len : Finset X → ℝ} (hlen : ∀ A ∈ H, 0 ≤ len A) {π : α → ℝ} {Q : Matrix α α ℝ}
+    {len : Finset X → ℝ} {π : α → ℝ} {Q : Matrix α α ℝ}
     (hQ : IsRateMatrix Q) (hπ : IsStationary π Q) (S : Finset X) (hS : S.Nonempty)
     (y : S → α) :
     ∑ x : X → α with ∀ a : S, x a = y a, treePatternProb H len π Q x =
@@ -536,17 +535,14 @@ private theorem siteLaw_quartet_core [Inhabited α] {H : Finset (Finset X)}
     rw [hula, hulb, hulc, huld, hulab]
     exact siteLaw_quartet_caterpillar hrev _ _ _ _ _ _ _ _ _ _
 
-set_option linter.unusedVariables false in
-/-- **The pulley principle on four leaves.** For a reversible `Q` with stationary `π`, the
-pattern law on a rooted binary tree on the four leaves `a, b, c, d` whose unrooted topology is
-`ab|cd` is `quartetPatternProb` with the unrooted lengths of its pendant edges and of its internal
-edge: it does not depend on where the root is. The root is on the internal edge or on a pendant
-edge; in each case the pruning recursion computes the law, detailed balance moves the root to the
-node of `a` and `b`, and Chapman–Kolmogorov merges the two edges at the root. Reversibility alone
-is used. -/
+/-- **The pulley principle on four leaves.** For `Q` reversible with respect to `π`, the pattern
+law on a rooted binary tree on the four leaves `a, b, c, d` whose unrooted topology is `ab|cd` is
+`quartetPatternProb` with the unrooted lengths of its pendant edges and of its internal edge: it
+does not depend on where the root is. The root is on the internal edge or on a pendant edge; in
+each case the pruning recursion computes the law, detailed balance moves the root to the node of
+`a` and `b`, and Chapman–Kolmogorov merges the two edges at the root. -/
 theorem treePatternProb_quartet {H : Finset (Finset X)} (hH : IsBinaryHierarchy H)
-    {len : Finset X → ℝ} {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
-    (hπ : IsStationary π Q) (hrev : IsReversible π Q) {a b c d : X}
+    {len : Finset X → ℝ} {π : α → ℝ} {Q : Matrix α α ℝ} (hrev : IsReversible π Q) {a b c d : X}
     (hX : (univ : Finset X) = {a, b, c, d}) (hd : [a, b, c, d].Nodup)
     (hab : {a, b} ∈ unroot H) (x : X → α) :
     treePatternProb H len π Q x =

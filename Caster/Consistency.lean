@@ -1089,7 +1089,7 @@ variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 theorem cons_isPulley_site {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
     (hπ : IsStationary π Q) (hrev : IsReversible π Q) :
     cons_IsPulley Y (fun H len x => treePatternProb H len π Q x) (quartetPatternProb π Q) :=
-  fun _ _ hH _ _ _ _ hX hd hab x => treePatternProb_quartet hH hQ hπ hrev hX hd hab x
+  fun _ _ hH _ _ _ _ hX hd hab x => treePatternProb_quartet hH hrev hX hd hab x
 
 /-- **The pulley principle for a pair of sites.** -/
 theorem cons_isPulley_pair {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
@@ -1097,8 +1097,7 @@ theorem cons_isPulley_pair {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRate
     cons_IsPulley Y (fun H len x => treePairProb H len π Q x) (quartetPairProb π Q) := by
   intro H len hH a b c d hX hd hab x
   simp only [treePairProb, quartetPairProb]
-  rw [treePatternProb_quartet hH hQ hπ hrev hX hd hab,
-    treePatternProb_quartet hH hQ hπ hrev hX hd hab]
+  rw [treePatternProb_quartet hH hrev hX hd hab, treePatternProb_quartet hH hrev hX hd hab]
 
 /-- The unrooted lengths of a tree with nonnegative lengths are nonnegative. -/
 theorem cons_unrootedLen_nonneg {H : Finset (Finset Y)} {len : Finset Y → ℝ}
@@ -1119,7 +1118,7 @@ theorem cons_siteLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
       ({a', b'} : Finset Y) ∈ unroot H →
       (∀ x, 0 ≤ treePatternProb H len π Q x) ∧ ∑ x, treePatternProb H len π Q x = 1 := by
     intro a' b' c' d' hX' hd' h
-    have e := fun x => treePatternProb_quartet (len := len) hH hQ hπs hrev hX' hd' h x
+    have e := fun x => treePatternProb_quartet (len := len) hH hrev hX' hd' h x
     refine ⟨fun x => ?_, ?_⟩
     · rw [e]
       exact cons_quartetPatternProb_nonneg hπ0 hQ (hu _) (hu _) (hu _) (hu _) (hu _) _ _ _ _
@@ -1243,24 +1242,16 @@ theorem cons_treePatternProb_sum [Nonempty Z] {H : Finset (Finset Z)} (hH : IsHi
     {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q) (hπs : IsStationary π Q) (hπ1 : ∑ i, π i = 1) :
     ∑ x, treePatternProb H len π Q x = 1 := by
   obtain ⟨z0⟩ := ‹Nonempty Z›
-  set len' : Finset Z → ℝ := fun A => if A = univ then 0 else len A with hlen'_def
-  have hcong : ∀ x, treePatternProb H len π Q x = treePatternProb H len' π Q x :=
-    cons_treePatternProb_congr (fun A _ hA => by simp [len', hA]) π Q
-  have hlen' : ∀ A ∈ H, 0 ≤ len' A := fun A hA => by
-    by_cases hAu : A = univ
-    · simp [len', hAu]
-    · simpa [len', hAu] using hlen A hA hAu
   set S : Finset Z := {z0}
   have hS : S.Nonempty := singleton_nonempty z0
   let _ : Unique S := ⟨⟨⟨z0, mem_singleton_self z0⟩⟩, fun z => Subtype.ext (mem_singleton.1 z.2)⟩
-  have hfib : ∑ x, treePatternProb H len' π Q x =
-      ∑ y : S → α, ∑ x : Z → α with ∀ a : S, x a = y a, treePatternProb H len' π Q x := by
+  have hfib : ∑ x, treePatternProb H len π Q x =
+      ∑ y : S → α, ∑ x : Z → α with ∀ a : S, x a = y a, treePatternProb H len π Q x := by
     rw [← Finset.sum_fiberwise univ (fun x : Z → α => fun a : S => x a)]
     refine sum_congr rfl fun y _ => ?_
     congr 1
-  simp_rw [hcong]
   rw [hfib]
-  simp_rw [treePatternProb_marginal hH hlen' hQ hπs S hS,
+  simp_rw [treePatternProb_marginal hH hQ hπs S hS,
     cons_treePatternProb_unique (hH.restrict S hS)]
   exact (Fintype.sum_equiv (Equiv.funUnique S α) _ π (fun y => rfl)).trans hπ1
 
@@ -1358,28 +1349,15 @@ theorem cons_sum_restrict_site {H : Finset (Finset Z)} (hH : IsHierarchy H) {len
     (f : (T → α) → ℝ) :
     ∑ x : Z → α, treePatternProb H len π Q x * f (fun a : T => x a) =
       ∑ y : T → α, treePatternProb (restrictClusters T H) (restrictLen H len T) π Q y * f y := by
-  set len' : Finset Z → ℝ := fun A => if A = univ then 0 else len A
-  have hcong : ∀ x, treePatternProb H len π Q x = treePatternProb H len' π Q x :=
-    cons_treePatternProb_congr (fun A _ hA => by simp [len', hA]) π Q
-  have hlen' : ∀ A ∈ H, 0 ≤ len' A := fun A hA => by
-    by_cases hAu : A = univ
-    · simp [len', hAu]
-    · simpa [len', hAu] using hlen A hA hAu
-  have hrl : restrictLen H len T = restrictLen H len' T := by
-    funext C
-    unfold restrictLen
-    refine sum_congr rfl fun A hA => ?_
-    simp [len', (mem_filter.1 hA).2.1]
-  simp_rw [hcong]
-  rw [hrl, ← Finset.sum_fiberwise univ (fun x : Z → α => fun a : T => x a)]
+  rw [← Finset.sum_fiberwise univ (fun x : Z → α => fun a : T => x a)]
   refine sum_congr rfl fun y _ => ?_
-  have h1 : ∑ x ∈ univ with (fun a : T => x a) = y, treePatternProb H len' π Q x *
+  have h1 : ∑ x ∈ univ with (fun a : T => x a) = y, treePatternProb H len π Q x *
       f (fun a : T => x a) =
-      (∑ x ∈ univ with (fun a : T => x a) = y, treePatternProb H len' π Q x) * f y := by
+      (∑ x ∈ univ with (fun a : T => x a) = y, treePatternProb H len π Q x) * f y := by
     rw [sum_mul]
     refine sum_congr rfl fun x hx => ?_
     rw [(mem_filter.1 hx).2]
-  rw [h1, ← treePatternProb_marginal hH hlen' hQ hπs T hT y]
+  rw [h1, ← treePatternProb_marginal hH hQ hπs T hT y]
   congr 2
 
 /-- The same for the law of a pair of sites. -/
