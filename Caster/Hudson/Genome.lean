@@ -62,102 +62,6 @@ namespace Caster.Hudson
 
 variable {X : Type*} [Fintype X] [DecidableEq X] {Ω' : Type*} [MeasurableSpace Ω']
 
-/-! ### Measure theory -/
-
-/-- A finite product of measurable families of finite measures is measurable. -/
-private theorem measurable_measure_pi {α : Type*} [MeasurableSpace α] {ι : Type*} [Fintype ι]
-    {β : ι → Type*} [∀ i, MeasurableSpace (β i)] {κ : ∀ i, α → Measure (β i)}
-    [∀ i a, IsFiniteMeasure (κ i a)] (hκ : ∀ i, Measurable (κ i)) :
-    Measurable fun a => Measure.pi fun i => κ i a := by
-  refine Measurable.measure_of_isPiSystem generateFrom_pi.symm isPiSystem_pi ?_ ?_
-  · rintro _ ⟨t, ht, rfl⟩
-    simp_rw [Measure.pi_pi]
-    exact Finset.measurable_prod _ fun i _ => (Measure.measurable_coe (ht i trivial)).comp (hκ i)
-  · simp_rw [Measure.pi_univ]
-    exact Finset.measurable_prod _ fun i _ =>
-      (Measure.measurable_coe MeasurableSet.univ).comp (hκ i)
-
-/-- The product of two measurable families of finite measures is measurable. -/
-private theorem measurable_measure_prod {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] {κ : α → Measure β} {η : α → Measure γ} [∀ a, IsFiniteMeasure (κ a)]
-    [∀ a, IsFiniteMeasure (η a)] (hκ : Measurable κ) (hη : Measurable η) :
-    Measurable fun a => (κ a).prod (η a) := by
-  refine Measurable.measure_of_isPiSystem generateFrom_prod.symm isPiSystem_prod ?_ ?_
-  · rintro _ ⟨t, ht, u, hu, rfl⟩
-    simp_rw [Measure.prod_prod]
-    exact ((Measure.measurable_coe ht).comp hκ).mul ((Measure.measurable_coe hu).comp hη)
-  · simp_rw [← Set.univ_prod_univ, Measure.prod_prod]
-    exact ((Measure.measurable_coe MeasurableSet.univ).comp hκ).mul
-      ((Measure.measurable_coe MeasurableSet.univ).comp hη)
-
-/-- Binding a product measure: first the left coordinate, then the right one. -/
-private theorem prod_bind_eq {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
-    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) [SFinite ν] {F : α × β → Measure γ}
-    (hF : Measurable F) : (μ.prod ν).bind F = μ.bind fun a => ν.bind fun b => F (a, b) := by
-  have hF' : Measurable fun a => ν.bind fun b => F (a, b) :=
-    Measurable.measurable_bind_left (f := fun a b => F (a, b)) hF
-  ext S hS
-  rw [Measure.bind_apply hS hF.aemeasurable, Measure.bind_apply hS hF'.aemeasurable,
-    lintegral_prod (fun z => F z S) ((Measure.measurable_coe hS).comp hF).aemeasurable]
-  refine lintegral_congr fun a => ?_
-  rw [Measure.bind_apply hS (f := fun b => F (a, b)) (hF.comp measurable_prodMk_left).aemeasurable]
-
-/-- Two coordinates `i ≠ j` of a product of probability measures are independent. -/
-private theorem pi_map_pair {ι : Type*} [Fintype ι] {β : Type*} [MeasurableSpace β]
-    {μ : ι → Measure β} [∀ i, IsProbabilityMeasure (μ i)] {i j : ι} (hij : i ≠ j) :
-    (Measure.pi μ).map (fun g => (g i, g j)) = (μ i).prod (μ j) := by
-  have h := (iIndepFun_pi (μ := μ) (X := fun _ => id) fun _ => aemeasurable_id).indepFun hij
-  rw [(indepFun_iff_map_prod_eq_prod_map_map (measurable_pi_apply i).aemeasurable
-    (measurable_pi_apply j).aemeasurable).1 h, (measurePreserving_eval μ i).map_eq,
-    (measurePreserving_eval μ j).map_eq]
-
-/-- **Expectations of a function with values in `[0, 1]` under two close laws.** If two
-probability measures are within `ε` of each other on every measurable set, the integrals of a
-measurable function with values in `[0, 1]` almost everywhere differ by at most `ε`. -/
-private theorem abs_lintegral_toReal_sub_le {Y : Type*} [MeasurableSpace Y] {P Q : Measure Y}
-    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {ε : ℝ}
-    (hPQ : ∀ s, MeasurableSet s → |P.real s - Q.real s| ≤ ε) {f : Y → ℝ≥0∞} (hf : Measurable f)
-    (hfP : ∀ᵐ y ∂P, f y ≤ 1) (hfQ : ∀ᵐ y ∂Q, f y ≤ 1) :
-    |(∫⁻ y, f y ∂P).toReal - (∫⁻ y, f y ∂Q).toReal| ≤ ε := by
-  set g : Y → ℝ := fun y => (min (f y) 1).toReal with hg_def
-  have hg : Measurable g := (hf.min measurable_const).ennreal_toReal
-  have hg0 : ∀ y, 0 ≤ g y := fun y => ENNReal.toReal_nonneg
-  have hg1 : ∀ y, g y ≤ 1 := fun y => by
-    simpa using ENNReal.toReal_mono ENNReal.one_ne_top (min_le_right (f y) 1)
-  have key : ∀ R : Measure Y, (∀ᵐ y ∂R, f y ≤ 1) → (∫⁻ y, f y ∂R).toReal = ∫ y, g y ∂R := by
-    intro R hR
-    rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hg.aestronglyMeasurable]
-    congr 1
-    refine lintegral_congr_ae ?_
-    filter_upwards [hR] with y hy
-    change f y = ENNReal.ofReal (min (f y) 1).toReal
-    rw [min_eq_left hy, ENNReal.ofReal_toReal (ne_top_of_le_ne_top ENNReal.one_ne_top hy)]
-  have hgi : ∀ R : Measure Y, IsProbabilityMeasure R → Integrable g R := fun R _ =>
-    Integrable.of_bound hg.aestronglyMeasurable 1
-      (ae_of_all _ fun y => by rw [Real.norm_eq_abs, abs_of_nonneg (hg0 y)]; exact hg1 y)
-  have h := abs_integral_sub_le_of_abs_measureReal_sub_le hPQ (hg.sub_const (1 / 2))
-    (M := 1 / 2) (by norm_num) fun y => abs_le.2 ⟨by linarith [hg0 y], by linarith [hg1 y]⟩
-  rw [integral_sub (hgi P inferInstance) (integrable_const _),
-    integral_sub (hgi Q inferInstance) (integrable_const _), integral_const, integral_const,
-    probReal_univ, probReal_univ, sub_sub_sub_cancel_right] at h
-  rw [key P hfP, key Q hfQ]
-  linarith
-
-/-- **A kernel of mass at most one sends close laws to close laws**: if two probability measures
-are within `ε` of each other on every measurable set, and the measurable kernel `κ` has mass at
-most one almost everywhere under both, the two laws bound with `κ` are within `ε` of each other on
-every measurable set. -/
-private theorem abs_bind_real_sub_le {Y Z : Type*} [MeasurableSpace Y] [MeasurableSpace Z]
-    {P Q : Measure Y} [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {ε : ℝ}
-    (hPQ : ∀ s, MeasurableSet s → |P.real s - Q.real s| ≤ ε) {κ : Y → Measure Z}
-    (hκ : Measurable κ) (hκP : ∀ᵐ y ∂P, κ y Set.univ ≤ 1) (hκQ : ∀ᵐ y ∂Q, κ y Set.univ ≤ 1)
-    {S : Set Z} (hS : MeasurableSet S) :
-    |(P.bind κ).real S - (Q.bind κ).real S| ≤ ε := by
-  simp only [measureReal_def, Measure.bind_apply hS hκ.aemeasurable]
-  exact abs_lintegral_toReal_sub_le hPQ ((Measure.measurable_coe hS).comp hκ)
-    (hκP.mono fun y hy => (measure_mono (Set.subset_univ S)).trans hy)
-    (hκQ.mono fun y hy => (measure_mono (Set.subset_univ S)).trans hy)
-
 /-! ### The law of the data of a genome -/
 
 /-- **The law of the data of a site** with the genealogy `T` and the parameters `ω'`: the
@@ -195,12 +99,18 @@ def profileSuLength (σ : SpeciesTree X) (ρ : MSCRateField X) (P : TreeProfile 
     ℝ :=
   ∫ h in P.2 C..TimedTree.parentHeightOf P.1 P.2 C, ρ (mscBranchAt σ C h) h
 
+/-- The site pattern law on a timed tree with the profile `a.1`, with its SU lengths for the rate
+field `ρ a.2`, from the frequencies `π a.2` and the rate matrix `Q a.2`. -/
+def profilePatternProb (σ : SpeciesTree X) (ρ : Ω' → MSCRateField X) (π : Ω' → Nucleotide → ℝ)
+    (Q : Ω' → Matrix Nucleotide Nucleotide ℝ) (a : TreeProfile X × Ω') (x : X → Nucleotide) : ℝ :=
+  treePatternProb a.1.1.2 (profileSuLength σ (ρ a.2) a.1) (π a.2) (Q a.2) x
+
 /-- The law of the data of a site whose genealogy has the profile `a.1`, with the parameters
 `a.2`: `siteLaw` read through the profile (`siteLaw_eq_profileSiteLaw`). -/
 def profileSiteLaw (σ : SpeciesTree X) (ρ : Ω' → MSCRateField X) (s : Ω' → SiteScheme)
     (a : TreeProfile X × Ω') : Measure (Ω' × (X → Nucleotide)) :=
-  (Measure.dirac a.2).prod (patternMeasure fun x =>
-    treePatternProb a.1.1.2 (profileSuLength σ (ρ a.2) a.1) (s a.2).π (s a.2).Q x)
+  (Measure.dirac a.2).prod
+    (patternMeasure (profilePatternProb σ ρ (fun ω => (s ω).π) (fun ω => (s ω).Q) a))
 
 instance _root_.Caster.isFiniteMeasure_patternMeasure {α : Type*} [Fintype α] [MeasurableSpace α]
     (p : α → ℝ) : IsFiniteMeasure (patternMeasure p) :=
@@ -234,6 +144,21 @@ theorem parentHeightOf_profile (T : TimedTree X) (C : Finset X) :
   simp only [TimedTree.profile, TimedTree.shape, Set.mem_ofPred_eq] at hD ⊢
   simp only [hD.1, ↓reduceIte]
 
+omit [MeasurableSpace Ω'] in
+/-- **The site pattern law on a timed tree reads its profile only.** -/
+theorem profilePatternProb_profile (σ : SpeciesTree X) (ρ : Ω' → MSCRateField X)
+    (π : Ω' → Nucleotide → ℝ) (Q : Ω' → Matrix Nucleotide Nucleotide ℝ) (T : TimedTree X)
+    (ω' : Ω') (x : X → Nucleotide) :
+    profilePatternProb σ ρ π Q (T.profile, ω') x =
+      sitePatternProb (mscSuGeneTree σ (ρ ω') T) (π ω') (Q ω') x := by
+  unfold profilePatternProb sitePatternProb
+  refine treePatternProb_congr_len (fun C hC => ?_) _ _ x
+  change profileSuLength σ (ρ ω') T.profile C = mscSuLength σ (ρ ω') T C
+  unfold mscSuLength profileSuLength
+  rw [parentHeightOf_profile]
+  congr 1
+  simp only [TimedTree.profile, show C ∈ T.tree.clusters from hC, ↓reduceIte]
+
 /-- **The law of the data of a site reads the profile of its genealogy only.** -/
 theorem siteLaw_eq_profileSiteLaw (σ : SpeciesTree X) (ρ : Ω' → MSCRateField X)
     (s : Ω' → SiteScheme) (T : TimedTree X) (ω' : Ω') :
@@ -241,43 +166,47 @@ theorem siteLaw_eq_profileSiteLaw (σ : SpeciesTree X) (ρ : Ω' → MSCRateFiel
   unfold siteLaw profileSiteLaw
   congr 2
   funext x
-  refine treePatternProb_congr_len (fun C hC => ?_) _ _ x
-  change mscSuLength σ (ρ ω') T C = profileSuLength σ (ρ ω') T.profile C
-  unfold mscSuLength profileSuLength
-  rw [parentHeightOf_profile]
-  congr 1
-  simp only [TimedTree.profile, show C ∈ T.tree.clusters from hC, ↓reduceIte]
+  exact (profilePatternProb_profile σ ρ (fun ω => (s ω).π) (fun ω => (s ω).Q) T ω' x).symm
+
+/-- The site pattern law is a measurable function of the profile of the tree and of the
+parameters. -/
+theorem measurable_profilePatternProb (σ : SpeciesTree X) {ρ : Ω' → MSCRateField X}
+    (hρ : ∀ D, Measurable fun p : Ω' × ℝ => ρ p.1 D p.2) {π : Ω' → Nucleotide → ℝ}
+    (hπ : ∀ a, Measurable fun ω => π ω a) {Q : Ω' → Matrix Nucleotide Nucleotide ℝ}
+    (hQ : ∀ a b, Measurable fun ω => Q ω a b) (x : X → Nucleotide) :
+    Measurable fun a => profilePatternProb σ ρ π Q a x := by
+  refine measurable_of_countable_fibers (N := fun a : TreeProfile X × Ω' => a.1.1)
+    (g := fun sh a => treePatternProb sh.2 (profileSuLength σ (ρ a.2) (sh, a.1.2)) (π a.2)
+      (Q a.2) x)
+    (fun sh => measurable_fst.fst (measurableSet_singleton sh)) fun sh => ?_
+  refine measurable_treePatternProb sh.2 (fun C => ?_) (fun a => (hπ a).comp measurable_snd)
+    (fun a b => (hQ a b).comp measurable_snd) x
+  exact (measurable_intervalIntegral_prod (g := fun ω' h => ρ ω' (mscBranchAt σ C h) h)
+    (measurable_pi_apply C) (TimedTree.measurable_parentHeightOf sh C)
+    (measurable_rate_mscBranchAt σ C hρ)).comp
+      (measurable_snd.comp measurable_fst |>.prodMk measurable_snd)
+
+/-- The law of the parameters and of a pattern with a measurable law is a measurable kernel. -/
+theorem measurable_dirac_prod_patternMeasure {A α : Type*} [MeasurableSpace A] [Fintype α]
+    [MeasurableSpace α] {P : A × Ω' → α → ℝ} (hP : ∀ x, Measurable fun a => P a x) :
+    Measurable fun a : A × Ω' => (Measure.dirac a.2).prod (patternMeasure (P a)) := by
+  have hf : Measurable fun e : (A × Ω') × α => (e.1.2, e.2) :=
+    (measurable_snd.comp measurable_fst).prodMk measurable_snd
+  have h : (fun a : A × Ω' => (Measure.dirac a.2).prod (patternMeasure (P a))) =
+      fun a => ((Measure.dirac a).prod (patternMeasure (P a))).map fun e => (e.1.2, e.2) := by
+    funext a
+    rw [Measure.dirac_prod, Measure.dirac_prod, Measure.map_map hf measurable_prodMk_left]
+    rfl
+  rw [h]
+  exact (Measure.measurable_map _ hf).comp (measurable_dirac_prod_sum_dirac hP)
 
 /-- The law of the data of a site is a measurable function of the profile of its genealogy and of
 its parameters. -/
 theorem measurable_profileSiteLaw (σ : SpeciesTree X) {ν : Measure Ω'}
     {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme} (hρ : IsRateLaw ν ρ)
-    (hs : IsSiteSchemeLaw s) : Measurable (profileSiteLaw σ ρ s) := by
-  have hv : ∀ x : X → Nucleotide, Measurable fun a : TreeProfile X × Ω' =>
-      treePatternProb a.1.1.2 (profileSuLength σ (ρ a.2) a.1) (s a.2).π (s a.2).Q x := by
-    intro x
-    refine measurable_of_countable_fibers (N := fun a : TreeProfile X × Ω' => a.1.1)
-      (g := fun sh a => treePatternProb sh.2 (profileSuLength σ (ρ a.2) (sh, a.1.2)) (s a.2).π
-        (s a.2).Q x)
-      (fun sh => measurable_fst.fst (measurableSet_singleton sh)) fun sh => ?_
-    refine measurable_treePatternProb sh.2 (fun C => ?_)
-      (fun a => (hs.measurable_π a).comp measurable_snd)
-      (fun a b => (hs.measurable_Q a b).comp measurable_snd) x
-    exact (measurable_intervalIntegral_prod (g := fun ω' h => ρ ω' (mscBranchAt σ C h) h)
-      (measurable_pi_apply C) (TimedTree.measurable_parentHeightOf sh C)
-      (measurable_rate_mscBranchAt σ C hρ.measurable)).comp
-        (measurable_snd.comp measurable_fst |>.prodMk measurable_snd)
-  have hf : Measurable fun e : (TreeProfile X × Ω') × (X → Nucleotide) => (e.1.2, e.2) :=
-    (measurable_snd.comp measurable_fst).prodMk measurable_snd
-  have h : profileSiteLaw σ ρ s = fun a => ((Measure.dirac a).prod (patternMeasure fun x =>
-      treePatternProb a.1.1.2 (profileSuLength σ (ρ a.2) a.1) (s a.2).π (s a.2).Q x)).map
-        fun e => (e.1.2, e.2) := by
-    funext a
-    rw [profileSiteLaw, Measure.dirac_prod, Measure.dirac_prod,
-      Measure.map_map hf measurable_prodMk_left]
-    rfl
-  rw [h]
-  exact (Measure.measurable_map _ hf).comp (measurable_dirac_prod_sum_dirac hv)
+    (hs : IsSiteSchemeLaw s) : Measurable (profileSiteLaw σ ρ s) :=
+  measurable_dirac_prod_patternMeasure
+    (measurable_profilePatternProb σ hρ.measurable hs.measurable_π hs.measurable_Q)
 
 /-- The clusters and heights of the gene tree of the multispecies coalescent are a measurable
 function of the sources. -/
@@ -301,28 +230,45 @@ private theorem profileLaw_prod (σ : SpeciesTree X) (ν : Measure Ω') [SFinite
   rw [Measure.map_id] at h
   exact h
 
+/-- **The pattern law is almost surely a probability law** on the profile of the gene tree of the
+multispecies coalescent, for a GTR model and a positive rate field drawn from `ν`: the gene tree is
+almost surely a binary tree with nonnegative SU lengths. -/
+theorem ae_profilePatternProb (σ : SpeciesTree X) {ν : Measure Ω'} {ρ : Ω' → MSCRateField X}
+    (hρ : IsRateLaw ν ρ) {π : Ω' → Nucleotide → ℝ} {Q : Ω' → Matrix Nucleotide Nucleotide ℝ}
+    (hg : ∀ ω, IsGTR (π ω) (Q ω)) (hπ : ∀ a, Measurable fun ω => π ω a)
+    (hQ : ∀ a b, Measurable fun ω => Q ω a b) :
+    ∀ᵐ a ∂((mscSourcesLaw X).map fun ω => (mscGeneTree σ ω).profile).prod ν,
+      (∀ x, 0 ≤ profilePatternProb σ ρ π Q a x) ∧ ∑ x, profilePatternProb σ ρ π Q a x = 1 := by
+  have := hρ.probability
+  have := cons_nonempty_of_speciesTree σ
+  have hm : Measurable fun p : MSCSources X × Ω' => ((mscGeneTree σ p.1).profile, p.2) :=
+    ((measurable_profile_mscGeneTree σ).comp measurable_fst).prodMk measurable_snd
+  have hv := measurable_profilePatternProb σ hρ.measurable hπ hQ
+  have hset : MeasurableSet
+      {a | (∀ x, 0 ≤ profilePatternProb σ ρ π Q a x) ∧ ∑ x, profilePatternProb σ ρ π Q a x = 1} :=
+    measurableSet_setOfPred.2 ((Measurable.forall fun x =>
+      measurableSet_setOfPred.1 (measurableSet_le measurable_const (hv x))).and
+        (measurableSet_setOfPred.1 (measurableSet_eq_fun (Finset.measurable_sum _ fun x _ => hv x)
+          measurable_const)))
+  rw [show ((mscSourcesLaw X).map fun ω => (mscGeneTree σ ω).profile).prod ν = _ from
+    profileLaw_prod σ ν]
+  refine (ae_map_iff hm.aemeasurable hset).2 ?_
+  filter_upwards [Measure.quasiMeasurePreserving_fst.ae (cons_ae_mscGeneTree σ)] with p hp
+  obtain ⟨hR, hst, -, hpos⟩ := cons_isRateMatrix_of_isGTR (hg p.2)
+  have hlen := hp.2 (ρ p.2) fun D h => (hρ.pos p.2 D h).le
+  simp only [profilePatternProb_profile]
+  exact ⟨fun x => cons_treePatternProb_nonneg hlen (fun i => (hpos.1 i).le) hR x,
+    cons_treePatternProb_sum hp.1.1 hR hst hpos.2⟩
+
 /-- Under the law of one gene of Theorem 1, the law of the data given the profile of the gene tree
 and the parameters is almost surely a probability law. -/
 private theorem ae_profileSiteLaw_univ (σ : SpeciesTree X) {ν : Measure Ω'}
     {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme} (hρ : IsRateLaw ν ρ)
     (hs : IsSiteSchemeLaw s) :
     ∀ᵐ a ∂(profileLaw σ).prod ν, profileSiteLaw σ ρ s a Set.univ = 1 := by
-  have := hρ.probability
-  have := cons_nonempty_of_speciesTree σ
-  have hm : Measurable fun p : MSCSources X × Ω' => ((mscGeneTree σ p.1).profile, p.2) :=
-    ((measurable_profile_mscGeneTree σ).comp measurable_fst).prodMk measurable_snd
-  have hset : MeasurableSet {a | profileSiteLaw σ ρ s a Set.univ = 1} :=
-    measurableSet_eq_fun ((Measure.measurable_coe MeasurableSet.univ).comp
-      (measurable_profileSiteLaw σ hρ hs)) measurable_const
-  rw [profileLaw_prod]
-  refine (ae_map_iff hm.aemeasurable hset).2 ?_
-  filter_upwards [Measure.quasiMeasurePreserving_fst.ae (cons_ae_mscGeneTree σ)] with p hp
-  rw [← siteLaw_eq_profileSiteLaw]
-  obtain ⟨hR, hst, -, hpos⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster (hs.caster p.2))
-  have hlen := hp.2 (ρ p.2) fun D h => (hρ.pos p.2 D h).le
-  exact cons_dirac_prod_patternMeasure_univ
-    (cons_treePatternProb_nonneg hlen (fun i => (hpos.1 i).le) hR)
-    (cons_treePatternProb_sum hp.1.1 hR hst hpos.2) p.2
+  filter_upwards [ae_profilePatternProb σ hρ (fun ω => cons_isGTR_of_siteCaster (hs.caster ω))
+    hs.measurable_π hs.measurable_Q] with a ha
+  exact cons_dirac_prod_patternMeasure_univ ha.1 ha.2 a.2
 
 /-- The profile of the genealogy of the site `j` and its parameters have the law of the profile of
 the gene tree of the multispecies coalescent and of the parameters of a gene. -/
@@ -357,7 +303,7 @@ private theorem measurable_genomeKernel (σ : SpeciesTree X) (r : ℕ → ℝ) {
     Measurable fun p : (Finset X → ℕ → ℝ × ℝ) × (Fin k → Ω') =>
       Measure.pi fun j => siteLaw σ ρ s (genealogy σ r p.1 j) (p.2 j) := by
   simp_rw [siteLaw_eq_profileSiteLaw]
-  exact measurable_measure_pi fun j => (measurable_profileSiteLaw σ hρ hs).comp
+  exact Measurable.measure_pi fun j => (measurable_profileSiteLaw σ hρ hs).comp
     ((((measurable_pi_apply j).comp (measurable_genealogy σ r)).comp measurable_fst).prodMk
       ((measurable_pi_apply j).comp measurable_snd))
 
@@ -451,7 +397,7 @@ theorem hudsonGenomeLaw_pair_le (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀
   set Φ : (TreeProfile X × TreeProfile X) × (Ω' × Ω') →
       Measure ((Ω' × (X → Nucleotide)) × (Ω' × (X → Nucleotide))) :=
     fun z => (PSL (z.1.1, z.2.1)).prod (PSL (z.1.2, z.2.2)) with hΦ_def
-  have hΦ : Measurable Φ := measurable_measure_prod
+  have hΦ : Measurable Φ := Measurable.measure_prod
     (hPSL.comp ((measurable_fst.comp measurable_fst).prodMk (measurable_fst.comp measurable_snd)))
     (hPSL.comp ((measurable_snd.comp measurable_fst).prodMk (measurable_snd.comp measurable_snd)))
   set Λ : TreeProfile X × TreeProfile X →
@@ -511,20 +457,20 @@ theorem hudsonGenomeLaw_pair_le (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀
       (fun p : (Finset X → ℕ → ℝ × ℝ) × (Fin k → Ω') =>
         (((genealogy σ r p.1 i).profile, (genealogy σ r p.1 j).profile), (p.2 i, p.2 j))) =
       J.prod (ν.prod ν) := by
-    rw [← pi_map_pair (μ := fun _ : Fin k => ν) hij, hJ,
+    rw [← Measure.pi_map_pair (μ := fun _ : Fin k => ν) hij, hJ,
       Measure.map_prod_map _ _ hpair
         ((measurable_pi_apply i).prodMk (measurable_pi_apply j))]
     rfl
   have hdata : (hudsonGenomeLaw σ r ν ρ s k).map (fun g => (g i, g j)) = J.bind Λ := by
     rw [hudsonGenomeLaw, Measure.map_bind hK.aemeasurable
       ((measurable_pi_apply i).prodMk (measurable_pi_apply j)).aemeasurable]
-    rw [hΛ_def, ← prod_bind_eq J (ν.prod ν) hΦ, ← hbase,
+    rw [hΛ_def, ← Measure.prod_bind J (ν.prod ν) hΦ, ← hbase,
       Measure.bind_map hq.aemeasurable hΦ.aemeasurable]
     refine Measure.bind_congr_right ?_
     filter_upwards [ae_siteLaw_univ σ hr hρ hs k] with p hp
     have : ∀ l, IsProbabilityMeasure (siteLaw σ ρ s (genealogy σ r p.1 l) (p.2 l)) :=
       fun l => ⟨hp l⟩
-    rw [pi_map_pair hij, siteLaw_eq_profileSiteLaw, siteLaw_eq_profileSiteLaw]
+    rw [Measure.pi_map_pair hij, siteLaw_eq_profileSiteLaw, siteLaw_eq_profileSiteLaw]
   -- The product of the laws of the two sites.
   have hM := siteGeneLaw_map σ hρ hs
   have : IsProbabilityMeasure ((siteGeneLaw σ ν ρ s).map fun e => (e.1.2, e.2)) :=
@@ -543,6 +489,6 @@ theorem hudsonGenomeLaw_pair_le (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀
       (Measurable.lintegral_prod_right' ((Measure.measurable_coe hA).comp hPSL)).aemeasurable
       (Measurable.lintegral_prod_right' ((Measure.measurable_coe hB).comp hPSL)).aemeasurable
   rw [hdata, hprod]
-  exact abs_bind_real_sub_le hε hΛ hΛJ hΛG hS
+  exact Measure.abs_bind_real_sub_le hε hΛ hΛJ hΛG hS
 
 end Caster.Hudson
