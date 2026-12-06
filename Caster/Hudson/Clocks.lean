@@ -239,7 +239,7 @@ theorem HasClock.nonneg {K step : ℝ → Measure β} {c : ℝ} {o : β} (h : Ha
 /-- **Two independent laws evolving by clocks, against a faster clock** of rate `λ ≥ c₁ + c₂`:
 after an exponential time of rate `λ`, if it comes before the top, the first law moves with
 probability `c₁ / λ`, the second with probability `c₂ / λ`, and nothing happens otherwise. -/
-private theorem hudson_prod_eq_lintegral {K₁ step₁ : ℝ → Measure β} {K₂ step₂ : ℝ → Measure γ}
+theorem hudson_prod_eq_lintegral {K₁ step₁ : ℝ → Measure β} {K₂ step₂ : ℝ → Measure γ}
     {c₁ c₂ : ℝ} {o₁ : β} {o₂ : γ} (hK₁ : HasClock K₁ c₁ step₁ o₁) (hK₂ : HasClock K₂ c₂ step₂ o₂)
     (hm₁ : Measurable K₁) (hm₂ : Measurable K₂) (hs₁ : Measurable step₁)
     (hs₂ : Measurable step₂) [∀ s, IsProbabilityMeasure (K₁ s)]

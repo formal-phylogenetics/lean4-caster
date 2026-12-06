@@ -284,7 +284,7 @@ theorem sum_events_potential {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : Stat
 
 /-- The first-step integral of a numerator at most another numerator, plus the potential and a
 fraction `1 - 1 / λ` of a remainder. -/
-private theorem hudson_step_le {lam Λ : ℝ} (hlam : 0 < lam) (hΛ : lam ≤ Λ) (top : WithTop ℝ) (t : ℝ)
+theorem hudson_step_le {lam Λ : ℝ} (hlam : 0 < lam) (hΛ : lam ≤ Λ) (top : WithTop ℝ) (t : ℝ)
     (a : ℝ≥0∞) (NF NG : ℝ → ℝ≥0∞) (U S : ℝ≥0∞)
     (h : ∀ w, NF w ≤ NG w + ENNReal.ofReal lam * U + ENNReal.ofReal (lam - 1) * S) :
     ∫⁻ w, (if ((t + w : ℝ) : WithTop ℝ) < top then NF w / ENNReal.ofReal lam else a)

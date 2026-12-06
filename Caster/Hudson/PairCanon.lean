@@ -96,7 +96,7 @@ end PairView
 
 /-! ### Lineages of a valid settled state -/
 
-theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites, ¬ l.Complete i) :
+private theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites, ¬ l.Complete i) :
     l.settle = l := by
   cases l with
   | mk sites tree =>
@@ -105,7 +105,7 @@ theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites, ¬ l.Co
 
 /-- In a valid state, the trees of a site carried by two lineages at distinct positions have
 disjoint taxa. -/
-theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p ≠ q)
+private theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p ≠ q)
     (hp : p < s.lins.length) (hq : q < s.lins.length) {j : Fin k} (hjp : j ∈ s.lins[p].sites)
     (hjq : j ∈ s.lins[q].sites) :
     Disjoint (s.lins[p].tree j).tree.leafSet (s.lins[q].tree j).tree.leafSet := by
@@ -117,19 +117,20 @@ theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p 
     List.mem_cons_self).symm
 
 /-- A tree of a lineage is in the forest of its site. -/
-theorem State.tree_mem_forest {s : State X k} {l : Lineage X k} (hl : l ∈ s.lins) {j : Fin k}
+private theorem State.tree_mem_forest {s : State X k} {l : Lineage X k} (hl : l ∈ s.lins)
+    {j : Fin k}
     (hj : j ∈ l.sites) : l.tree j ∈ s.forest j := by
   rw [State.forest_eq]
   refine List.mem_append_left _ (List.mem_filterMap.2 ⟨l, hl, ?_⟩)
   simp [Lineage.siteTree, hj]
 
 /-- In a valid settled state, a tree of a lineage does not hold all the species. -/
-theorem State.root_ne_univ {s : State X k} (hset : s.Settled) {l : Lineage X k}
+private theorem State.root_ne_univ {s : State X k} (hset : s.Settled) {l : Lineage X k}
     (hl : l ∈ s.lins) {j : Fin k} (hj : j ∈ l.sites) : (l.tree j).tree.leafSet ≠ univ :=
   hset l hl j hj
 
 /-- The labels of the lineages carrying `a` or `a'` of a valid state are distinct. -/
-theorem State.nodup_labels {s : State X k} (hs : s.Valid) (a a' : Fin k) :
+private theorem State.nodup_labels {s : State X k} (hs : s.Valid) (a a' : Fin k) :
     ((s.lins.filter (carriesPair a a')).map (Lineage.label a a')).Nodup := by
   have hpw : s.lins.Pairwise fun l l' => carriesPair a a' l → carriesPair a a' l' →
       l.label a a' ≠ l'.label a a' := by
@@ -163,7 +164,7 @@ theorem State.nodup_labels {s : State X k} (hs : s.Valid) (a a' : Fin k) :
   exact List.pairwise_map.2 this
 
 /-- Two lineages of a valid state carrying `j` with trees of `j` on the same taxa are equal. -/
-theorem State.eq_of_root_eq {s : State X k} (hs : s.Valid) {l l' : Lineage X k}
+private theorem State.eq_of_root_eq {s : State X k} (hs : s.Valid) {l l' : Lineage X k}
     (hl : l ∈ s.lins) (hl' : l' ∈ s.lins) {j : Fin k} (hj : j ∈ l.sites) (hj' : j ∈ l'.sites)
     (he : (l.tree j).tree.leafSet = (l'.tree j).tree.leafSet) : l = l' := by
   obtain ⟨p, hp, rfl⟩ := List.getElem_of_mem hl
@@ -177,7 +178,7 @@ theorem State.eq_of_root_eq {s : State X k} (hs : s.Valid) {l l' : Lineage X k}
 
 /-- The taxa sets of the trees of a site: those of the lineages carrying it, and that of the
 recorded tree. -/
-theorem State.mem_roots {s : State X k} {j : Fin k} {c : Finset X} :
+private theorem State.mem_roots {s : State X k} {j : Fin k} {c : Finset X} :
     c ∈ (forestObs (s.forest j)).1.1 ↔
       (∃ l ∈ s.lins, j ∈ l.sites ∧ (l.tree j).tree.leafSet = c) ∨
         ∃ T, s.found j = some T ∧ T.tree.leafSet = c := by
@@ -204,7 +205,8 @@ theorem mem_pairLinks {a a' : Fin k} {s : State X k} {ℓ : Finset X × Finset X
     exact ⟨l, ⟨hl, ha, ha'⟩, rfl⟩
 
 /-- **The objects of the view are the labels of the lineages carrying `a` or `a'`.** -/
-theorem State.objs_pairView {s : State X k} (hs : s.Valid) (hset : s.Settled) (a a' : Fin k) :
+private theorem State.objs_pairView {s : State X k} (hs : s.Valid) (hset : s.Settled)
+    (a a' : Fin k) :
     (pairView a a' s).objs =
       ((s.lins.filter (carriesPair a a')).map (Lineage.label a a')).toFinset := by
   ext ⟨x₁, x₂⟩
@@ -260,7 +262,7 @@ theorem State.card_objs_pairView {s : State X k} (hs : s.Valid) (hset : s.Settle
     List.length_map]
 
 /-- The links of the lineages carrying both sites are distinct. -/
-theorem State.nodup_links {s : State X k} (hs : s.Valid) (a a' : Fin k) :
+private theorem State.nodup_links {s : State X k} (hs : s.Valid) (a a' : Fin k) :
     ((s.lins.filter (isLinked a a')).map (Lineage.link a a')).Nodup := by
   have hpw : s.lins.Pairwise fun l l' => isLinked a a' l → isLinked a a' l' →
       l.link a a' ≠ l'.link a a' := by
@@ -287,7 +289,7 @@ theorem State.card_pairLinks {s : State X k} (hs : s.Valid) (a a' : Fin k) :
 
 /-- **The forest of a site after a coalescence**: the trees of `j` of the two lineages join when
 both carry `j`; otherwise the forest is unchanged. -/
-theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
+private theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
     (hq : q < s.lins.length) (t : ℝ) (j : Fin k) :
     forestObs ((s.coalesce p q t).forest j) =
       if j ∈ s.lins[p].sites ∧ j ∈ s.lins[q].sites then
@@ -323,7 +325,8 @@ theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq
 
 /-- The lineages after a coalescence and settling, in a settled state with nonempty materials:
 the others, then the new lineage if it carries some site. -/
-theorem State.lins_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s.Settled) {p q : ℕ}
+private theorem State.lins_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s.Settled)
+    {p q : ℕ}
     (hpq : p < q) (hq : q < s.lins.length) (t : ℝ) :
     ((s.coalesce p q t).settle).lins = (s.lins.eraseIdx q).eraseIdx p ++
       [(s.lins[p].coalesce s.lins[q] t).settle].filter fun l => l.sites.Nonempty := by
@@ -336,7 +339,7 @@ theorem State.lins_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s.Sett
   exact List.filter_eq_self.2 fun l hl => by simpa using hs.nonempty l (hmem l hl)
 
 /-- The tree of a site of a coalesced lineage carrying it holds the union of the taxa. -/
-theorem Lineage.root_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k)
+private theorem Lineage.root_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k)
     (h : j ∈ u.sites ∨ j ∈ v.sites) :
     ((u.coalesce v t).tree j).tree.leafSet =
       ((u.rootAt j).toFinset ∪ (v.rootAt j).toFinset).sup id := by
@@ -348,18 +351,18 @@ theorem Lineage.root_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k)
   · exact absurd h (by simp [hu, hv])
 
 /-- The first components of two labels. -/
-theorem PairView.fsts_pair (x y : Option (Finset X) × Option (Finset X)) :
+private theorem PairView.fsts_pair (x y : Option (Finset X) × Option (Finset X)) :
     PairView.fsts {x, y} = x.1.toFinset ∪ y.1.toFinset := by
   simp [PairView.fsts, Finset.biUnion_insert]
 
 /-- The second components of two labels. -/
-theorem PairView.snds_pair (x y : Option (Finset X) × Option (Finset X)) :
+private theorem PairView.snds_pair (x y : Option (Finset X) × Option (Finset X)) :
     PairView.snds {x, y} = x.2.toFinset ∪ y.2.toFinset := by
   simp [PairView.snds, Finset.biUnion_insert]
 
 /-- **The links after a coalescence**: those of the other lineages, and that of the new lineage if
 it carries both sites, neither of its trees holding all the species. -/
-theorem State.pairLinks_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s.Settled)
+private theorem State.pairLinks_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s.Settled)
     {p q : ℕ} (hpq : p < q) (hq : q < s.lins.length) (t : ℝ) (a a' : Fin k) :
     pairLinks a a' ((s.coalesce p q t).settle) =
       ((pairLinks a a' s).filter fun ℓ =>
@@ -479,7 +482,7 @@ theorem State.pairLinks_coalesce_settle {s : State X k} (hs : s.Valid) (hset : s
 
 /-- The taxa sets of the trees of `j` of two lineages at distinct positions: two sets when both
 carry `j`, at most one otherwise. -/
-theorem State.roots_pair {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
+private theorem State.roots_pair {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
     (hq : q < s.lins.length) (j : Fin k) :
     (((s.lins[p].rootAt j).toFinset ∪ (s.lins[q].rootAt j).toFinset).card = 2 ↔
       j ∈ s.lins[p].sites ∧ j ∈ s.lins[q].sites) ∧
@@ -659,7 +662,8 @@ theorem State.pairView_recombine {s : State X k} (hs : s.Valid) (hset : s.Settle
 function of the labels of the two entries when both are marked and constant otherwise, is the sum
 over the pairs of labels of the marked entries, plus the constant for the other pairs. The labels
 of the marked entries are distinct. -/
-theorem hudson_sum_pairs_label {α β M : Type*} [DecidableEq β] [AddCommMonoid M] (L : List α)
+private theorem hudson_sum_pairs_label {α β M : Type*} [DecidableEq β] [AddCommMonoid M]
+    (L : List α)
     (c : α → Bool) (φ : α → β) (hnd : ((L.filter c).map φ).Nodup) (f : ℕ × ℕ → M)
     (g : Finset β → M) (m : M)
     (hf : ∀ p q (hpq : p < q) (hq : q < L.length),
@@ -860,7 +864,7 @@ private theorem ofReal_sum_map {α : Type*} (l : List α) (g : α → ℝ) (hg :
           obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hx
           exact hg b (List.mem_cons_of_mem _ hb))]
 
-private theorem sum_map_filter_eq {α M : Type*} [AddCommMonoid M] (l : List α) (p : α → Bool)
+theorem hudson_sum_map_filter_eq {α M : Type*} [AddCommMonoid M] (l : List α) (p : α → Bool)
     (g : α → M) :
     ((l.filter p).map g).sum = (l.map fun x => if p x then g x else 0).sum := by
   induction l with
@@ -870,7 +874,8 @@ private theorem sum_map_filter_eq {α M : Type*} [AddCommMonoid M] (l : List α)
     cases p a <;> simp [ih]
 
 /-- **The breakpoints between the sites** of a lineage carrying both add up to `R`. -/
-theorem Lineage.sum_breaks_between (r : ℕ → ℝ) {l : Lineage X k} {a a' : Fin k} (haa' : a < a')
+private theorem Lineage.sum_breaks_between (r : ℕ → ℝ) {l : Lineage X k} {a a' : Fin k}
+    (haa' : a < a')
     (ha : a ∈ l.sites) (ha' : a' ∈ l.sites) :
     ((l.breaks.filter fun b => decide ((a : ℕ) ≤ b ∧ b < a')).map r).sum = pairRate r a a' := by
   have hk : (a' : ℕ) ≤ k := a'.2.le
@@ -916,7 +921,7 @@ private theorem sum_breaks_view {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (l : L
     have h1 : (l.breaks.map fun b => if decide ((a : ℕ) ≤ b ∧ b < a') then
         ENNReal.ofReal (r b) else 0).sum = ENNReal.ofReal (pairRate r a a') := by
       rw [← Lineage.sum_breaks_between r haa' hl2.1 hl2.2, ← ofReal_sum_map _ _ fun b _ => hr b,
-        sum_map_filter_eq]
+        hudson_sum_map_filter_eq]
     have h2 : (l.breaks.map fun b => if decide ((a : ℕ) ≤ b ∧ b < a') then 0 else
         ENNReal.ofReal (r b)).sum + ENNReal.ofReal (pairRate r a a') =
         ENNReal.ofReal (l.breaks.map r).sum := by
@@ -970,7 +975,8 @@ theorem sum_events_pairView {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State
   have hrec : ((recombEvents r s).map fun p => ENNReal.ofReal p.2 *
       Q (pairView a a' ((s.apply p.1 t).settle))).sum =
       (s.lins.map fun l => (l.breaks.map fun b => ENNReal.ofReal (r b) *
-        Q (if isLinked a a' l ∧ (a : ℕ) ≤ b ∧ b < a' then o.unlink (l.link a a') else o)).sum).sum := by
+        Q (if isLinked a a' l ∧ (a : ℕ) ≤ b ∧ b < a' then o.unlink (l.link a a') else o)).sum).sum
+      := by
     unfold recombEvents
     rw [List.map_flatMap, hudson_sum_flatMap_ennreal]
     conv_rhs => rw [← List.zipIdx_map_fst 0 s.lins, List.map_map]
@@ -993,7 +999,7 @@ theorem sum_events_pairView {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State
       List.sum_map_add]
     congr 1
     · rw [ho, pairView, pairLinks, List.sum_toFinset _ (State.nodup_links hs a a'),
-        ← List.sum_map_mul_left, List.map_map, ← sum_map_filter_eq]
+        ← List.sum_map_mul_left, List.map_map, ← hudson_sum_map_filter_eq]
       rfl
     · rw [List.sum_map_mul_right, ofReal_sum_map s.lins (fun l => (l.breaks.map r).sum)
         fun l _ => List.sum_nonneg fun x hx => by
@@ -1008,7 +1014,7 @@ theorem sum_events_pairView {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State
       simp [List.map_map, Function.comp_def]
   have hite : (s.lins.map fun l => if isLinked a a' l then ENNReal.ofReal R * Q o else 0).sum =
       (o.2.2.card : ℝ≥0∞) * (ENNReal.ofReal R * Q o) := by
-    rw [← sum_map_filter_eq, List.map_const', List.sum_replicate, nsmul_eq_mul, ho, pairView,
+    rw [← hudson_sum_map_filter_eq, List.map_const', List.sum_replicate, nsmul_eq_mul, ho, pairView,
       State.card_pairLinks hs a a', State.nLinked]
   have hm : m ≤ n := List.length_filter_le _ _
   have hmn : m.choose 2 ≤ n.choose 2 := Nat.choose_le_choose 2 hm
@@ -1053,7 +1059,7 @@ def linksOfSkel (a a' : Fin k) (b : List (Finset (Fin k)) × (Fin k → List (Ge
   (((b.1.zip ((b.2 a).zip (b.2 a'))).filter fun x => decide (a ∈ x.1 ∧ a' ∈ x.1)).map
     fun x => (x.2.1.leafSet, x.2.2.leafSet)).toFinset
 
-theorem pairLinks_eq_linksOfSkel (a a' : Fin k) (s : State X k) :
+private theorem pairLinks_eq_linksOfSkel (a a' : Fin k) (s : State X k) :
     pairLinks a a' s = linksOfSkel a a' (skel s) := by
   simp only [pairLinks, linksOfSkel, skel]
   congr 1

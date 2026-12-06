@@ -39,7 +39,7 @@ def atPos (L : List (Lineage X k)) (q : Lineage X k → Bool) (a : ℕ) : Bool :
   | none => false
 
 /-- The positions satisfying `q` are as many as the lineages satisfying it. -/
-private theorem hudson_length_filter_range (q : Lineage X k → Bool) :
+theorem hudson_length_filter_range (q : Lineage X k → Bool) :
     ∀ L : List (Lineage X k),
       ((List.range L.length).filter (atPos L q)).length = (L.filter q).length
   | [] => rfl
@@ -53,7 +53,7 @@ private theorem hudson_length_filter_range (q : Lineage X k → Bool) :
       List.filter_cons]
     cases q l <;> simp [ih]
 
-private theorem hudson_length_filter_or {α : Type*} (p q : α → Bool) :
+theorem hudson_length_filter_or {α : Type*} (p q : α → Bool) :
     ∀ l : List α, (l.filter fun a => p a || q a).length ≤ (l.filter p).length + (l.filter q).length
   | [] => le_rfl
   | a :: l => by
@@ -63,7 +63,7 @@ private theorem hudson_length_filter_or {α : Type*} (p q : α → Bool) :
 
 /-- **Pairs of marked positions**: the pairs `a < b < n` of positions both marked are at most the
 square of the number of marked positions. -/
-private theorem hudson_length_filter_pairs (P : ℕ → Bool) :
+theorem hudson_length_filter_pairs (P : ℕ → Bool) :
     ∀ n, ((lineagePairs n).filter fun p => P p.1 && P p.2).length ≤
       ((List.range n).filter P).length ^ 2
   | 0 => by simp [lineagePairs]
@@ -84,7 +84,7 @@ private theorem hudson_length_filter_pairs (P : ℕ → Bool) :
 
 /-- **Crossed pairs**: the pairs `a < b < n` with one position marked by `P` and the other by `Q`
 are at most the product of the numbers of marked positions. -/
-private theorem hudson_length_filter_cross (P Q : ℕ → Bool) :
+theorem hudson_length_filter_cross (P Q : ℕ → Bool) :
     ∀ n, ((lineagePairs n).filter fun p => (P p.1 && Q p.2) || (Q p.1 && P p.2)).length ≤
       ((List.range n).filter P).length * ((List.range n).filter Q).length
   | 0 => by simp [lineagePairs]
@@ -109,7 +109,7 @@ private theorem hudson_length_filter_cross (P Q : ℕ → Bool) :
     rw [h2 P, h2 Q]
     split_ifs at h1 ⊢ <;> nlinarith
 
-private theorem hudson_length_filter_mono {α : Type*} {p q : α → Bool} :
+theorem hudson_length_filter_mono {α : Type*} {p q : α → Bool} :
     ∀ l : List α, (∀ a ∈ l, q a → p a) → (l.filter q).length ≤ (l.filter p).length
   | [], _ => le_rfl
   | a :: l, h => by
@@ -119,7 +119,7 @@ private theorem hudson_length_filter_mono {α : Type*} {p q : α → Bool} :
     cases hq : q a <;> cases hp : p a <;> simp_all
     omega
 
-private theorem hudson_length_map_filter_mono {α β : Type*} (f : α → β) {p : α → Bool}
+theorem hudson_length_map_filter_mono {α β : Type*} (f : α → β) {p : α → Bool}
     {q : β → Bool} (h : ∀ a, q (f a) → p a) :
     ∀ l : List α, ((l.map f).filter q).length ≤ (l.filter p).length
   | [] => le_rfl
@@ -159,7 +159,7 @@ theorem State.nDouble_le (s : State X k) (i j : Fin k) : s.nDouble i j ≤ s.nLi
   rwa [hudson_length_filter_range] at this
 
 /-- The lineage at the position `a < n`. -/
-private theorem hudson_atPos_of_lt {L : List (Lineage X k)} {a : ℕ} (ha : a < L.length)
+theorem hudson_atPos_of_lt {L : List (Lineage X k)} {a : ℕ} (ha : a < L.length)
     (q : Lineage X k → Bool) : atPos L q a = q L[a] := by
   simp [atPos, List.getElem?_eq_getElem ha]
 
@@ -213,7 +213,7 @@ private theorem hudson_sum_coalesce' {s : State X k} (hs : s.Valid) (j : Fin k) 
     simp
 
 /-- A count as a sum of indicators. -/
-private theorem hudson_sum_map_ite {α M : Type*} [AddCommMonoidWithOne M] (l : List α)
+theorem hudson_sum_map_ite {α M : Type*} [AddCommMonoidWithOne M] (l : List α)
     (p : α → Bool) :
     (l.map fun a => if p a then (1 : M) else 0).sum = ((l.filter p).length : M) := by
   induction l with
@@ -482,7 +482,7 @@ private theorem hudson_list_sum_range (f : ℕ → ℝ) (n : ℕ) :
 
 /-- **The linked lineages separate their sites at the rate `R`**: summed over the linked lineages,
 the rates of the recombinations between `i` and `j` are `R` per linked lineage. -/
-private theorem splitRate_eq (r : ℕ → ℝ) {i j : Fin k} (hij : i < j) (s : State X k) :
+theorem splitRate_eq (r : ℕ → ℝ) {i j : Fin k} (hij : i < j) (s : State X k) :
     splitRate r i j s = pairRate r i j * s.nLinked i j := by
   have hjk : (j : ℕ) ≤ k := j.2.le
   have hij' : (i : ℕ) < j := hij

@@ -158,8 +158,9 @@ theorem measurable_pairView_union :
         (measurable_snd.comp (measurable_snd.comp measurable_snd)))
   exact (hudson_measurable_union.comp ((measurable_fst.comp measurable_fst).prodMk
     (measurable_fst.comp measurable_snd))).prodMk
-    ((hudson_measurable_union.comp ((measurable_fst.comp (measurable_snd.comp measurable_fst)).prodMk
-      (measurable_fst.comp (measurable_snd.comp measurable_snd)))).prodMk hL)
+    ((hudson_measurable_union.comp
+      ((measurable_fst.comp (measurable_snd.comp measurable_fst)).prodMk
+        (measurable_fst.comp (measurable_snd.comp measurable_snd)))).prodMk hL)
 
 theorem measurable_pairView_settle : Measurable (PairView.settle (X := X)) :=
   measurable_fst.prodMk ((measurable_fst.comp measurable_snd).prodMk
@@ -167,7 +168,7 @@ theorem measurable_pairView_settle : Measurable (PairView.settle (X := X)) :=
       L.filter fun ℓ => ℓ.1 ≠ univ ∧ ℓ.2 ≠ univ).comp (measurable_snd.comp measurable_snd)))
 
 /-- The links after settling. -/
-theorem pairLinks_settle (a a' : Fin k) (s : State X k) :
+private theorem pairLinks_settle (a a' : Fin k) (s : State X k) :
     pairLinks a a' s.settle = (pairLinks a a' s).filter fun ℓ => ℓ.1 ≠ univ ∧ ℓ.2 ≠ univ := by
   ext ℓ
   simp only [Finset.mem_filter, mem_pairLinks, State.settle, List.mem_filter, List.mem_map]
@@ -183,7 +184,7 @@ theorem pairLinks_settle (a a' : Fin k) (s : State X k) :
     exact ⟨l₀.settle, ⟨⟨l₀, hl₀, rfl⟩, by simpa using ⟨a, ha₂⟩⟩, ha₂, ha₂', rfl⟩
 
 /-- The links of a union of states. -/
-theorem pairLinks_append (a a' : Fin k) (s s' : State X k) :
+private theorem pairLinks_append (a a' : Fin k) (s s' : State X k) :
     pairLinks a a' (s.append s') = pairLinks a a' s ∪ pairLinks a a' s' := by
   simp only [pairLinks, State.append, List.filter_append, List.map_append, List.toFinset_append]
 
@@ -206,10 +207,12 @@ theorem pairView_enteringState (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Fins
         simp only [mem_pairLinks, List.mem_map, Finset.mem_toList, Finset.mem_image]
         constructor
         · rintro ⟨l, ⟨x, hx, rfl⟩, -, -, rfl⟩
-          exact ⟨x, hx, by simp [Lineage.link, sample, TimedTree.leaf, GeneTree.leafSet, GeneTree.leaves]⟩
+          exact ⟨x, hx, by
+            simp [Lineage.link, sample, TimedTree.leaf, GeneTree.leafSet, GeneTree.leaves]⟩
         · rintro ⟨x, hx, rfl⟩
           exact ⟨sample k x (speciesHeight σ A), ⟨x, hx, rfl⟩, by simp [sample],
-            by simp [sample], by simp [Lineage.link, sample, TimedTree.leaf, GeneTree.leafSet, GeneTree.leaves]⟩
+            by simp [sample], by
+              simp [Lineage.link, sample, TimedTree.leaf, GeneTree.leafSet, GeneTree.leaves]⟩
       · simp [pairLinks]
     · induction (childClusters σ.clusters A).toList with
       | nil => simp [pairLinks, State.empty]

@@ -10,7 +10,7 @@ two sites: the lineages carrying `a` or `a'`, with their trees of `a` and of `a'
 (`State.pairProj`, `pairView_pairProj`). From the pair view alone, `pairDecode` builds such a
 state, measurably: for each discrete part of the view (the taxa sets and clusters of the two
 forests, and the links), it fixes the shapes of the trees of one such state, and it reads the
-heights from the view (`pairView_pairDecode`, `GoodState.pairDecode`).
+heights from the view (`pairDecode_spec`, `GoodState.pairDecode`).
 -/
 
 @[expose] public noncomputable section
@@ -43,7 +43,7 @@ def State.pairProj (a a' : Fin k) (s : State X k) : State X 2 :=
   ⟨(s.lins.filter (carriesPair a a')).map (Lineage.pairProj a a'),
     fun j => s.found (pairSite a a' j)⟩
 
-theorem State.forest_pairProj (a a' : Fin k) (s : State X k) (j : Fin 2) :
+private theorem State.forest_pairProj (a a' : Fin k) (s : State X k) (j : Fin 2) :
     (s.pairProj a a').forest j = s.forest (pairSite a a' j) := by
   simp only [State.forest_eq, State.pairProj]
   congr 1
@@ -72,7 +72,7 @@ theorem State.pairView_pairProj (a a' : Fin k) (s : State X k) :
   by_cases ha : a ∈ l.sites <;> by_cases ha' : a' ∈ l.sites <;>
     simp [ha, ha', isLinked, pairSite, carriesPair]
 
-theorem State.valid_pairProj {s : State X k} (hs : s.Valid) (a a' : Fin k) :
+private theorem State.valid_pairProj {s : State X k} (hs : s.Valid) (a a' : Fin k) :
     (s.pairProj a a').Valid where
   nonempty l hl := by
     obtain ⟨l₀, hl₀, rfl⟩ := List.mem_map.1 hl
@@ -84,7 +84,7 @@ theorem State.valid_pairProj {s : State X k} (hs : s.Valid) (a a' : Fin k) :
   forest j := by rw [State.forest_pairProj]; exact hs.forest _
   found j T hT := hs.found _ T hT
 
-theorem State.settled_pairProj {s : State X k} (hset : s.Settled) (a a' : Fin k) :
+private theorem State.settled_pairProj {s : State X k} (hset : s.Settled) (a a' : Fin k) :
     (s.pairProj a a').Settled := by
   intro l hl j hj
   obtain ⟨l₀, hl₀, rfl⟩ := List.mem_map.1 hl
@@ -106,7 +106,7 @@ def fillShapes (sh : List (Finset (Fin 2) × (Fin 2 → GeneTree X)) × (Fin 2 �
     (h : Fin 2 → Finset X → ℝ) : State X 2 :=
   ⟨sh.1.map fun p => ⟨p.1, fun j => ⟨p.2 j, h j⟩⟩, fun j => (sh.2 j).map fun g => ⟨g, h j⟩⟩
 
-theorem forest_fillShapes (x : State X 2) (h : Fin 2 → Finset X → ℝ) (j : Fin 2) :
+private theorem forest_fillShapes (x : State X 2) (h : Fin 2 → Finset X → ℝ) (j : Fin 2) :
     (fillShapes x.shapes h).forest j = (x.forest j).map fun T => ⟨T.tree, h j⟩ := by
   simp only [State.forest_eq, fillShapes, State.shapes, List.map_append, List.map_map]
   congr 1
@@ -127,7 +127,8 @@ def PairView.disc (o : PairView X) :
   (o.1.1, o.2.1.1, o.2.2)
 
 /-- The forest with the shapes of a valid forest and the heights of its clusters. -/
-theorem forestObs_map_height {L : List (TimedTree X)} (hL : ValidForest L) (g : Finset X → ℝ)
+private theorem forestObs_map_height {L : List (TimedTree X)} (hL : ValidForest L)
+    (g : Finset X → ℝ)
     (hg : ∀ C, C ∉ (forestObs L).1.2 → g C = 0) :
     forestObs (L.map fun T => (⟨T.tree, g⟩ : TimedTree X)) = ((forestObs L).1, g) := by
   have h1 : (forestObs (L.map fun T => (⟨T.tree, g⟩ : TimedTree X))).1 = (forestObs L).1 := by
@@ -149,7 +150,7 @@ theorem forestObs_map_height {L : List (TimedTree X)} (hL : ValidForest L) (g : 
 
 /-- **The pair view of a state with given shapes**: the discrete part of its pair view is that of
 the state the shapes come from. -/
-theorem pairView_fillShapes {x : State X 2} (hx : x.Valid) (o : PairView X)
+private theorem pairView_fillShapes {x : State X 2} (hx : x.Valid) (o : PairView X)
     (hd : (pairView 0 1 x).disc = o.disc)
     (h0 : ∀ C, C ∉ o.1.1.2 → o.1.2 C = 0) (h1 : ∀ C, C ∉ o.2.1.1.2 → o.2.1.2 C = 0) :
     pairView 0 1 (fillShapes x.shapes fun j => if j = 0 then o.1.2 else o.2.1.2) = o := by
@@ -165,7 +166,7 @@ theorem pairView_fillShapes {x : State X 2} (hx : x.Valid) (o : PairView X)
   simp only [pairLinks, fillShapes, State.shapes, List.map_map, List.filter_map]
   rfl
 
-theorem valid_fillShapes {x : State X 2} (hx : x.Valid) (h : Fin 2 → Finset X → ℝ) :
+private theorem valid_fillShapes {x : State X 2} (hx : x.Valid) (h : Fin 2 → Finset X → ℝ) :
     (fillShapes x.shapes h).Valid where
   nonempty l hl := by
     simp only [fillShapes, State.shapes, List.map_map, List.mem_map] at hl
@@ -179,7 +180,7 @@ theorem valid_fillShapes {x : State X 2} (hx : x.Valid) (h : Fin 2 → Finset X 
     obtain ⟨T₀, hT₀, rfl⟩ := hT
     exact hx.found j T₀ hT₀
 
-theorem settled_fillShapes {x : State X 2} (hx : x.Settled) (h : Fin 2 → Finset X → ℝ) :
+private theorem settled_fillShapes {x : State X 2} (hx : x.Settled) (h : Fin 2 → Finset X → ℝ) :
     (fillShapes x.shapes h).Settled := by
   intro l hl j hj
   simp only [fillShapes, State.shapes, List.map_map, List.mem_map] at hl
@@ -230,7 +231,7 @@ theorem pairDecode_spec {o : PairView X} (ho : o.Realizable) :
 /-! ### Measurability of the decoding -/
 
 /-- Trees of fixed shapes with measurable heights form a good list. -/
-theorem goodForest_fixedShapes {Ω : Type*} [MeasurableSpace Ω] (gs : List (GeneTree X))
+private theorem goodForest_fixedShapes {Ω : Type*} [MeasurableSpace Ω] (gs : List (GeneTree X))
     {η : Ω → Finset X → ℝ} (hη : Measurable η) :
     GoodForest fun ω => gs.map fun g => (⟨g, η ω⟩ : TimedTree X) := by
   refine ⟨fun ts => ?_, fun i C => ?_⟩
@@ -251,7 +252,7 @@ theorem goodForest_fixedShapes {Ω : Type*} [MeasurableSpace Ω] (gs : List (Gen
     · exact measurable_const
 
 /-- States of fixed shapes with measurable heights and times are good. -/
-theorem goodState_fillShapes {Ω : Type*} [MeasurableSpace Ω]
+private theorem goodState_fillShapes {Ω : Type*} [MeasurableSpace Ω]
     (sh : List (Finset (Fin 2) × (Fin 2 → GeneTree X)) × (Fin 2 → Option (GeneTree X)))
     {h : Ω → Fin 2 → Finset X → ℝ} (hh : ∀ j, Measurable fun ω => h ω j) {τ : Ω → ℝ}
     (hτ : Measurable τ) : GoodState fun ω => (fillShapes sh (h ω), τ ω) := by

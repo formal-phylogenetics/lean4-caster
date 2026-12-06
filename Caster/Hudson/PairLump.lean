@@ -8,9 +8,9 @@ public import Caster.Hudson.PairPopulation
 
 In a population of finite length `T`, the law of the pair view of the state leaving it depends on
 the entering state only through its pair view and on the rates only through the total rate `R`
-between the two sites (`pairLeave_eq`): two valid settled states, of genomes of any numbers of
+between the two sites (`pairLeaveP_eq`): two valid settled states, of genomes of any numbers of
 sites, with the same pair view and the same `R`, give the same law. So does the law of the
-eventual forests of the two sites, in any population (`pairEv_eq`).
+eventual forests of the two sites, in any population (`pairEvP_eq`).
 
 ## Proof
 
@@ -44,13 +44,13 @@ def outPopD (r : ℕ → ℝ) (top : WithTop ℝ) (st : State X k × ℝ) (ω : 
   else State.empty
 
 /-- After a step that does not leave, the run is the run from the next state. -/
-theorem runPop_succ_of_step {r : ℕ → ℝ} {top : WithTop ℝ} {st st' : State X k × ℝ}
+private theorem runPop_succ_of_step {r : ℕ → ℝ} {top : WithTop ℝ} {st st' : State X k × ℝ}
     {ω : ℕ → ℝ × ℝ} (h : stepPop r top (ω 0) st = some st') (n : ℕ) :
     runPop r top (n + 1) st ω = runPop r top n st' fun m => ω (m + 1) := by
   rw [runPop, h]
 
 /-- The state leaving a population is the run at any step at which the lineages leave. -/
-theorem outPop_eq_of_stop {r : ℕ → ℝ} {top : WithTop ℝ} {st : State X k × ℝ}
+private theorem outPop_eq_of_stop {r : ℕ → ℝ} {top : WithTop ℝ} {st : State X k × ℝ}
     {ω : ℕ → ℝ × ℝ} {n : ℕ} (h : stepPop r top (ω n) (runPop r top n st ω) = none) :
     outPop r top st ω = (runPop r top n st ω).1 := by
   classical
@@ -113,15 +113,18 @@ theorem GoodState.measurable_pairView_outPopD [Nonempty X] {Ω : Type*} [Measura
     Measurable fun q => pairView a a' (outPopD r top (S q) (W q)) := by
   classical
   obtain ⟨x⟩ := ‹Nonempty X›
-  have hstop : MeasurableSet {q | ∃ n, Caster.Hudson.stepPop r top (W q n) (Caster.Hudson.runPop r top n (S q) (W q)) =
-      none} := by
-    have : {q | ∃ n, Caster.Hudson.stepPop r top (W q n) (Caster.Hudson.runPop r top n (S q) (W q)) = none} =
-        ⋃ n, {q | Caster.Hudson.stepPop r top (W q n) (Caster.Hudson.runPop r top n (S q) (W q)) = none} := by
+  have hstop : MeasurableSet {q | ∃ n, Caster.Hudson.stepPop r top (W q n)
+      (Caster.Hudson.runPop r top n (S q) (W q)) = none} := by
+    have : {q | ∃ n, Caster.Hudson.stepPop r top (W q n)
+        (Caster.Hudson.runPop r top n (S q) (W q)) = none} =
+        ⋃ n, {q | Caster.Hudson.stepPop r top (W q n)
+          (Caster.Hudson.runPop r top n (S q) (W q)) = none} := by
       ext q; simp
     rw [this]
     exact MeasurableSet.iUnion fun n => hS.measurableSet_stop x r top hW n
   have e : (fun q => pairView a a' (outPopD r top (S q) (W q))) = fun q =>
-      if ∃ n, Caster.Hudson.stepPop r top (W q n) (Caster.Hudson.runPop r top n (S q) (W q)) = none then
+      if ∃ n, Caster.Hudson.stepPop r top (W q n)
+          (Caster.Hudson.runPop r top n (S q) (W q)) = none then
         pairView a a' (Caster.Hudson.outPop r top (S q) (W q)) else pairView a a' State.empty := by
     funext q
     unfold outPopD
@@ -135,7 +138,7 @@ theorem GoodState.measurable_pairView_outPopD [Nonempty X] {Ω : Type*} [Measura
 /-- **A first-step equation against a faster clock**: a function of the height that evolves by
 the first event of a clock of rate `a` evolves by the first event of a clock of rate `Λ ≥ a`, after
 which nothing happens with probability `1 - a / Λ`. -/
-theorem lintegral_faster_clock {a Λ : ℝ} (ha : 0 < a) (haΛ : a ≤ Λ) (top : WithTop ℝ)
+private theorem lintegral_faster_clock {a Λ : ℝ} (ha : 0 < a) (haΛ : a ≤ Λ) (top : WithTop ℝ)
     (c : ℝ≥0∞) {H g : ℝ → ℝ≥0∞} (hg : Measurable g)
     (hH : ∀ t, H t = ∫⁻ w, (if ((t + w : ℝ) : WithTop ℝ) < top then
       g (t + w) / ENNReal.ofReal a else c) ∂expMeasure a) (t : ℝ) :
@@ -182,7 +185,7 @@ theorem rate_nonneg_of {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (s : State X k)
     exact events_nonneg hr p hp
 
 /-- With total rate `0`, every event has rate `0`. -/
-theorem events_eq_zero_of_rate {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State X k}
+private theorem events_eq_zero_of_rate {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State X k}
     (h : rate r s = 0) : ∀ p ∈ events r s, p.2 = 0 := by
   intro p hp
   have h0 : ∀ x ∈ (events r s).map Prod.snd, 0 ≤ x := fun x hx => by
@@ -273,7 +276,7 @@ theorem popSourceLaw_firstStep_unif [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 
 
 /-- **The first step of the pair view leaving a population, against a fast clock** `Λ` at least
 the total rate. -/
-theorem pairLeaveP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (T : ℝ)
+private theorem pairLeaveP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (T : ℝ)
     {s : State X k} (a a' : Fin k) {Λ : ℝ} (hΛ : 0 < Λ) (hsΛ : rate r s ≤ Λ)
     {B : Set (PairView X)} (hB : MeasurableSet B) (t : ℝ) :
     pairLeaveP r T a a' B (s, t) = ∫⁻ w, (if ((t + w : ℝ) : WithTop ℝ) < (T : WithTop ℝ) then
@@ -292,7 +295,7 @@ theorem pairLeaveP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r
 first genome is at most a function `G₂` of the states of the second plus `D` of their pair view
 whenever their pair views agree, the same holds for their first-step sums against a clock `Λ`, with
 the first-step sum of `D`. -/
-theorem sum_events_compare {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
+private theorem sum_events_compare {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
     (hr₂ : ∀ b, 0 ≤ r₂ b) {a₁ a₁' : Fin k₁} {a₂ a₂' : Fin k₂} (h₁ : a₁ < a₁') (h₂ : a₂ < a₂')
     (hR : pairRate r₁ a₁ a₁' = pairRate r₂ a₂ a₂') {x₁ : State X k₁} {x₂ : State X k₂}
     (hv₁ : x₁.Valid) (hs₁ : x₁.Settled) (hv₂ : x₂.Valid) (hs₂ : x₂.Settled)
@@ -326,10 +329,12 @@ theorem sum_events_compare {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : 
   have hid₁ := sum_events_pairView hr₁ hv₁ hs₁ h₁ u M
   have hid₂ := sum_events_pairView hr₂ hv₂ hs₂ h₂ u M
   rw [← he, ← hR] at hid₂
-  have hlam₁ : ENNReal.ofReal (rate r₁ x₁) + ENNReal.ofReal (Λ - rate r₁ x₁) = ENNReal.ofReal Λ := by
+  have hlam₁ : ENNReal.ofReal (rate r₁ x₁) + ENNReal.ofReal (Λ - rate r₁ x₁) =
+      ENNReal.ofReal Λ := by
     rw [← ENNReal.ofReal_add (rate_nonneg_of hr₁ x₁) (by linarith)]
     ring_nf
-  have hlam₂ : ENNReal.ofReal (rate r₂ x₂) + ENNReal.ofReal (Λ - rate r₂ x₂) = ENNReal.ofReal Λ := by
+  have hlam₂ : ENNReal.ofReal (rate r₂ x₂) + ENNReal.ofReal (Λ - rate r₂ x₂) =
+      ENNReal.ofReal Λ := by
     rw [← ENNReal.ofReal_add (rate_nonneg_of hr₂ x₂) (by linarith)]
     ring_nf
   set A₁ := ((events r₁ x₁).map fun p => ENNReal.ofReal p.2 *
@@ -372,7 +377,7 @@ theorem sum_events_compare {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : 
         ring
 
 /-- `sum_events_compare` with a constant `D`. -/
-theorem sum_events_compare_const {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
+private theorem sum_events_compare_const {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
     (hr₂ : ∀ b, 0 ≤ r₂ b) {a₁ a₁' : Fin k₁} {a₂ a₂' : Fin k₂} (h₁ : a₁ < a₁') (h₂ : a₂ < a₂')
     (hR : pairRate r₁ a₁ a₁' = pairRate r₂ a₂ a₂') {x₁ : State X k₁} {x₂ : State X k₂}
     (hv₁ : x₁.Valid) (hs₁ : x₁.Settled) (hv₂ : x₂.Valid) (hs₂ : x₂.Settled)
@@ -415,7 +420,7 @@ theorem expMeasure_lt_top_le {Λ : ℝ} (hΛ : 0 < Λ) {T t₀ t : ℝ} (ht : t�
 
 /-- **Two genomes with the same pair view, in a population of finite length**: the probability
 that the pair view leaving it is in `B` is at most as large for the first as for the second. -/
-theorem pairLeaveP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
+private theorem pairLeaveP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
     (hr₂ : ∀ b, 0 ≤ r₂ b) {a₁ a₁' : Fin k₁} {a₂ a₂' : Fin k₂} (h₁ : a₁ < a₁') (h₂ : a₂ < a₂')
     (hR : pairRate r₁ a₁ a₁' = pairRate r₂ a₂ a₂') (T : ℝ) {B : Set (PairView X)}
     (hB : MeasurableSet B) {s₁ : State X k₁} {s₂ : State X k₂} (hv₁ : s₁.Valid)
@@ -424,7 +429,8 @@ theorem pairLeaveP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (
     pairLeaveP r₁ T a₁ a₁' B (s₁, t) ≤ pairLeaveP r₂ T a₂ a₂' B (s₂, t) := by
   set t₀ := t
   set N := Fintype.card X
-  set Λ : ℝ := max (max ((((k₁ * N).choose 2 : ℕ) : ℝ) + (k₁ * N : ℕ) * ((List.range k₁).map r₁).sum)
+  set Λ : ℝ := max (max ((((k₁ * N).choose 2 : ℕ) : ℝ) +
+      (k₁ * N : ℕ) * ((List.range k₁).map r₁).sum)
     ((((k₂ * N).choose 2 : ℕ) : ℝ) + (k₂ * N : ℕ) * ((List.range k₂).map r₂).sum)) 1 with hΛdef
   have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hΛ₁ : ∀ x : State X k₁, x.Valid → rate r₁ x ≤ Λ := fun x hx =>
@@ -527,7 +533,7 @@ def pairEvP (r : ℕ → ℝ) (top : WithTop ℝ) (a a' : Fin k) (B : Set (Fores
   popSourceLaw {ω | evPair r top a a' st ω ∈ B}
 
 /-- The first step of the eventual forests of the two sites, against a fast clock. -/
-theorem pairEvP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (top : WithTop ℝ)
+private theorem pairEvP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (top : WithTop ℝ)
     {s : State X k} (hs : s.Valid) (a a' : Fin k) {Λ : ℝ} (hΛ : 0 < Λ) (hsΛ : rate r s ≤ Λ)
     {B : Set (ForestObs X × ForestObs X)} (hB : MeasurableSet B) (t : ℝ) :
     pairEvP r top a a' B (s, t) = ∫⁻ w, (if ((t + w : ℝ) : WithTop ℝ) < top then
@@ -545,14 +551,14 @@ theorem pairEvP_firstStep [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b)
 /-- The number of trees of the two sites, read from the pair view. -/
 def PairView.count (o : PairView X) : ℕ := o.1.1.1.card + o.2.1.1.1.card
 
-theorem State.count_pairView {s : State X k} (hs : s.Valid) (a a' : Fin k) :
+private theorem State.count_pairView {s : State X k} (hs : s.Valid) (a a' : Fin k) :
     (pairView a a' s).count = (s.forest a).length + (s.forest a').length := by
   simp only [PairView.count, pairView, card_forestObs_roots (hs.forest a),
     card_forestObs_roots (hs.forest a')]
 
 /-- **The events that keep the number of trees**: when a site of the pair has two trees or more,
 the events that keep the number of trees of the two sites have total rate at most `λ - 1`. -/
-theorem sum_events_count_le {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State X k} (hs : s.Valid)
+private theorem sum_events_count_le {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State X k} (hs : s.Valid)
     {a a' j : Fin k} (hj : j = a ∨ j = a') (hm : 2 ≤ (s.forest j).length) (t : ℝ) :
     ((events r s).map fun p => ENNReal.ofReal p.2 *
         (if ((s.apply p.1 t).settle.forest a).length + ((s.apply p.1 t).settle.forest a').length =
@@ -586,7 +592,7 @@ theorem sum_events_count_le {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State
 
 /-- **Two genomes with the same pair view, eventual forests**: the probability that the eventual
 forests of the two sites are in `B` is at most as large for the first as for the second. -/
-theorem pairEvP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
+private theorem pairEvP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr₁ : ∀ b, 0 ≤ r₁ b)
     (hr₂ : ∀ b, 0 ≤ r₂ b) {a₁ a₁' : Fin k₁} {a₂ a₂' : Fin k₂} (h₁ : a₁ < a₁') (h₂ : a₂ < a₂')
     (hR : pairRate r₁ a₁ a₁' = pairRate r₂ a₂ a₂') (top : WithTop ℝ)
     {B : Set (ForestObs X × ForestObs X)} (hB : MeasurableSet B) :
@@ -594,7 +600,8 @@ theorem pairEvP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr�
       s₂.Settled → pairView a₁ a₁' s₁ = pairView a₂ a₂' s₂ → (pairView a₁ a₁' s₁).count = M →
       ∀ t, pairEvP r₁ top a₁ a₁' B (s₁, t) ≤ pairEvP r₂ top a₂ a₂' B (s₂, t) := by
   set N := Fintype.card X
-  set Λ : ℝ := max (max ((((k₁ * N).choose 2 : ℕ) : ℝ) + (k₁ * N : ℕ) * ((List.range k₁).map r₁).sum)
+  set Λ : ℝ := max (max ((((k₁ * N).choose 2 : ℕ) : ℝ) +
+      (k₁ * N : ℕ) * ((List.range k₁).map r₁).sum)
     ((((k₂ * N).choose 2 : ℕ) : ℝ) + (k₂ * N : ℕ) * ((List.range k₂).map r₂).sum)) 1 with hΛdef
   have hΛ : 0 < Λ := lt_of_lt_of_le one_pos (le_max_right _ _)
   have hΛ1 : 1 ≤ Λ := le_max_right _ _
@@ -620,7 +627,7 @@ theorem pairEvP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ → ℝ} (hr�
     · rw [← card_forestObs_roots (hx₁.forest a₁'), ← card_forestObs_roots (hx₂.forest a₂'),
         hx.2.1]
   by_cases hbase : (s₁.forest a₁).length ≤ 1 ∧ (s₁.forest a₁').length ≤ 1
-  · -- the forests no longer change
+  · -- the forests stay fixed
     intro t
     obtain ⟨hl, hl'⟩ := hlen s₁ s₂ hv₁ hv₂ he
     have e₁ : ∀ ω, evPair r₁ top a₁ a₁' (s₁, t) ω = pairObs a₁ a₁' s₁ := fun ω => by

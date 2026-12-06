@@ -41,7 +41,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 
 /-! ### Laws built from independent parts -/
 
-private theorem hudson_isProbabilityMeasure_bind {α β : Type*} [MeasurableSpace α]
+theorem hudson_isProbabilityMeasure_bind {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β]
     {μ : Measure α} [IsProbabilityMeasure μ] {κ : α → Measure β} (hκ : Measurable κ)
     (h1 : ∀ a, IsProbabilityMeasure (κ a)) : IsProbabilityMeasure (μ.bind κ) :=
