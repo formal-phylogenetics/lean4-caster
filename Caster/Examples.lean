@@ -13,7 +13,7 @@ Zhang, Nielsen, Mirarab (2025), Fig. 1B and 1C.
 * `fig1b` (`fig1b:example`): the column `A, G, C, C, A, T, A` of Fig. 1B on the seven species
   `a, …, g` and the candidate topology of the figure: of its 35 quartet trees, 3 have weight `+1`,
   9 have weight `-1/2` and 23 have weight `0`, for a total of `-3/2`.
-* `fig1b_ae_cd`, `fig1b_ae_bc` (`fig1b:ae-cd`, `fig1b:ae-bc`): the column supports `ae|cd` with
+* `fig1b_caption` (`fig1b:ae-cd`): the column supports `ae|cd` with
   weight `+1`, and gives `ae|bc` the weight `-1/2` ("1/2 unit evidence against putting `a` and `e`
   together versus `b` and `c`").
 -/

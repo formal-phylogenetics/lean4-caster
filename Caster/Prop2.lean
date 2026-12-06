@@ -17,11 +17,11 @@ length `ℓx` (in substitution units), the expected weight of `ab|cd` exceeds th
   site and for a pair of independent sites.
 * `prop2_jc69`: JC69 (eq. S22-S30) with `α = β = 4/3`, `γ = 3/4`; `eq_S30`: the gap of the
   representative patterns of eq. S28-S29, `1/8 e^{-4/3 Σℓ}(1 - e^{-4/3 ℓx})`, which eq. S30 states
-  as the gap of the whole expectation (E2).
+  as the gap of the whole expectation (E8).
 * `prop2_f84`: F84 (eq. S31-S35) with `α = λ(1 + κ)`, `β = λ`, `γ = 8 π_A π_C π_G π_T π_R π_Y`;
   `eq_S33`: the gap of the representative weights of p. S37 (`χ = A`, `ψ = C`),
   `2 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)Σℓ}(1 - e^{-λ ℓx})`, which eq. S33 states as the gap of the
-  whole expectation (E3).
+  whole expectation (E9).
 * `prop2_lm1` (eq. S36-S46): LM1 with `α = λ`, `β = 2λ`, `γ = 8 π_R² π_Y²`, where `λ` is the total
   rate of the lumped two-state chain of Lemma 1; `eq_S44`, `eq_S45`: the expected weights
   themselves; `lumpedPair_eq_coupled` (eq. S47): the classes of a pair of sites follow the chain
@@ -32,7 +32,7 @@ length `ℓx` (in substitution units), the expected weight of `ab|cd` exceeds th
   models: constants `α, β, γ > 0` such that the excess is `P(Σℓ) Q(ℓx)` with
   `P(x) = γ e^{-αx}` and `Q(x) = 1 - e^{-βx}`.
 
-The proofs follow the supplement; they differ from it only in the factors of E2 and E3.
+The proofs follow the supplement; they differ from it only in the factors of E8 and E9.
 
 * The transition matrices have closed forms (eq. S22 for JC69, eq. S34-S35 for F84, eq. S36 and
   eq. S47 for the chains of the classes), obtained from the rate matrices by the uniqueness of the
@@ -41,12 +41,12 @@ The proofs follow the supplement; they differ from it only in the factors of E2 
   the bases leaves the JC69 pattern law unchanged, so every term equals its representative
   (eq. S27), and the gap of the representative patterns follows from eq. S22 (eq. S30). Counting
   the ordered pairs and triples of distinct bases makes the gap of the weights of Fig. 1C six times
-  that of the representative patterns, which eq. S30 states as the whole gap (E2).
+  that of the representative patterns, which eq. S30 states as the whole gap (E8).
 * F84: the weights of eq. S31 are the sum of the pieces of the purines `χ` and the pyrimidines `ψ`.
   Relabelling the bases and the frequencies together maps each piece to the representative piece
   of p. S37 (`χ = a`, `ψ = c`) at relabelled frequencies, and the gap of eq. S33 does not change
   under these relabellings, so the gap of the weights is four times that of eq. S33, which the
-  paper states as the whole gap (E3). The gap of eq. S33 is computed through the two cherries `ab`
+  paper states as the whole gap (E9). The gap of eq. S33 is computed through the two cherries `ab`
   and `cd`, as a sum over the states `u`, `v` of the two internal nodes.
 * LM1 (eq. S36-S46): the classes `R`, `Y` evolve as the two-state chain of Lemma 1, the two sites
   of a pair are independent, and the classes at two leaves differ with probability
@@ -866,7 +866,7 @@ private theorem prop2_jc_S29 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nu
 
 /-- **Eq. S30, as printed, holds for the representative patterns** (`eq:S30`): their gap is
 `1/8 e^{-4/3 Σℓ}(1 - e^{-4/3 ℓx})`; the gap of the full weights is six times larger
-(`prop2_jc69`), so eq. S30 understates the constant `γ` of Proposition 2 (E2). -/
+(`prop2_jc69`), so eq. S30 understates the constant `γ` of Proposition 2 (E8). -/
 theorem eq_S30 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
         expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight) =
@@ -917,7 +917,7 @@ private theorem prop2_jc_alt (ℓa ℓb ℓc ℓd ℓx : ℝ) :
 `ab|cd`, the expected JC69 weight of `ab|cd` exceeds those of `ac|bd` and `ad|bc` by
 `3/4 e^{-4/3 (ℓa + ℓb + ℓc + ℓd)} (1 - e^{-4/3 ℓx})`. The expected weights are sums of pattern
 probabilities (eq. S25-S26), which the symmetry of eq. S27 reduces to those of the representative
-patterns; counting them gives six times the representative gap of eq. S30 (E2). -/
+patterns; counting them gives six times the representative gap of eq. S30 (E8). -/
 theorem prop2_jc69 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
         3 / 4 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) =
@@ -1133,7 +1133,7 @@ private theorem prop2_rho_mean (π : Nucleotide → ℝ) :
 
 /-- **Eq. S33, as printed, holds for the representative weights** (`eq:S33`): their gap is
 `2 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)Σℓ}(1 - e^{-λ ℓx})`, a quarter of the gap of the full
-weights (E3). -/
+weights (E9). -/
 theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84RepWeight π) -
@@ -1326,7 +1326,7 @@ private theorem prop2_f84_piece {π : Nucleotide → ℝ} (hπ : IsPosDistributi
 `ab|cd`, for positive frequencies, the expected weight of `ab|cd` exceeds those of `ac|bd` and
 `ad|bc` by `8 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-λ ℓx})`, with `λ` of
 eq. S35. The weights of eq. S31 are the sum of the pieces of `χ ∈ {a, g}`, `ψ ∈ {c, t}`; by the
-symmetry of p. S37 each piece has the gap of eq. S33, so the gap is four times eq. S33 (E3). -/
+symmetry of p. S37 each piece has the gap of eq. S33, so the gap is four times eq. S33 (E9). -/
 theorem prop2_f84 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84Weight π) -

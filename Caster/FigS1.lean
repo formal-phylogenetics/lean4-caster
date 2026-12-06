@@ -33,7 +33,7 @@ and `U`.
   some `r ∈ [1, 12)`.
 * `figS1_equal`, `figS1_half` (`figS1:equal`, `figS1:half`): `felsenstein (-1/2) r =
   farris (-1/2) r`, and both are positive, for every `r`.
-* `figS1_unique_false` (`figS1:unique`, E5): the caption's "`-1/2` is the only weight `x` that
+* `figS1_unique_false` (`figS1:unique`, E10): the caption's "`-1/2` is the only weight `x` that
   leads to positive gap scores for both Felsenstein and Farris trees across all `r` values"
   (`1 ≤ r < 12`) is false: `x = -49/100` gives positive gaps on the whole range.
 * `figS1_unique` (deviation): over all `r ≥ 1`, `-1/2` is the only such weight.
@@ -258,7 +258,7 @@ theorem figS1_half (r : ℝ) : 0 < felsenstein (-1 / 2) r ∧ 0 < farris (-1 / 2
   have := figS1D_pos r
   constructor <;> linarith
 
-/-- **The caption's uniqueness claim fails on its range** (`figS1:unique`, E5): with
+/-- **The caption's uniqueness claim fails on its range** (`figS1:unique`, E10): with
 `x = -49/100`, both gaps are positive for every `r ∈ [1, 12)`. -/
 theorem figS1_unique_false :
     ∃ x : ℝ, x ≠ -1 / 2 ∧ ∀ r, 1 ≤ r → r < 12 → 0 < felsenstein x r ∧ 0 < farris x r := by
