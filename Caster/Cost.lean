@@ -22,13 +22,14 @@ cost of slightly increasing the time complexity to `O(n² k log n)`."
 
 `WeightRecursion` (Algorithm 1, lines 11-24) runs on the current tree rerooted at a leaf, a rooted
 binary tree (`Phylogenetics.GeneTree`); line 17 takes `u`, `v` "the children of `w` with higher and
-lower subtree height" (`heightOrder`, `heightFirst`; ties to the first child). The counters `Σ` are `k × 4`
-matrices (`k` sites or pairs); every operation on them (forming `1_w`, adding or subtracting two,
-evaluating the weight of a tripartition from three of them by eq. S8-S10) costs one unit per site.
-`wrEntries` are the tripartitions that the recursion records, `wrCost` its operations, `wrHeld` the
-number of counter matrices that the stack holds at once (`Σ_u` while the recursion visits `v`), and
-`lowMemCost` the operations of the variant that recomputes `Σ_v` by recounting the `|L_v|` leaves of
-`v`. The dynamic program of line 9 is charged one unit per table entry (`Wastral.dpCost`).
+lower subtree height" (`heightOrder`, `heightFirst`; ties to the first child). The counters `Σ` are
+`k × 4` matrices (`k` sites or pairs); every operation on them (forming `1_w`, adding or subtracting
+two, evaluating the weight of a tripartition from three of them by eq. S8-S10) costs one unit per
+site. `wrEntries` are the tripartitions that the recursion records, `wrCost` its operations,
+`wrHeld` the number of counter matrices that the stack holds at once (`Σ_u` while the recursion
+visits `v`), and `lowMemCost` the operations of the variant that recomputes `Σ_v` by recounting the
+`|L_v|` leaves of `v`. The dynamic program of line 9 is charged one unit per table entry
+(`Wastral.dpCost`).
 
 `sizeFirst` takes the children by number of leaves instead; `wrHeldBy`, `lowMemCostBy` are the same
 counts for any rule of ordering the children.
@@ -41,12 +42,12 @@ counts for any rule of ordering the children.
   (`Wastral.placeEntries`).
 * `wrCost_le` (`supp:alg1`): one placement takes `O(nk)` operations; `greedyCost_le`
   (`main:complexity`): Algorithm 1 takes `O(n² k)`.
-* `wrHeld_not_log` (`supp:stack`): the stack is not `O(log n)` matrices: with the height order of line 17, the
-  trees `stackTree m` with about `m²` leaves make it hold `m` at once; `wrHeld_le_sqrt`: at most
-  `√(2n)` always.
-* `lowMemCost_not_nlogn` (`supp:lowmem`): the variant's recounting is not `O(nk log n)` per placement: on the
-  same trees it is of order `n^{3/2} k`, so that the bound `O(n² k log n)` for Algorithm 1 does not
-  follow from a bound per placement; `lowMemCost_le`: `O(n^{3/2} k)` always.
+* `wrHeld_not_log` (`supp:stack`): the stack is not `O(log n)` matrices: with the height order of
+  line 17, the trees `stackTree m` with about `m²` leaves make it hold `m` at once;
+  `wrHeld_le_sqrt`: at most `√(2n)` always.
+* `lowMemCost_not_nlogn` (`supp:lowmem`): the variant's recounting is not `O(nk log n)` per
+  placement: on the same trees it is of order `n^{3/2} k`, so that the bound `O(n² k log n)` for
+  Algorithm 1 does not follow from a bound per placement; `lowMemCost_le`: `O(n^{3/2} k)` always.
 * `sizeOrder_held_le`: with the children ordered by size, the stack holds at most `log₂ n + 1`
   matrices and the variant takes `O(nk log n)` per placement, the bounds that the paper states.
 -/
@@ -88,8 +89,8 @@ def wrEntries (L : Finset X) (a : X) : GeneTree X → Finset (Tripartition X)
     let v := (heightOrder t₁ t₂).2
     let Lw := (GeneTree.node t₁ t₂).leafSet
     wrEntries L a t₁ ∪ wrEntries L a t₂ ∪
-      {(Lw, {a}, L \ Lw), (u.leafSet ∪ {a}, v.leafSet, L \ Lw), (u.leafSet, v.leafSet ∪ {a}, L \ Lw),
-        (u.leafSet, v.leafSet, {a} ∪ (L \ Lw))}
+      {(Lw, {a}, L \ Lw), (u.leafSet ∪ {a}, v.leafSet, L \ Lw),
+        (u.leafSet, v.leafSet ∪ {a}, L \ Lw), (u.leafSet, v.leafSet, {a} ∪ (L \ Lw))}
 
 /-- The operations of `WeightRecursion` on the subtree `t`, `k` sites: at a leaf, forming `1_w`,
 `Σ - 1_w` and one weight (`3k`); at a node, forming `Σ_u + Σ_v`, `Σ - (Σ_u + Σ_v)`, `Σ_u + 1_a`,
@@ -133,7 +134,8 @@ def lowMemCost (k : ℕ) : GeneTree X → ℕ := lowMemCostBy heightFirst k
 on `n ≥ 3` species and the `k` columns evaluates `C(n, 4) k` weights, which is `Θ(n⁴ k)`: between
 `(n - 3)⁴ k / 24` and `n⁴ k / 24`. -/
 theorem naive_score_cost (n k : ℕ) (hn : 3 ≤ n) :
-    ((n - 3) ^ 4 * k : ℝ) / 24 ≤ ((n.choose 4) * k : ℕ) ∧ ((n.choose 4 * k : ℕ) : ℝ) ≤ (n ^ 4 * k : ℝ) / 24 := by
+    ((n - 3) ^ 4 * k : ℝ) / 24 ≤ ((n.choose 4) * k : ℕ) ∧
+      ((n.choose 4 * k : ℕ) : ℝ) ≤ (n ^ 4 * k : ℝ) / 24 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
   have h24 : (m + 3).choose 4 * 24 = (m + 3) * (m + 2) * (m + 1) * m := by
     have h := Nat.descFactorial_eq_factorial_mul_choose (m + 3) 4
@@ -901,9 +903,9 @@ private theorem cost_logb_le {N e : ℕ} (hN : 1 ≤ N) (h : N ≤ 2 ^ e) :
     _ = e := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
 
 omit [Fintype X] [DecidableEq X] in
-/-- **The stack is not `O(log n)` matrices** (`supp:stack`): no constant bounds the stack of Algorithm 1, in
-matrices, by `C (log₂ n + 1)` on all trees with `n` leaves: on `stackTree m`, with `m² + 2m + 1`
-leaves or fewer, it holds `m`. -/
+/-- **The stack is not `O(log n)` matrices** (`supp:stack`): no constant bounds the stack of
+Algorithm 1, in matrices, by `C (log₂ n + 1)` on all trees with `n` leaves: on `stackTree m`, with
+`m² + 2m + 1` leaves or fewer, it holds `m`. -/
 theorem wrHeld_not_log (x : X) :
     (∀ m, wrHeld (stackTree x m) = m ∧ numLeaves (stackTree x m) ≤ (m + 1) ^ 2) ∧
       ¬ ∃ C : ℝ, ∀ t : GeneTree X, (wrHeld t : ℝ) ≤ C * (Real.logb 2 (numLeaves t) + 1) := by
@@ -1105,9 +1107,10 @@ theorem lowMemCost_le (k : ℕ) (t : GeneTree X) :
   nlinarith
 
 omit [Fintype X] [DecidableEq X] in
-/-- **With the children ordered by size** (`supp:lowmem`), the stack holds at most `log₂ n + 1` matrices and the
-memory-saving variant takes at most `12 n k + n k log₂ n` operations per placement: the bounds the
-paper states, `O(k log n)` memory on the stack and `O(n² k log n)` time for Algorithm 1. -/
+/-- **With the children ordered by size** (`supp:lowmem`), the stack holds at most `log₂ n + 1`
+matrices and the memory-saving variant takes at most `12 n k + n k log₂ n` operations per placement:
+the bounds the paper states, `O(k log n)` memory on the stack and `O(n² k log n)` time for
+Algorithm 1. -/
 theorem sizeOrder_held_le (k : ℕ) (t : GeneTree X) :
     (wrHeldBy sizeFirst t : ℝ) ≤ Real.logb 2 (numLeaves t) + 1 ∧
       (lowMemCostBy sizeFirst k t : ℝ) ≤

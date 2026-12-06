@@ -12,9 +12,10 @@ population size `N_e(t)` and, for each gene, a substitution rate `μ_e(t)` at ea
 generations, say) between the dates of its ends. Each pair of lineages in the population coalesces
 at rate `1 / N_e(t)`, and a site evolves along a gene lineage with the rate matrix `μ_e(t) Q`.
 
-The formalization works in coalescent units (CU): the CU time `u(t) = ∫_{τ_v}^t 1/N_e` from the bottom
-of the branch, its length `∫_{τ_v}^{τ_u} 1/N_e`, and the rate field `ρ(u) = μ_e(t(u)) N_e(t(u))` in
-substitutions per CU, `t(u)` the inverse of `u`. This file proves that the two descriptions agree.
+The formalization works in coalescent units (CU): the CU time `u(t) = ∫_{τ_v}^t 1/N_e` from the
+bottom of the branch, its length `∫_{τ_v}^{τ_u} 1/N_e`, and the rate field
+`ρ(u) = μ_e(t(u)) N_e(t(u))` in substitutions per CU, `t(u)` the inverse of `u`. This file proves
+that the two descriptions agree.
 
 * `cuTime N τ t`, `rateField N μ τ`: the change of clock.
 * `su_length_eq`: the substitution length of a lineage between two times is the

@@ -467,7 +467,8 @@ private theorem relabel_params {σ : Nucleotide → Nucleotide} (hσ : Function.
   refine ⟨funext fun x => ?_, rest⟩
   simpa [hσ x] using congrFun hp (σ x)
 
-/-- **The seven parameters of LM2 and LM3** (`main:lm-seven`): the same as for LM1, by relabelling. -/
+/-- **The seven parameters of LM2 and LM3** (`main:lm-seven`): the same as for LM1, by
+relabelling. -/
 theorem lm23_params :
     (∀ π π' : Nucleotide → ℝ, ∀ α β γ δ α' β' γ' δ' : ℝ,
       IsLM1Param (π ∘ swapGT) α β γ δ → IsLM1Param (π' ∘ swapGT) α' β' γ' δ' →

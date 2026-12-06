@@ -13,9 +13,9 @@ tree compared to the alternative topologies, sampling multiple sites does not br
 long as the number of sites sampled per genealogy is not adversarially designed to overrepresent
 topologies not matching the species tree."
 
-Each gene carries a number `m` of sites, drawn from a law `lawM` on `ℕ` independently of its gene tree
-and of its parameters (the number is not designed from the genealogy), with a finite mean and some
-gene having a site; given the gene tree, its `m` sites evolve on it independently.
+Each gene carries a number `m` of sites, drawn from a law `lawM` on `ℕ` independently of its gene
+tree and of its parameters (the number is not designed from the genealogy), with a finite mean and
+some gene having a site; given the gene tree, its `m` sites evolve on it independently.
 
 * `multiSiteGeneLaw`: the law of the data of one gene; `isProbabilityMeasure_multiSiteGeneLaw`:
   it is a probability measure (the pattern law of a site on a gene tree is a probability law,
@@ -178,10 +178,10 @@ private theorem multi_abs_list_sum_le {β : Type*} (l : List β) (f : β → ℝ
       _ ≤ B + B * l.length := add_le_add (hB x) ih
       _ = B * (l.length + 1) := by ring
 
-/-- **The strong law of large numbers** for independent copies of a datum with law `μ`: the
-averages of an integrable function over the first `n` copies tend to its expectation almost surely. -/
-private theorem multi_slln {E : Type*} [MeasurableSpace E] (μ : Measure E) [IsProbabilityMeasure μ]
-    {f : E → ℝ} (hf : Measurable f) (hint : Integrable f μ) :
+/-- **The strong law of large numbers** for independent copies of a datum with law `μ`: the averages
+of an integrable function over the first `n` copies tend to its expectation almost surely. -/
+private theorem multi_slln {E : Type*} [MeasurableSpace E] (μ : Measure E)
+    [IsProbabilityMeasure μ] {f : E → ℝ} (hf : Measurable f) (hint : Integrable f μ) :
     ∀ᵐ g ∂(Measure.infinitePi fun _ : ℕ => μ),
       Tendsto (fun n : ℕ => (∑ i ∈ range n, f (g i)) / n) atTop (𝓝 (∫ e, f e ∂μ)) := by
   set P := Measure.infinitePi fun _ : ℕ => μ
@@ -846,14 +846,16 @@ theorem theorem_multiSite {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
     have h2 := multi_abs_list_sum_le g.2 (F p.2 g.1.2) (hFB p.2 g.1.2)
     calc |Ψ p g| ≤ |W p.1 g| + |W p.2 g| := abs_sub _ _
       _ ≤ _ := by simp only [hW]; linarith
-  have hκsum : ∀ (a : MSCSources X × Ω') (m : ℕ), ∑ x : Fin m → X → Nucleotide, ∏ i, R a (x i) = 1 :=
-    fun a m => by
-      rw [← Fintype.prod_sum (fun _ y => R a y)]
-      simp [hR_def, multi_fix_sum]
+  have hκsum : ∀ (a : MSCSources X × Ω') (m : ℕ),
+      ∑ x : Fin m → X → Nucleotide, ∏ i, R a (x i) = 1 := by
+    intro a m
+    rw [← Fintype.prod_sum (fun _ y => R a y)]
+    simp [hR_def, multi_fix_sum]
   have hΨint : ∀ p, Integrable (Ψ p) (multiSiteGeneLaw σ ν ρ s lawM) := by
     intro p
     rw [hmulti]
-    refine (Measure.integrable_comp_iff (hΨm p).aestronglyMeasurable).2 ⟨ae_of_all _ fun q => ?_, ?_⟩
+    refine (Measure.integrable_comp_iff (hΨm p).aestronglyMeasurable).2
+      ⟨ae_of_all _ fun q => ?_, ?_⟩
     · obtain ⟨a, m⟩ := q
       rw [multi_listKernel_apply]
       exact multi_integrable_sum_dirac _ (fun _ => ENNReal.ofReal_ne_top) _ (hΨm p)

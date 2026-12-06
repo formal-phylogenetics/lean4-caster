@@ -17,7 +17,8 @@ for the topology `ab|cd`; the topologies `ac|bd` and `ad|bc` take it at `(x_a, x
 
 * `jcWeight` (Fig. 1C): `+1` for `XX|YY`, `-1/2` for `XX|YZ` and `YZ|XX`, `0` otherwise.
 * `f84Weight` (eq. S31, S9): the weights the proof of Proposition 2 expands, and
-  `f84Weight_eq_phi`: their product form `φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`.
+  `f84Weight_eq_phi`: their product form
+  `φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`.
 * `f84PrintedWeight` (Fig. 1D and the table of p. S5, as printed), `f84Printed_ne`: the printed
   table differs from eq. S31 on the columns `R₁R₂|Y₁Y₁` and `R₁R₁|Y₁Y₂`, which it exchanges.
 * `lm1Weight`, `lm2Weight`, `lm3Weight` (fig. S2): weights of a pair of sites.
@@ -296,7 +297,8 @@ private theorem weights_pair_eq_pair {x y u v : X} :
     ({x, y} : Finset X) = {u, v} ↔ (x = u ∧ y = v) ∨ (x = v ∧ y = u) := by
   rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
 
-/-- For a symmetric weight, the weight of the quartet tree `ab|cd` is `w (m a) (m b) (m c) (m d)`. -/
+/-- For a symmetric weight, the weight of the quartet tree `ab|cd` is
+`w (m a) (m b) (m c) (m d)`. -/
 theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSymmetric w) {s : QuartetTree X}
     {a b c d : X} (hab : ({a, b} : Finset X) ∈ s.val) (hcd : ({c, d} : Finset X) ∈ s.val)
     (hne : [a, b, c, d].Nodup) (m : X → α) :
@@ -324,7 +326,8 @@ theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSy
     (c, d, a, b), (d, c, a, b), (c, d, b, a), (d, c, b, a)}
   have hL : (univ.filter fun abcd : X × X × X × X => {abcd.1, abcd.2.1} ∈ s.val ∧
       {abcd.2.2.1, abcd.2.2.2} ∈ s.val ∧ abcd.1 ≠ abcd.2.1 ∧
-      abcd.2.2.1 ≠ abcd.2.2.2 ∧ ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2}) = L := by
+      abcd.2.2.1 ≠ abcd.2.2.2 ∧
+      ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2}) = L := by
     ext ⟨x, y, u, v⟩
     simp only [mem_filter, mem_univ, true_and, hmem, Ne, weights_pair_eq_pair, L, mem_insert,
       mem_singleton, Prod.mk.injEq]

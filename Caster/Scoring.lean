@@ -10,9 +10,9 @@ import Mathlib.Data.Nat.Choose.Cast
 Zhang, Nielsen, Mirarab (2025), supplementary "Tripartition scoring". For a tripartition
 `(P₁|P₂|P₃)` and a column `m` of the alignment, `W(P₁; P₂, P₃)` sums the weights of the quartet
 trees `ad|bc` with `a, d ∈ P₁`, `b ∈ P₂`, `c ∈ P₃` (eq. S5), and `W(P₁|P₂|P₃)` adds the three
-choices of the part holding the cherry and sums over the columns (eq. S6). Over the tripartitions of the internal
-nodes of a tree, every quartet tree is counted twice (eq. S7). The sums are computed from the
-numbers of species of each part with each letter (eq. S8-S10).
+choices of the part holding the cherry and sums over the columns (eq. S6). Over the tripartitions of
+the internal nodes of a tree, every quartet tree is counted twice (eq. S7). The sums are computed
+from the numbers of species of each part with each letter (eq. S8-S10).
 
 * `sideWeight w m P₁ P₂ P₃` (eq. S5), `tripWeight w M P₁ P₂ P₃` (eq. S6).
 * `tripWeight_eq_tripartitionWeight`: `tripWeight` is the tripartition weight of

@@ -72,7 +72,8 @@ with Algorithm 2 over all their tripartitions.
 
 @[expose] public noncomputable section
 
-open Finset MeasureTheory ProbabilityTheory Filter Topology Phylogenetics Phylogenetics.Nucleotide Wastral
+open Finset MeasureTheory ProbabilityTheory Filter Topology Phylogenetics Phylogenetics.Nucleotide
+  Wastral
 open scoped Classical
 
 namespace Caster
@@ -288,8 +289,9 @@ theorem exists_alg2_output {ι : Type*} [Fintype ι] (w : ι → α → α → �
 `R` on the species `L_S`, every tripartition that the table records is, up to the order of its
 parts, either that of a node `U` of `R` with children `A`, `B` with `a` added to one part,
 `(A ∪ {a}|B|L_S - U)`, `(A|B ∪ {a}|L_S - U)`, `(A|B|(L_S - U) ∪ {a})` (category (a)), or that of the
-new node above a node `V`, `(V|{a}|L_S - V)` (category (b), which the paper writes `(P₁ ∪ P₂|{a}|P₃)`
-and `(P₁|{a}|P₂ ∪ P₃)`); "there are only `O(n)` such tripartitions": at most `5 |L_S|`. -/
+new node above a node `V`, `(V|{a}|L_S - V)` (category (b), which the paper writes
+`(P₁ ∪ P₂|{a}|P₃)` and `(P₁|{a}|P₂ ∪ P₃)`); "there are only `O(n)` such tripartitions": at most
+`5 |L_S|`. -/
 theorem placement_tripartitions {LS : Finset X} {R : Finset (Finset X)}
     (hR : IsBinaryClusterTree univ LS R) (a : X) :
     (∀ t ∈ placeEntries R LS {a},
@@ -474,11 +476,13 @@ private theorem om_run₂ : ∃ R, IsGreedyRun (fun _ : Fin 4 => jcWeight) omM [
   rw [hu] at h₂
   exact ⟨O₂, h₂, by rw [e₂, e₁]⟩
 
-/-- **With finitely many sites the order matters** (`main:greedy-infinite`, main text p. 8: "with a finite number of sites,
-different orders can produce different suboptimal topologies"): there are columns, weights and two
-orders of the species for which Algorithm 1 builds trees with different unrooted topologies. -/
+/-- **With finitely many sites the order matters** (`main:greedy-infinite`, main text p. 8: "with a
+finite number of sites, different orders can produce different suboptimal topologies"): there are
+columns, weights and two orders of the species for which Algorithm 1 builds trees with different
+unrooted topologies. -/
 theorem order_matters :
-    ∃ (L : ℕ) (M : Fin L → Fin 5 → Nucleotide) (l₁ l₂ : List (Fin 5)) (R₁ R₂ : Finset (Finset (Fin 5))),
+    ∃ (L : ℕ) (M : Fin L → Fin 5 → Nucleotide) (l₁ l₂ : List (Fin 5))
+      (R₁ R₂ : Finset (Finset (Fin 5))),
       IsGreedyRun (fun _ => jcWeight) M l₁ univ R₁ ∧ IsGreedyRun (fun _ => jcWeight) M l₂ univ R₂ ∧
         unroot R₁ ≠ unroot R₂ := by
   obtain ⟨R₁, h₁, rfl⟩ := om_run₁

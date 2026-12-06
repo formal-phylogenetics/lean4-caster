@@ -5,12 +5,12 @@ public import Caster.Prop2
 /-!
 # The weight of three-base sites under JC69 (main text p. 8, fig. S1)
 
-Zhang, Nielsen, Mirarab (2025), Materials and methods: "Suppose we completely ignore three-nucleotide
-sites ... Farris zone trees are recovered correctly with a large gap ... but Felsenstein zone trees
-are recovered incorrectly. ... as we decrease the three-nucleotide vote from 0 toward -1/2 we
-start to favor the right topology for Felsenstein's zone while retaining positive scores for
-Farris'. Further decreasing the weights results in the wrong tree for Farris, leaving us with -1/2
-as a viable weight"; and fig. S1.
+Zhang, Nielsen, Mirarab (2025), Materials and methods: "Suppose we completely ignore
+three-nucleotide sites ... Farris zone trees are recovered correctly with a large gap ... but
+Felsenstein zone trees are recovered incorrectly. ... as we decrease the three-nucleotide vote from
+0 toward -1/2 we start to favor the right topology for Felsenstein's zone while retaining positive
+scores for Farris'. Further decreasing the weights results in the wrong tree for Farris, leaving us
+with -1/2 as a viable weight"; and fig. S1.
 
 `jcWeightX x`: the JC69 weights with `x` in place of `-1/2` for the patterns `XX|YZ` and `YZ|XX`.
 `felsenstein x r` and `farris x r`: the expected gap `E[w(ab|cd) - w(ac|bd)]` per site under JC69

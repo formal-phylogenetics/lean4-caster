@@ -40,8 +40,8 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 /-- **Linked sites**: for each length `k`, a law `G k` of the data of `k` sites along a genome, each
 site with the law `μ` of one gene, and the joint law of any two sites at distance `d` within `δ d`
 of the product of their laws on every measurable set, with `δ d → 0` as `d → ∞`. -/
-structure IsLinked {E : Type*} [MeasurableSpace E] (μ : Measure E) (G : ∀ k : ℕ, Measure (Fin k → E))
-    (δ : ℕ → ℝ) : Prop where
+structure IsLinked {E : Type*} [MeasurableSpace E] (μ : Measure E)
+    (G : ∀ k : ℕ, Measure (Fin k → E)) (δ : ℕ → ℝ) : Prop where
   probability : ∀ k, IsProbabilityMeasure (G k)
   marginal : ∀ k (i : Fin k), (G k).map (fun g => g i) = μ
   equilibrium : ∀ k (i j : Fin k), i ≠ j → ∀ s : Set (E × E), MeasurableSet s →

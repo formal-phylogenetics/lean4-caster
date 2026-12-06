@@ -574,9 +574,9 @@ def pairGivenTree (G : GeneTreeData (Fin 4)) (s : PairScheme)
   ∑ x : Fin 4 → Nucleotide × Nucleotide, pairPatternProb G s.π s.Q x * w (x 0) (x 1) (x 2) (x 3)
 
 /-- **Deep coalescence** on the four-taxon species tree `S`: no coalescence happens before the
-lineages of a cherry of `S` leave its internal branch. For the caterpillar `(((a, b), c), d)`, `a` and
-`b` do not coalesce in the branch above their parent (below the height `f`); for the balanced tree,
-neither `a, b` nor `c, d` coalesce below the root. -/
+lineages of a cherry of `S` leave its internal branch. For the caterpillar `(((a, b), c), d)`, `a`
+and `b` do not coalesce in the branch above their parent (below the height `f`); for the balanced
+tree, neither `a, b` nor `c, d` coalesce below the root. -/
 def IsDeep (S : QuartetSpeciesTree) (T : TimedTree (Fin 4)) : Prop :=
   match S with
   | .caterpillar f .. => ¬ ({0, 1} ∈ T.tree.clusters ∧ T.height {0, 1} < f)

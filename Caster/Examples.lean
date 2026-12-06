@@ -131,8 +131,8 @@ private theorem examples_val_eq_zero (k : ℕ) : examples_val k = 0 ↔ k ≠ 1 
 
 /-- **The displayed quartet trees, by their sets of taxa.** The candidate topology displays one
 quartet tree on each four-element set `q`, with a cherry `A ∩ q` for a split `A` of the tree meeting
-`q` in two taxa; so the displayed quartet trees of weight `r` are counted by the sets `q` with such a
-split whose cherry has a code of weight `r`. -/
+`q` in two taxa; so the displayed quartet trees of weight `r` are counted by the sets `q` with such
+a split whose cherry has a code of weight `r`. -/
 private theorem examples_card (r : ℝ) :
     #(univ.filter fun s : QuartetTree (Fin 7) =>
         Displays fig1bTree s ∧ quartetWeight jcWeight s fig1bColumn = r) =

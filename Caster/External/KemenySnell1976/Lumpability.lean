@@ -9,11 +9,11 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Lumpability of a Markov chain (Kemeny, Snell 1960, Theorem 6.3.2)
 
-J. G. Kemeny, J. L. Snell, *Finite Markov Chains*, Springer-Verlag (1976; first edition Van Nostrand, 1960), Section 6.3. A Markov
-chain with transition matrix `P` on a finite set is *lumpable* with respect to a partition, given by
-the blocks `κ x` of its states, if for every starting vector the lumped process (the block of the
-current state) is a Markov chain whose transition probabilities do not depend on the starting
-vector (Definition 6.3.1).
+J. G. Kemeny, J. L. Snell, *Finite Markov Chains*, Springer-Verlag (1976; first edition Van
+Nostrand, 1960), Section 6.3. A Markov chain with transition matrix `P` on a finite set is
+*lumpable* with respect to a partition, given by the blocks `κ x` of its states, if for every
+starting vector the lumped process (the block of the current state) is a Markov chain whose
+transition probabilities do not depend on the starting vector (Definition 6.3.1).
 
 * `pathProb P π κ b`: the probability that the chain started from `π` visits the blocks
   `b 0, …, b n`.
@@ -125,9 +125,10 @@ private theorem lumped_eq_toBlock_aux {P : Matrix α α ℝ} {κ : α → β} {P
         simp [pathProb_zero, toBlock]
 
 omit [Fintype β] in
-/-- **Kemeny and Snell, Theorem 6.3.2** (`kemenysnell:thm6.3.2`). A Markov chain is lumpable with respect to a partition if
-and only if, for every pair of blocks `B, B'`, the probability `p_{x B'}` has the same value for
-every `x ∈ B`. The common values are the entries of the lumped transition matrix.
+/-- **Kemeny and Snell, Theorem 6.3.2** (`kemenysnell:thm6.3.2`). A Markov chain is lumpable with
+respect to a partition if and only if, for every pair of blocks `B, B'`, the probability `p_{x B'}`
+has the same value for every `x ∈ B`. The common values are the entries of the lumped transition
+matrix.
 
 Kemeny and Snell's proof. Sufficiency, by induction on the length of the block path: when the
 probability of moving into a block does not depend on the state in the current block, the
