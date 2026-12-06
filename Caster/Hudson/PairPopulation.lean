@@ -127,7 +127,7 @@ theorem GoodState.measurable_evPair [Nonempty X] {Ω : Type*} [MeasurableSpace �
   (hS.measurable_evObs r top i hW).prodMk (hS.measurable_evObs r top j hW)
 
 /-- After a first step, the eventual forests are those of the rest of the run. -/
-private theorem evPair_of_stepPop (r : ℕ → ℝ) (top : WithTop ℝ) (i j : Fin k)
+theorem evPair_of_stepPop (r : ℕ → ℝ) (top : WithTop ℝ) (i j : Fin k)
     {st st' : State X k × ℝ}
     (hst : st.1.Valid) {ω : ℕ → ℝ × ℝ} (h : stepPop r top (ω 0) st = some st') :
     evPair r top i j st ω = evPair r top i j st' fun m => ω (m + 1) := by

@@ -437,7 +437,7 @@ private theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : 
   exact ⟨hc.1, rfl, hc.2⟩
 
 /-- Before the lineages leave, the run after `n + 1` steps is the state after the step `n`. -/
-private theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
+theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
     ∀ (n : ℕ) (st : State X k × ℝ) (ω : ℕ → ℝ × ℝ),
       (∀ m < n, stepPop r top (ω m) (runPop r top m st ω) ≠ none) →
       ∀ st'', stepPop r top (ω n) (runPop r top n st ω) = some st'' →
@@ -460,7 +460,7 @@ private theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ)
       exact h
 
 /-- After the lineages leave the population, the state stays the same. -/
-private theorem runPop_of_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
+theorem runPop_of_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
     ∀ (N : ℕ) (st : State X k × ℝ) (ω : ℕ → ℝ × ℝ),
       stepPop r top (ω N) (runPop r top N st ω) = none →
       (∀ m < N, stepPop r top (ω m) (runPop r top m st ω) ≠ none) →

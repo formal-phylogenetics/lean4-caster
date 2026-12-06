@@ -200,7 +200,7 @@ theorem evObs_of_length_le_one (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k)
 /-! ### Sums over the events -/
 
 /-- A sum over a list is a sum over its positions. -/
-private theorem hudson_sum_map_eq {α M : Type*} [AddCommMonoid M] (l : List α) (f : α → M) (d : α) :
+theorem hudson_sum_map_eq {α M : Type*} [AddCommMonoid M] (l : List α) (f : α → M) (d : α) :
     (l.map f).sum = ∑ q ∈ range l.length, f (l.getD q d) := by
   induction l with
   | nil => simp

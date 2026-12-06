@@ -38,7 +38,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 /-- No lineage carries a site whose tree holds all the species. -/
 def State.Settled (s : State X k) : Prop := ∀ l ∈ s.lins, ∀ i ∈ l.sites, ¬ l.Complete i
 
-private theorem State.settled_settle (s : State X k) : s.settle.Settled := by
+theorem State.settled_settle (s : State X k) : s.settle.Settled := by
   intro l hl i hi
   simp only [State.settle, List.mem_filter, List.mem_map] at hl
   obtain ⟨⟨l₀, -, rfl⟩, -⟩ := hl

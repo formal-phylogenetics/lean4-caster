@@ -106,7 +106,7 @@ namespace GoodState
 
 variable {S : Ω → State X k × ℝ}
 
-private theorem measurableSet_skel (hS : GoodState S)
+theorem measurableSet_skel (hS : GoodState S)
     (b : List (Finset (Fin k)) × (Fin k → List (GeneTree X))) :
     MeasurableSet {ω | skel (S ω).1 = b} := by
   have : {ω | skel (S ω).1 = b} = {ω | (S ω).1.lins.map Lineage.sites = b.1} ∩
@@ -116,6 +116,12 @@ private theorem measurableSet_skel (hS : GoodState S)
       Set.mem_iInter, List.map_map, Function.comp_def]
   rw [this]
   exact (hS.sites _).inter (MeasurableSet.iInter fun i => (hS.trees i).tree _)
+
+/-- Any property of the discrete part of a good state defines a measurable set. -/
+theorem measurableSet_skel_preimage (hS : GoodState S)
+    (P : List (Finset (Fin k)) × (Fin k → List (GeneTree X)) → Prop) :
+    MeasurableSet {ω | P (skel (S ω).1)} :=
+  measurableSet_preimage_of_countable_fibers hS.measurableSet_skel {b | P b}
 
 /-- Any property of the materials of a good state defines a measurable set. -/
 private theorem measurableSet_sites_preimage (hS : GoodState S) (P : List (Finset (Fin k)) → Prop) :
@@ -127,7 +133,7 @@ theorem const (st : State X k × ℝ) : GoodState fun _ : Ω => st :=
     measurable_const⟩
 
 /-- A state chosen among countably many good states along measurable fibers is good. -/
-private theorem comp_countable {β : Type*} [Countable β] {N : Ω → β}
+theorem comp_countable {β : Type*} [Countable β] {N : Ω → β}
     (hN : ∀ b, MeasurableSet {ω | N ω = b}) {S : β → Ω → State X k × ℝ}
     (hS : ∀ b, GoodState (S b)) : GoodState fun ω => S (N ω) ω :=
   ⟨fun ms => measurableSet_of_countable_fibers hN fun b => (hS b).sites ms,
@@ -541,7 +547,7 @@ theorem runPop (x : X) (r : ℕ → ℝ) (top : WithTop ℝ) :
     exact GoodState.ite hst.1 (runPop x r top n hst.2 hsh) hS
 
 /-- Whether the run leaves the population at the step `n` is a measurable event. -/
-private theorem measurableSet_stop (hS : GoodState S) (x : X) (r : ℕ → ℝ) (top : WithTop ℝ)
+theorem measurableSet_stop (hS : GoodState S) (x : X) (r : ℕ → ℝ) (top : WithTop ℝ)
     {W : Ω → ℕ → ℝ × ℝ} (hW : Measurable W) (n : ℕ) :
     MeasurableSet {ω | Caster.Hudson.stepPop r top (W ω n)
       (Caster.Hudson.runPop r top n (S ω) (W ω)) = none} := by
