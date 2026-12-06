@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Caster.Challenge",
+  "solution_module": "Caster.Solution",
+  "theorem_names": [
+    "CasterChallenge.theorem1_site",
+    "CasterChallenge.theorem1_pair",
+    "CasterChallenge.prop2_site",
+    "CasterChallenge.prop2_pair",
+    "CasterChallenge.lemma1",
+    "CasterChallenge.printed_not_prop2",
+    "CasterChallenge.figS1_unique_false",
+    "CasterChallenge.figS1_unique"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

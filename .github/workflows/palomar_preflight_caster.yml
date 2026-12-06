@@ -1,0 +1,27 @@
+name: Palomar preflight (Caster)
+
+# Runs Palomar's complete mechanical verification on this commit, as the registry does after a
+# submission, and publishes its report as an artifact. The verifier fetches the repository
+# anonymously, so the repository must be public. A run can take hours, so it only runs on demand.
+# `options` names the paper's Comparator configuration and metadata, both in palomar/Caster/:
+# neither is at the root, so both are named.
+# Pin `uses` and `pipeline_commit` to the same full PalomarSubmission commit:
+#   git ls-remote https://github.com/PalomarRegistry/PalomarSubmission.git HEAD
+# `request_id` must be exactly 12 lowercase letters or digits.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: preflight001
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"comparator_config_path":"palomar/Caster/comparator.json","formalization_metadata_path":"palomar/Caster/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}'

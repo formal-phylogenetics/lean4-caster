@@ -21,12 +21,33 @@ jobs:
           df -h /
       - uses: actions/checkout@v7
       - uses: leanprover/lean-action@v1
-      # formalize-math-paper adds its checks here (its assets/lean_action_ci.yml), with its
-      # `ProjectName` the root Caster
-      # and its `PaperName` the paper Caster:
-      # the audit of every module of Caster/,
-      # of palomar/Caster/Solution.lean
-      # and of the libraries this repository requires (lean4-phylogenetics, docs/CONVENTIONS.md,
-      # Section 3); the route check of docs/Caster/paper_routes.tsv;
-      # the copy of Caster/Defs.lean
-      # in palomar/Caster/Challenge.lean; the links and the tables.
+      # `lake build` builds only the modules of the required libraries that this repository
+      # imports; the audit reads all of them (lean4-phylogenetics, docs/CONVENTIONS.md, Section 3),
+      # and the documentation links to them.
+      - name: Build the libraries that the audit reads
+        run: lake build Phylogenetics PhyloSpeciesTree Allman2011 Astral Wastral Complexity
+      # The audit sees a module's proofs only through its own `import all` line: every module of
+      # Caster/ (Basic/, External/ and the paper's library), the paper's Solution in palomar/, and
+      # every module of the required libraries, but not the Challenge. scripts/gen_audit.py
+      # generates these lines.
+      - name: Check that the audit imports every module of the libraries
+        run: python3 scripts/gen_audit.py --check
+      - name: Audit axioms and dependencies
+        run: lake env lean scripts/Audit.lean
+      # The routes of the paper's proofs (docs/Caster/paper_routes.tsv, written from the text) and
+      # the reviewed differences (docs/Caster/route_differences.tsv); see the skill's SKILL.md,
+      # "Faithful proofs".
+      - name: Check that the proofs follow the routes of the paper's proofs
+        run: >-
+          python3 scripts/route_check.py check docs/Caster/paper_routes.tsv
+          --accept docs/Caster/route_differences.tsv
+      # The copy of Caster/Defs.lean in palomar/Caster/Challenge.lean.
+      - name: Check that the Challenge's copy of the shared definitions is current
+        run: python3 scripts/sync_challenge_defs.py --check
+      - name: Check that the documentation's links to the code are current
+        run: python3 scripts/linkify_docs.py --check
+      - name: Check the Markdown tables
+        run: >-
+          python3 scripts/check_md_tables.py README.md
+          docs/Caster/REPORT.md docs/Caster/CREDITS.md
+          Caster/Basic/README.md Caster/External/README.md Caster/External/*/README.md
