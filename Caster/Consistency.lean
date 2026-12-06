@@ -145,8 +145,6 @@ structure IsQuartetRate (ρ : RateField) : Prop where
 
 /-! ### Expected weights on one gene tree with four taxa -/
 
-set_option linter.unusedSimpArgs false
-
 section Four
 
 variable {Y : Type*} [Fintype Y] [DecidableEq Y]
@@ -225,13 +223,13 @@ theorem cons_coeff_quartet (hX : (univ : Finset Y) = {a, b, c, d}) (hd : [a, b, 
     cons_card_inter_pair C hbd, cons_card_inter_pair C had, cons_card_inter_pair C hbc]
   simp only [cons_eq_iff_four hX C]
   simp only [mem_insert, mem_singleton, mem_compl, hab, hac, had, hbc, hbd, hcd, hab.symm,
-    hac.symm, had.symm, hbc.symm, hbd.symm, hcd.symm, or_false, false_or, not_false_eq_true,
-    true_or, or_true, not_true_eq_false, iff_true, iff_false, true_implies, false_implies,
+    hac.symm, had.symm, hbc.symm, hbd.symm, hcd.symm, or_false, not_false_eq_true,
+    or_true, not_true_eq_false, iff_true, iff_false, true_implies, false_implies,
     and_true, true_and] at hcomp ⊢
   by_cases ha : a ∈ C <;> by_cases hb : b ∈ C <;> by_cases hc : c ∈ C <;> by_cases hd' : d ∈ C <;>
-    simp only [ha, hb, hc, hd', true_and, and_true, false_and, and_false, true_or, or_true,
-      false_or, or_false, not_true_eq_false, not_false_eq_true, ite_true, ite_false,
-      true_implies, false_implies, implies_true, imp_false, not_and, and_self]
+    simp only [ha, hb, hc, hd', and_true, and_false, or_true,
+      or_false, not_true_eq_false, not_false_eq_true, ite_true, ite_false,
+      implies_true, imp_false, and_self]
       at hcomp hne' hnu' ⊢ <;>
     norm_num <;> ring
 
@@ -304,11 +302,11 @@ theorem cons_sum_four {β : Type*} [Fintype β] (hX : (univ : Finset Y) = {a, b,
         rw [hX] at hy
         simp only [mem_insert, mem_singleton] at hy
         rcases hy with rfl | rfl | rfl | rfl <;>
-          simp [hab, hac, had, hbc, hbd, hcd, hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm,
+          simp [hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm,
             hcd.symm]
       right_inv := by
         intro p
-        simp [hab, hac, had, hbc, hbd, hcd, hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm,
+        simp [hab.symm, hac.symm, had.symm, hbc.symm, hbd.symm,
           hcd.symm] }
   refine (Fintype.sum_equiv e (fun x => f (x a) (x b) (x c) (x d))
     (fun p => f p.1 p.2.1 p.2.2.1 p.2.2.2) (fun x => rfl)).trans ?_
@@ -519,7 +517,7 @@ theorem cons_givenTree_gaps {β : Type*} [Fintype β]
     exact cons_gaps_ab hF0 g1 g2
   · have hX' : (univ : Finset Y) = {a, c, b, d} := by rw [hX, insert_comm b c]
     have hd' : [a, c, b, d].Nodup := by
-      simp [hab, hac, had, hbc, hbd, hcd, hbc.symm]
+      simp [hab, hac, had, hbd, hcd, hbc.symm]
     have hsymm : toACBD (toADBC w) = toADBC w := by
       funext p q r t; exact (hw.2.1 _ _ _ _).symm
     have hgT : ∀ v, cons_givenTree law H len a b c d v = cons_quartetMean qlaw
@@ -538,7 +536,7 @@ theorem cons_givenTree_gaps {β : Type*} [Fintype β]
   · have hX' : (univ : Finset Y) = {a, d, b, c} := by
       rw [hX]; ext z; simp only [mem_insert, mem_singleton]; tauto
     have hd' : [a, d, b, c].Nodup := by
-      simp [hab, hac, had, hbc, hbd, hcd, hbd.symm, hcd.symm]
+      simp [hab, hac, had, hbc, hbd.symm, hcd.symm]
     have hs1 : (fun p q r t => w p r t q) = toACBD w := by
       funext p q r t; exact hw.2.1 _ _ _ _
     have hs2 : (fun p q r t => toACBD w p r t q) = toADBC w := by
@@ -1128,9 +1126,9 @@ theorem cons_siteLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
   rcases cons_topology hX hd hH with h | h | h
   · exact key a b c d hX hd h
   · refine key a c b d (by rw [hX]; ext z; simp only [mem_insert, mem_singleton]; tauto)
-      (by simp [hab, hac, had, hbc, hbd, hcd, hbc.symm]) h
+      (by simp [hab, hac, had, hbd, hcd, hbc.symm]) h
   · refine key a d b c (by rw [hX]; ext z; simp only [mem_insert, mem_singleton]; tauto)
-      (by simp [hab, hac, had, hbc, hbd, hcd, hbd.symm, hcd.symm]) h
+      (by simp [hab, hac, had, hbc, hbd.symm, hcd.symm]) h
 
 /-- **The law of a pair of sites is a probability law** on the rooted binary trees on four taxa
 with nonnegative lengths. -/
@@ -1892,7 +1890,7 @@ theorem cons_integral_bind_pattern {E β : Type*} [MeasurableSpace E] [Fintype �
       ← integral_eq_lintegral_of_nonneg_ae hh0 hhm.aestronglyMeasurable]
   rw [integral_add (hfi _) (integrable_const C), integral_const, integral_congr_ae hh,
     integral_add hi1 (integrable_const C), integral_const] at key
-  simp only [probReal_univ, one_smul, smul_eq_mul, one_mul] at key
+  simp only [probReal_univ, smul_eq_mul, one_mul] at key
   linarith
 
 /-- The induced rate field of a rate field with positive, locally integrable rates is
