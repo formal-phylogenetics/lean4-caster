@@ -2,3 +2,18 @@
 # (docs/Caster/paper_routes.tsv), each with its reason. Columns: label, difference (-X: the paper's
 # proof cites X and the Lean proof does not use it; +X: the Lean proof uses X, which the paper's
 # argument does not reach), reason.
+lem1	+supp:lm23-lumpable	Lemma 1 is proved as an instance of the statement for every strongly 2-lumpable model (supp:lm23-lumpable), which checks Kemeny and Snell's condition and applies their Theorem 6.3.2, the paper's argument for LM1.
+supp:hudson	-thm1	Departure from the paper (the bins of the sketch need each bin to fail with probability o(1/sqrt k)): a second-moment bound on the score over all sites, from premise 3 (thm1:premises) and linkage equilibrium, replaces Theorem 1 on each bin.
+thm1	+main:lm-seven	The pulley principle needs reversible rate matrices; that the LM models are GTR (main:lm-seven) is used where the paper takes it from the models' definitions.
+thm1	+main:lm1-tn93	F84 is reversible as a TN93 model (main:lm1-tn93), which the paper takes from the models' definitions.
+thm1	+supp:S9	The F84 weights are bounded and symmetric through their product form (supp:S9); the paper reads premise 2 off the weight table.
+prop1	+main:lm-seven	As for thm1: the pulley principle on the LM models.
+prop1	+main:lm1-tn93	As for thm1: the pulley principle on F84.
+prop1	+supp:S9	As for thm1: the symmetry of the F84 weights.
+prop1	+thm1:premises	The expectations of Proposition 1 are of bounded weights (premise 2, thm1:premises), which makes them integrable; the paper takes this for granted.
+thm2	+main:lm-seven	Through premise 3, as for thm1.
+thm2	+main:lm1-tn93	Through premise 3, as for thm1.
+thm2	+supp:S9	Through premise 3, as for thm1.
+thm2	+main:alg2	Theorem 2 states that the tree the search returns is the species tree; the search ends with Algorithm 2 over the greedy trees, whose optimality (main:alg2) gives its last step. The paper's proof treats the greedy trees.
+prop2	-eq:S35	Eq. S35 is the value of lambda for F84; the Lean rate matrix takes that value by definition (f84Lambda), and eq_S35 proves that it normalizes the rate. The gap computations use the definition.
+eq:S33	-eq:S35	As for prop2: lambda of eq. S35 is the definition of f84Lambda.

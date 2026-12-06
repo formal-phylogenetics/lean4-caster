@@ -33,7 +33,7 @@ rem1	remark	0
 lem1	lemma	1	kemenysnell:thm6.3.2
 supp:lm23-lumpable	claim	0	kemenysnell:thm6.3.2
 supp:lm1-params	claim	0
-supp:multi-site	claim	1	prop1
+supp:multi-site	claim	1	thm1:premises
 supp:hudson	claim	1	thm1
 supp:S7	claim	0
 supp:S8	claim	0
@@ -43,7 +43,7 @@ supp:alg1	claim	0	supp:S7
 supp:stack	claim	0
 supp:lowmem	claim	0
 supp:dac	claim	0
-thm1:premises	claim	0
+thm1:premises	claim	1	prop1
 thm1	theorem	1	prop1,thm1:premises
 prop1	proposition	1	prop2
 prop2	proposition	1	eq:S22,eq:S30,eq:S33,eq:S35,lem1,eq:S44,eq:S45
@@ -55,5 +55,7 @@ eq:S44	equation	1	lem1
 eq:S45	equation	1	lem1
 eq:S47	equation	0	lem1
 eq:S48	equation	1	eq:S47
-thm2	theorem	1	thm1
+# thm2: the proof places `a` optimally onto S*' (Algorithm 1's step, supp:alg1) and contradicts
+# Theorem 1.
+thm2	theorem	1	thm1,supp:alg1
 main:pair-sum	claim	0	prop2
