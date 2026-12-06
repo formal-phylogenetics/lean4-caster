@@ -289,7 +289,7 @@ recombination rate `R` between them are within `C/R` of independence on every me
 `C = |X| + n(2|X|² + 4|X|⁴)` for a species tree on `|X|` species with `n` clusters, whatever the
 number of sites, the lengths of the branches and the rates outside the two sites
 ([`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62)); proves that bounded weights with premise 3 under the law of one site, on sites at linkage equilibrium, give a consistent score, by a
-second-moment argument ([`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L310)); and concludes for CASTER-site with
+second-moment argument ([`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L371)); and concludes for CASTER-site with
 recombination rates between adjacent sites bounded below ([`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)).
 
 The claim covers pairs ("independence of sites (pairs) per gene"), and CASTER-pair pairs sites
@@ -478,7 +478,18 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
   edge of the gene tree is the integral of `ρ` along its lineage.
 - **Sites and pairs.** A site evolves on the gene tree from the gene's equilibrium frequencies
   with its rate matrix ([`Caster.sitePatternProb`](../../Caster/Consistency.lean#L96), eq. S24); for CASTER-pair, two sites evolve
-  independently on the same gene tree.
+  independently on the same gene tree, with one substitution process ("the two sites mutate
+  independently but under an identical model (i.e., the same evolutionary history, equilibrium
+  frequencies, and substitution rate matrix)", p. 2; "the same substitution rate matrix
+  `μ_e(t) Q_i`", p. S2). That hypothesis is needed for premise 3, already on one genealogy: with
+  independent rate multipliers for the two sites, on the JC69 gene tree `ab|cd` with pendant
+  lengths `0, 3/4, 0, 3/4` and internal edge `3/40` and multipliers of law `Exp(1)`,
+  `E[w(ab|cd)] - E[w(ac|bd)] = -59/2728`, against `+1/96` with one multiplier for the pair; under the
+  rate law of table S1 with `γ = 1`, a balanced species tree with an internal path of `0.002` and
+  pendants `0.02, 2, 0.02, 2` substitutions gives about `-6.8 · 10⁻⁴`, against `+6.7 · 10⁻⁴` with a
+  multiplier shared by the pair, a tree beyond those of the simulations (table S2) (computations for
+  this audit, checked independently). Rates may vary across sites for CASTER-site, and across pairs
+  only for CASTER-pair.
 - **The data and Remark 2.** Gene `i` brings its sources of the coalescent, its parameters (the
   frequencies, the rate matrix and the weights, which depend on the frequencies, and the rate
   field) and its pattern; the genes are independent and identically distributed, their parameters
@@ -566,7 +577,7 @@ The statements that had to change:
 
 | Result | The paper's argument | The formalization's | Why it is necessary | E-item |
 | --- | --- | --- | --- | --- |
-| Consistency under the Hudson coalescent ([`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L310), [`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)) | round-robin bins of `⌊√k⌋` sites, at linkage equilibrium within a bin; consistency on each bin, then on all bins (pp. S5-S6) | for each quartet tree `q` of the species tree and each alternative `r`, the difference `X_j` of their weights at site `j` is bounded (premise 2) with a positive mean (premise 3), and the covariance of `X_i` and `X_j` is at most a constant times `δ(\|i - j\|)` (linkage equilibrium); the variance of `∑ X_j` is `o(k²)` (Cesàro's lemma), so `∑ X_j > 0` with probability tending to one (Chebyshev's inequality), and the finitely many pairs `(q, r)` give the unique maximum | the paper's step has a gap that cannot be repaired along its lines: combining a growing number of bins needs a rate for each bin, which consistency on one bin does not give; the bins miss sites; the sites of a bin are independent only in the limit | E5 |
+| Consistency under the Hudson coalescent ([`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L371), [`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)) | round-robin bins of `⌊√k⌋` sites, at linkage equilibrium within a bin; consistency on each bin, then on all bins (pp. S5-S6) | for each quartet tree `q` of the species tree and each alternative `r`, the difference `X_j` of their weights at site `j` is bounded (premise 2) with a positive mean (premise 3), and the covariance of `X_i` and `X_j` is at most a constant times `δ(\|i - j\|)` (linkage equilibrium); the variance of `∑ X_j` is `o(k²)` (Cesàro's lemma), so `∑ X_j > 0` with probability tending to one (Chebyshev's inequality), and the finitely many pairs `(q, r)` give the unique maximum | the paper's step has a gap that cannot be repaired along its lines: combining a growing number of bins needs a rate for each bin, which consistency on one bin does not give; the bins miss sites; the sites of a bin are independent only in the limit | E5 |
 
 The other proofs follow the paper's. Where the paper leaves a step out, the formal proof supplies
 it along the paper's route:
@@ -680,11 +691,11 @@ and prints this table.
 | thm1, pair | [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2517) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
 | main:pair-sum | [`Caster.theorem1_pair_sum`](../../Caster/Consistency.lean#L2641) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
 | supp:multi-site | [`Caster.theorem_multiSite`](../../Caster/MultiSite.lean#L789) | none |
-| supp:hudson | [`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L310) | none |
-| supp:hudson, Theorem 1's data | [`Caster.consistent_of_linked`](../../Caster/Linkage.lean#L374) | none |
+| supp:hudson | [`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L371) | none |
+| supp:hudson, Theorem 1's data | [`Caster.consistent_of_linked`](../../Caster/Linkage.lean#L389) | none |
 | supp:hudson, one site | [`Caster.Hudson.hudson_marginal`](../../Caster/Hudson/Marginal.lean#L190) | none |
 | supp:hudson, two sites | [`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62) | none |
-| supp:hudson, genome data | [`Caster.Hudson.hudsonGenomeLaw_map_eval`](../../Caster/Hudson/Genome.lean#L403) | none |
+| supp:hudson, genome data | [`Caster.Hudson.hudsonGenomeLaw_map_eval`](../../Caster/Hudson/Genome.lean#L349) | none |
 | supp:hudson, CASTER-site | [`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61) | none |
 | supp:S7 | [`Caster.eq_S7`](../../Caster/Scoring.lean#L236) | none |
 | supp:S8 | [`Caster.eq_S8`](../../Caster/Scoring.lean#L370) | none |
@@ -738,7 +749,15 @@ Not mathematical claims:
   distributions);
 - the procedures of practice: base frequencies estimated in windows of 10,000 bp, pairs of sites
   less than 20 bp apart, several haplotypes summed in Eq. 1, unphased genomes, SNP input, and
-  branch support by local block bootstrapping;
+  branch support by local block bootstrapping. On SNP input the supplement says: "CASTER-site can
+  also take concatenated SNPs as inputs, with a caveat. Since invariable sites are not observed,
+  CASTER assumes that equilibrium frequencies do not change dramatically across SNPs" (p. S12). If
+  the SNP set keeps only biallelic columns, the input is selected by the letters of whole columns:
+  on four taxa the JC69 score of the kept columns is that of fig. S1's weight `x = 0`, which
+  recovers Felsenstein's zone tree incorrectly ([`Caster.figS1_zero`](../../Caster/FigS1.lean#L198)), the F84 weights keep only
+  the patterns `R₁R₁|Y₁Y₁`, with the same sign of the gap, and on five taxa a species tree in
+  Felsenstein's zone can be ranked below a wrong tree (computations for this audit, checked
+  independently); dropping constant columns, which have weight `0`, changes nothing;
 - "LM1 is the most biologically realistic model as shown in a study by Vera-Ruiz et al." (p. S4),
   an empirical finding of another work;
 - "We were unable to find a single-site weighting scheme with provable guarantees under the General
@@ -883,8 +902,13 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   multispecies coalescent; C. Wiuf, J. Math. Biol. 53: 821-841, 2006,
   <https://doi.org/10.1007/s00285-006-0031-0> (published): under neutral coalescent models with
   recombination, data from consecutive regions form a stationary ergodic process, and composite
-  likelihood estimators are consistent. Whether either covers a structured population with species
-  divergences is not said in their abstracts. M. Hill, S. Roch, "Inconsistency of triplet-based and
+  likelihood estimators are consistent. Wiuf's models include demes that merge and split ("demes
+  represent different species"), and the ergodicity of consecutive segments is proved by a
+  second-moment argument under stationarity along the chromosome and recombination rates bounded
+  below (text read). So the consistency of a score that is a continuous function of the
+  frequencies of site patterns, CASTER-site's among them, along a recombining genome with species
+  divergences follows in substance from Wiuf's results; the formalization proves it with the
+  explicit bound `C/R` of linkage equilibrium on the multispecies coalescent. M. Hill, S. Roch, "Inconsistency of triplet-based and
   quartet-based species tree estimation under intralocus recombination", J. Comput. Biol., 2022,
   <https://doi.org/10.1089/cmb.2022.0265> (RECOMB 2022; published; not cited): with gene trees
   inferred per locus, recombination within loci makes R* and a quartet method inconsistent in a
@@ -1084,7 +1108,7 @@ collection.
   needs only that the covariances of the weights at two sites tend to zero with their distance
   (Cesàro's lemma then makes the variance of the score `o(k²)`); checked in Lean under the
   hypothesis that the joint law of two units at distance `d` is within `δ(d) → 0` of the product of
-  their laws (`Caster.IsLinkedFamily`, `Caster.consistent_of_linked_family`).
+  their laws ([`Caster.IsLinkedFamily`](../../Caster/Linkage.lean#L63), [`Caster.consistent_of_linked_family`](../../Caster/Linkage.lean#L305)).
 
 ### The formalization
 
