@@ -41,15 +41,14 @@ counts for any rule of ordering the children.
   (`Wastral.placeEntries`).
 * `wrCost_le` (`supp:alg1`): one placement takes `O(nk)` operations; `greedyCost_le`
   (`main:complexity`): Algorithm 1 takes `O(n² k)`.
-* `wrHeld_not_log` (E6): the stack is not `O(log n)` matrices: with the height order of line 17, the
+* `wrHeld_not_log` (`supp:stack`): the stack is not `O(log n)` matrices: with the height order of line 17, the
   trees `stackTree m` with about `m²` leaves make it hold `m` at once; `wrHeld_le_sqrt`: at most
   `√(2n)` always.
-* `lowMemCost_not_nlogn` (E6): the variant's recounting is not `O(nk log n)` per placement: on the
-  same trees it is of order `n^{3/2} k`, so that Algorithm 1 takes `Θ(n^{5/2} k)` operations in the
-  worst case, not `O(n² k log n)`; `lowMemCost_le`: `O(n^{3/2} k)` always.
-* `sizeOrder_held_le`, `sizeOrder_lowMemCost_le`: with the children ordered by size, the stack
-  holds at most `log₂ n + 1` matrices and the variant takes `O(nk log n)` per placement, the bounds
-  that the paper states.
+* `lowMemCost_not_nlogn` (`supp:lowmem`): the variant's recounting is not `O(nk log n)` per placement: on the
+  same trees it is of order `n^{3/2} k`, so that the bound `O(n² k log n)` for Algorithm 1 does not
+  follow from a bound per placement; `lowMemCost_le`: `O(n^{3/2} k)` always.
+* `sizeOrder_held_le`: with the children ordered by size, the stack holds at most `log₂ n + 1`
+  matrices and the variant takes `O(nk log n)` per placement, the bounds that the paper states.
 -/
 
 @[expose] public noncomputable section
@@ -171,6 +170,263 @@ two in the unrooted tree, has none). -/
 def nodeTrips (P : Finset (Finset X)) (L' : Finset X) : Finset (Finset (Finset X)) :=
   (P.filter fun U => 2 ≤ U.card ∧ U ≠ L').image fun U => insert (L' \ U) (childClusters P U)
 
+/-! ### The tripartitions of `WeightRecursion` and of the placements -/
+
+/-- The tripartitions that `WeightRecursion` records at an internal node with the subtrees `t₁` and
+`t₂` (lines 20-23). -/
+private def cost_nodeEntries (L : Finset X) (a : X) (t₁ t₂ : GeneTree X) :
+    Finset (Tripartition X) :=
+  let u := (heightOrder t₁ t₂).1
+  let v := (heightOrder t₁ t₂).2
+  let Lw := (GeneTree.node t₁ t₂).leafSet
+  {(Lw, {a}, L \ Lw), (u.leafSet ∪ {a}, v.leafSet, L \ Lw), (u.leafSet, v.leafSet ∪ {a}, L \ Lw),
+    (u.leafSet, v.leafSet, {a} ∪ (L \ Lw))}
+
+omit [Fintype X] in
+/-- The tripartitions that `WeightRecursion` records: that of line 13 at each leaf, those of lines
+20-23 at each internal node. -/
+private theorem cost_mem_wrEntries {L : Finset X} {a : X} {t : GeneTree X} {e : Tripartition X} :
+    e ∈ wrEntries L a t ↔ (∃ y ∈ t.leaves, e = ({y}, {a}, L \ {y})) ∨
+      ∃ t₁ t₂, (t₁, t₂) ∈ t.internalNodes ∧ e ∈ cost_nodeEntries L a t₁ t₂ := by
+  induction t with
+  | leaf z => simp [wrEntries, GeneTree.leaves, GeneTree.internalNodes]
+  | node t₁ t₂ ih₁ ih₂ =>
+    have hw : wrEntries L a (.node t₁ t₂) =
+        wrEntries L a t₁ ∪ wrEntries L a t₂ ∪ cost_nodeEntries L a t₁ t₂ := by
+      simp only [wrEntries, cost_nodeEntries]
+    rw [hw, mem_union, mem_union, ih₁, ih₂]
+    simp only [GeneTree.leaves, GeneTree.internalNodes, List.mem_append, List.mem_singleton,
+      Prod.mk.injEq]
+    constructor
+    · rintro (((⟨y, hy, rfl⟩ | ⟨s₁, s₂, hs, he⟩) | (⟨y, hy, rfl⟩ | ⟨s₁, s₂, hs, he⟩)) | he)
+      · exact Or.inl ⟨y, Or.inl hy, rfl⟩
+      · exact Or.inr ⟨s₁, s₂, Or.inl (Or.inl hs), he⟩
+      · exact Or.inl ⟨y, Or.inr hy, rfl⟩
+      · exact Or.inr ⟨s₁, s₂, Or.inl (Or.inr hs), he⟩
+      · exact Or.inr ⟨t₁, t₂, Or.inr ⟨rfl, rfl⟩, he⟩
+    · rintro (⟨y, hy | hy, rfl⟩ | ⟨s₁, s₂, (hs | hs) | ⟨rfl, rfl⟩, he⟩)
+      · exact Or.inl (Or.inl (Or.inl ⟨y, hy, rfl⟩))
+      · exact Or.inl (Or.inr (Or.inl ⟨y, hy, rfl⟩))
+      · exact Or.inl (Or.inl (Or.inr ⟨s₁, s₂, hs, he⟩))
+      · exact Or.inl (Or.inr (Or.inr ⟨s₁, s₂, hs, he⟩))
+      · exact Or.inr he
+
+omit [Fintype X] [DecidableEq X] in
+/-- Line 17 takes the children in one order or the other. -/
+private theorem cost_heightOrder_cases (t₁ t₂ : GeneTree X) :
+    heightOrder t₁ t₂ = (t₁, t₂) ∨ heightOrder t₁ t₂ = (t₂, t₁) := by
+  unfold heightOrder
+  split_ifs
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
+/-- `B` and `D` are the clusters of the two children of a node of `t`: every cluster of `t` strictly
+inside `B ∪ D` lies in `B` or in `D`. -/
+private def cost_IsCP (t : GeneTree X) (B D : Finset X) : Prop :=
+  B ∈ t.clusters ∧ D ∈ t.clusters ∧ Disjoint B D ∧ B ∪ D ∈ t.clusters ∧
+    ∀ W ∈ t.clusters, W ⊂ B ∪ D → W ⊆ B ∨ W ⊆ D
+
+omit [Fintype X] in
+/-- The two children in the other order. -/
+private theorem cost_IsCP_symm {t : GeneTree X} {B D : Finset X} (h : cost_IsCP t B D) :
+    cost_IsCP t D B := by
+  obtain ⟨hB, hD, hBD, hU, hs⟩ := h
+  refine ⟨hD, hB, hBD.symm, by rw [union_comm]; exact hU, fun W hW hWs => ?_⟩
+  rw [union_comm] at hWs
+  exact (hs W hW hWs).symm
+
+omit [Fintype X] in
+/-- The subtrees below an internal node of a tree with distinct leaf labels give the clusters of
+the two children of a node. -/
+private theorem cost_isCP_of_mem {t : GeneTree X} (hnd : t.leaves.Nodup) {t₁ t₂ : GeneTree X}
+    (hn : (t₁, t₂) ∈ t.internalNodes) : cost_IsCP t t₁.leafSet t₂.leafSet := by
+  have h := GeneTreeClusters.isChildPair_of_mem_internalNodes
+    (G := ⟨t, fun _ => 0, fun _ => 0⟩) hnd hn
+  refine ⟨(mem_erase.1 h.left_mem).2, (mem_erase.1 h.right_mem).2, h.disjoint, h.union_mem,
+    fun W hW hWs => ?_⟩
+  rcases h.split W hW with h1 | h1 | h1 | h1
+  · exact Or.inl h1
+  · exact Or.inr h1
+  · exact absurd h1 (not_subset_of_ssubset hWs)
+  · obtain ⟨y, hy⟩ := GeneTreeClusters.nonempty_of_mem_clusters hW
+    exact absurd (subset_of_ssubset hWs hy) (disjoint_left.1 h1 hy)
+
+omit [Fintype X] in
+/-- A cluster of a tree is that of a leaf or that of an internal node. -/
+private theorem cost_cluster_cases {t : GeneTree X} {W : Finset X} (hW : W ∈ t.clusters) :
+    (∃ y ∈ t.leaves, W = {y}) ∨
+      ∃ t₁ t₂, (t₁, t₂) ∈ t.internalNodes ∧ W = t₁.leafSet ∪ t₂.leafSet := by
+  induction t with
+  | leaf z =>
+    rw [GeneTree.clusters, mem_singleton] at hW
+    exact Or.inl ⟨z, by simp [GeneTree.leaves], hW⟩
+  | node t₁ t₂ ih₁ ih₂ =>
+    rw [GeneTree.clusters, mem_insert, mem_union] at hW
+    simp only [GeneTree.leaves, GeneTree.internalNodes, List.mem_append, List.mem_singleton]
+    rcases hW with rfl | hW | hW
+    · exact Or.inr ⟨t₁, t₂, Or.inr rfl, rfl⟩
+    · rcases ih₁ hW with ⟨y, hy, rfl⟩ | ⟨s₁, s₂, hs, rfl⟩
+      · exact Or.inl ⟨y, Or.inl hy, rfl⟩
+      · exact Or.inr ⟨s₁, s₂, Or.inl (Or.inl hs), rfl⟩
+    · rcases ih₂ hW with ⟨y, hy, rfl⟩ | ⟨s₁, s₂, hs, rfl⟩
+      · exact Or.inl ⟨y, Or.inr hy, rfl⟩
+      · exact Or.inr ⟨s₁, s₂, Or.inl (Or.inr hs), rfl⟩
+
+/-- The children of `B ∪ D` in a family of clusters containing the disjoint nonempty clusters `B`,
+`D`, when every cluster strictly inside `B ∪ D` lies in `B` or in `D`. -/
+private theorem cost_childClusters_eq {H : Finset (Finset X)} {B D : Finset X} (hB : B ∈ H)
+    (hD : D ∈ H) (hBn : B.Nonempty) (hDn : D.Nonempty) (hBD : Disjoint B D)
+    (hs : ∀ E ∈ H, E ⊂ B ∪ D → E ⊆ B ∨ E ⊆ D) : childClusters H (B ∪ D) = {B, D} := by
+  have hBs : B ⊂ B ∪ D := by
+    obtain ⟨d, hd⟩ := hDn
+    exact (ssubset_iff_of_subset subset_union_left).2
+      ⟨d, mem_union_right _ hd, fun h => disjoint_left.1 hBD h hd⟩
+  have hDs : D ⊂ B ∪ D := by
+    obtain ⟨b, hb⟩ := hBn
+    exact (ssubset_iff_of_subset subset_union_right).2
+      ⟨b, mem_union_left _ hb, fun h => disjoint_left.1 hBD hb h⟩
+  ext E
+  simp only [childClusters, mem_filter, mem_insert, mem_singleton]
+  constructor
+  · rintro ⟨hE, hEs, hmax⟩
+    rcases hs E hE hEs with h | h
+    · by_contra hne
+      exact hmax B hB (ssubset_of_subset_of_ne h fun e => hne (Or.inl e)) hBs
+    · by_contra hne
+      exact hmax D hD (ssubset_of_subset_of_ne h fun e => hne (Or.inr e)) hDs
+  · rintro (rfl | rfl)
+    · refine ⟨hB, hBs, fun F hF hEF hFs => ?_⟩
+      rcases hs F hF hFs with h | h
+      · exact not_subset_of_ssubset hEF h
+      · obtain ⟨b, hb⟩ := hBn
+        exact disjoint_left.1 hBD hb (h (subset_of_ssubset hEF hb))
+    · refine ⟨hD, hDs, fun F hF hEF hFs => ?_⟩
+      rcases hs F hF hFs with h | h
+      · obtain ⟨d, hd⟩ := hDn
+        exact disjoint_left.1 hBD (h (subset_of_ssubset hEF hd)) hd
+      · exact not_subset_of_ssubset hEF h
+
+/-- In the tree with `a` placed above `U`, the new node `U ∪ {a}` has the children `U` and
+`{a}`. -/
+private theorem cost_children_new {R : Finset (Finset X)} {U : Finset X} {a : X}
+    (hUn : U.Nonempty) (haU : a ∉ U) (hR : ∀ W ∈ R, a ∉ W) :
+    childClusters (place R U a) (insert a U) = {U, {a}} := by
+  rw [← union_singleton]
+  refine cost_childClusters_eq (mem_place.2 (Or.inr (Or.inl rfl))) (mem_place.2 (Or.inl rfl))
+    hUn (singleton_nonempty a) (disjoint_singleton_right.2 haU) fun E hE hEs => ?_
+  rcases mem_place.1 hE with rfl | rfl | ⟨W, hW, rfl⟩
+  · exact Or.inr subset_rfl
+  · exact Or.inl subset_rfl
+  · split_ifs at hEs ⊢ with hUW
+    · refine absurd (fun z hz => ?_) (not_subset_of_ssubset hEs)
+      rw [mem_union, mem_singleton] at hz
+      rcases hz with hz | rfl
+      · exact mem_insert_of_mem (hUW hz)
+      · exact mem_insert_self _ _
+    · refine Or.inl fun z hz => ?_
+      have := subset_of_ssubset hEs hz
+      rw [mem_union, mem_singleton] at this
+      rcases this with h | rfl
+      · exact h
+      · exact absurd hz (hR W hW)
+
+/-- In the tree with `a` placed above `U`, a node `B ∪ D` of `R` that is not above `U` keeps its
+children `B` and `D`. -/
+private theorem cost_children_old {R : Finset (Finset X)} {U B D : Finset X} {a : X}
+    (hB : B ∈ R) (hD : D ∈ R) (hBn : B.Nonempty) (hDn : D.Nonempty) (hBD : Disjoint B D)
+    (haBD : a ∉ B ∪ D) (hs : ∀ W ∈ R, W ⊂ B ∪ D → W ⊆ B ∨ W ⊆ D) (hUs : ¬ U ⊂ B ∪ D)
+    (hUB : ¬ U ⊆ B) (hUD : ¬ U ⊆ D) :
+    childClusters (place R U a) (B ∪ D) = {B, D} := by
+  refine cost_childClusters_eq (mem_place.2 (Or.inr (Or.inr ⟨B, hB, ite_eq_right hUB⟩)))
+    (mem_place.2 (Or.inr (Or.inr ⟨D, hD, ite_eq_right hUD⟩))) hBn hDn hBD fun E hE hEs => ?_
+  rcases mem_place.1 hE with rfl | rfl | ⟨W, hW, rfl⟩
+  · exact absurd (subset_of_ssubset hEs (mem_singleton_self a)) haBD
+  · exact absurd hEs hUs
+  · split_ifs at hEs ⊢ with hUW
+    · exact absurd (subset_of_ssubset hEs (mem_insert_self a W)) haBD
+    · exact hs W hW hEs
+
+/-- In the tree with `a` placed above a node `U` under the child `B` of the node `B ∪ D` of `R`, the
+node `B ∪ D ∪ {a}` has the children `B ∪ {a}` and `D`. -/
+private theorem cost_children_touched {R : Finset (Finset X)} {U B D : Finset X} {a : X}
+    (hB : B ∈ R) (hD : D ∈ R) (hDn : D.Nonempty) (hUn : U.Nonempty) (hBD : Disjoint B D)
+    (haBD : a ∉ B ∪ D) (hR : ∀ W ∈ R, a ∉ W) (hs : ∀ W ∈ R, W ⊂ B ∪ D → W ⊆ B ∨ W ⊆ D)
+    (hUB : U ⊆ B) :
+    childClusters (place R U a) (insert a (B ∪ D)) = {insert a B, D} := by
+  have hUD : ¬ U ⊆ D := by
+    obtain ⟨z, hz⟩ := hUn
+    exact fun h => disjoint_left.1 hBD (hUB hz) (h hz)
+  have haD : a ∉ D := fun h => haBD (mem_union_right _ h)
+  rw [← insert_union]
+  refine cost_childClusters_eq (mem_place.2 (Or.inr (Or.inr ⟨B, hB, ite_eq_left hUB⟩)))
+    (mem_place.2 (Or.inr (Or.inr ⟨D, hD, ite_eq_right hUD⟩))) (insert_nonempty a B) hDn
+    (disjoint_insert_left.2 ⟨haD, hBD⟩) fun E hE hEs => ?_
+  rcases mem_place.1 hE with rfl | rfl | ⟨W, hW, rfl⟩
+  · exact Or.inl (singleton_subset_iff.2 (mem_insert_self a B))
+  · exact Or.inl (hUB.trans (subset_insert a B))
+  · have hWBD : W ⊆ B ∪ D := fun z hz => by
+      have hzE : z ∈ (if U ⊆ W then insert a W else W) := by
+        split_ifs
+        · exact mem_insert_of_mem hz
+        · exact hz
+      have := subset_of_ssubset hEs hzE
+      rw [insert_union, mem_insert] at this
+      rcases this with rfl | h
+      · exact absurd hz (hR W hW)
+      · exact h
+    split_ifs at hEs ⊢ with hUW
+    · have hWs : W ⊂ B ∪ D := ssubset_of_subset_of_ne hWBD fun e => by
+        rw [e, insert_union] at hEs
+        exact (ssubset_irrefl _) hEs
+      rcases hs W hW hWs with h | h
+      · exact Or.inl (insert_subset_insert a h)
+      · exact absurd (hUW.trans h) hUD
+    · have hWs : W ⊂ B ∪ D := ssubset_of_subset_of_ne hWBD fun e =>
+        hUW (e ▸ hUB.trans subset_union_left)
+      rcases hs W hW hWs with h | h
+      · exact Or.inl (h.trans (subset_insert a B))
+      · exact Or.inr h
+
+omit [Fintype X] in
+/-- `L ∪ {a}` without `U ∪ {a}`, for `a ∉ L`. -/
+private theorem cost_sdiff_insert {L U : Finset X} {a : X} (ha : a ∉ L) :
+    (L ∪ {a}) \ insert a U = L \ U := by
+  ext z
+  simp only [mem_sdiff, mem_union, mem_singleton, mem_insert, not_or]
+  constructor
+  · rintro ⟨h | rfl, h1, h2⟩
+    · exact ⟨h, h2⟩
+    · exact absurd rfl h1
+  · rintro ⟨h, h2⟩
+    exact ⟨Or.inl h, fun e => ha (e ▸ h), h2⟩
+
+omit [Fintype X] in
+/-- `L ∪ {a}` without a set `V` that misses `a`. -/
+private theorem cost_sdiff_of_notMem {L V : Finset X} {a : X} (haV : a ∉ V) :
+    (L ∪ {a}) \ V = insert a (L \ V) := by
+  ext z
+  simp only [mem_sdiff, mem_union, mem_singleton, mem_insert]
+  constructor
+  · rintro ⟨h | rfl, h2⟩
+    · exact Or.inr ⟨h, h2⟩
+    · exact Or.inl rfl
+  · rintro (rfl | ⟨h, h2⟩)
+    · exact ⟨Or.inr rfl, haV⟩
+    · exact ⟨Or.inl h, h2⟩
+
+/-- The tripartitions of the internal nodes of the placements, as in `wrEntries_eq`. -/
+private theorem cost_mem_rhs {R : Finset (Finset X)} {a : X} {L' : Finset X}
+    {T : Finset (Finset X)} :
+    T ∈ (placements R a).biUnion (fun P => nodeTrips P L') ↔
+      ∃ U ∈ R, ∃ V ∈ place R U a, 2 ≤ V.card ∧ V ≠ L' ∧
+        insert (L' \ V) (childClusters (place R U a) V) = T := by
+  simp only [placements, nodeTrips, mem_biUnion, mem_image, mem_filter]
+  constructor
+  · rintro ⟨P, ⟨U, hU, rfl⟩, V, ⟨hV, hc, hne⟩, rfl⟩
+    exact ⟨U, hU, V, hV, hc, hne, rfl⟩
+  · rintro ⟨U, hU, V, hV, hc, hne, rfl⟩
+    exact ⟨_, ⟨U, hU, rfl⟩, V, ⟨hV, hc, hne⟩, rfl⟩
+
 /-- **`WeightRecursion` records the placements' tripartitions** (`supp:alg1`): on the current tree
 rerooted at the leaf `x`, started at the other child `t` of the root (a tree on `L - {x}`), it
 records, up to the order of the parts, exactly the tripartitions of the internal nodes of all the
@@ -179,7 +435,306 @@ theorem wrEntries_eq {t : GeneTree X} {x a : X} {L : Finset X} (ht : t.leafSet =
     (hx : x ∈ L) (ha : a ∉ L) (hnd : t.leaves.Nodup) :
     (wrEntries L a t).image tripSet =
       (placements (insert L (t.clusters ∪ {{x}})) a).biUnion fun P => nodeTrips P (L ∪ {a}) := by
-  sorry
+  set R := insert L (t.clusters ∪ {{x}}) with hRdef
+  have hmemR : ∀ {W : Finset X}, W ∈ R ↔ W = L ∨ W ∈ t.clusters ∨ W = {x} := by
+    intro W
+    simp only [hRdef, mem_insert, mem_union, mem_singleton]
+  have hsub : ∀ W ∈ t.clusters, W ⊆ L \ {x} := fun W hW =>
+    ht ▸ GeneTree.subset_leafSet_of_mem_clusters hW
+  have hxW : ∀ W ∈ t.clusters, x ∉ W := fun W hW h =>
+    (mem_sdiff.1 (hsub W hW h)).2 (mem_singleton_self x)
+  have haW : ∀ W ∈ t.clusters, a ∉ W := fun W hW h => ha (mem_sdiff.1 (hsub W hW h)).1
+  have hneW : ∀ W ∈ t.clusters, W.Nonempty := fun W hW =>
+    GeneTreeClusters.nonempty_of_mem_clusters hW
+  have hRt : ∀ W ∈ t.clusters, W ∈ R := fun W hW => hmemR.2 (Or.inr (Or.inl hW))
+  have hLR : L ∈ R := hmemR.2 (Or.inl rfl)
+  have hxR : {x} ∈ R := hmemR.2 (Or.inr (Or.inr rfl))
+  have haR : ∀ W ∈ R, a ∉ W := by
+    intro W hW
+    rcases hmemR.1 hW with rfl | hW | rfl
+    · exact ha
+    · exact haW W hW
+    · exact fun h => ha (mem_singleton.1 h ▸ hx)
+  have hRL : ∀ W ∈ R, W ⊆ L := by
+    intro W hW
+    rcases hmemR.1 hW with rfl | hW | rfl
+    · exact subset_rfl
+    · exact (hsub W hW).trans sdiff_subset
+    · exact singleton_subset_iff.2 hx
+  have hRn : ∀ W ∈ R, W.Nonempty := by
+    intro W hW
+    rcases hmemR.1 hW with rfl | hW | rfl
+    · exact ⟨x, hx⟩
+    · exact hneW W hW
+    · exact singleton_nonempty x
+  -- the splits of the nodes of `t` in `R`
+  have hRs : ∀ {B D : Finset X}, cost_IsCP t B D → ∀ W ∈ R, W ⊂ B ∪ D → W ⊆ B ∨ W ⊆ D := by
+    intro B D hcp W hW hWs
+    rcases hmemR.1 hW with rfl | hW | rfl
+    · exact absurd (subset_of_ssubset hWs hx) (hxW _ hcp.2.2.2.1)
+    · exact hcp.2.2.2.2 W hW hWs
+    · exact absurd (subset_of_ssubset hWs (mem_singleton_self x)) (hxW _ hcp.2.2.2.1)
+  have hcard : ∀ {B D : Finset X}, cost_IsCP t B D → 2 ≤ (B ∪ D).card := by
+    intro B D hcp
+    have h1 : B ⊂ B ∪ D := by
+      obtain ⟨d, hd⟩ := hneW D hcp.2.1
+      exact (ssubset_iff_of_subset subset_union_left).2
+        ⟨d, mem_union_right _ hd, fun h => disjoint_left.1 hcp.2.2.1 h hd⟩
+    have := card_lt_card h1
+    have := (hneW B hcp.1).card_pos
+    omega
+  -- the tripartitions of the placements
+  have P1 : ∀ C ∈ t.clusters, ({C, {a}, L \ C} : Finset (Finset X)) ∈
+      (placements R a).biUnion fun P => nodeTrips P (L ∪ {a}) := by
+    intro C hC
+    refine cost_mem_rhs.2 ⟨C, hRt C hC, insert a C,
+      mem_place.2 (Or.inr (Or.inr ⟨C, hRt C hC, ite_eq_left subset_rfl⟩)), ?_, ?_, ?_⟩
+    · rw [card_insert_of_notMem (haW C hC)]
+      have := (hneW C hC).card_pos
+      omega
+    · intro h
+      have : x ∈ insert a C := h ▸ mem_union_left _ hx
+      rcases mem_insert.1 this with h' | h'
+      · exact ha (h' ▸ hx)
+      · exact hxW C hC h'
+    · rw [cost_children_new (hneW C hC) (haW C hC) haR, cost_sdiff_insert ha]
+      ext S
+      simp only [mem_insert, mem_singleton]
+      tauto
+  have P2 : ∀ {B D W : Finset X}, cost_IsCP t B D → B ∪ D = W →
+      ({insert a B, D, L \ W} : Finset (Finset X)) ∈
+        (placements R a).biUnion fun P => nodeTrips P (L ∪ {a}) := by
+    intro B D W hcp hW
+    subst hW
+    obtain ⟨hB, hD, hBD, hU, -⟩ := id hcp
+    refine cost_mem_rhs.2 ⟨B, hRt B hB, insert a (B ∪ D),
+      mem_place.2 (Or.inr (Or.inr ⟨B ∪ D, hRt _ hU, ite_eq_left subset_union_left⟩)), ?_, ?_, ?_⟩
+    · rw [card_insert_of_notMem (haW _ hU)]
+      have := (hneW _ hU).card_pos
+      omega
+    · intro h
+      have : x ∈ insert a (B ∪ D) := h ▸ mem_union_left _ hx
+      rcases mem_insert.1 this with h' | h'
+      · exact ha (h' ▸ hx)
+      · exact hxW _ hU h'
+    · rw [cost_children_touched (hRt B hB) (hRt D hD) (hneW D hD) (hneW B hB) hBD (haW _ hU) haR
+        (hRs hcp) subset_rfl, cost_sdiff_insert ha]
+      ext S
+      simp only [mem_insert, mem_singleton]
+      tauto
+  have P3 : ∀ {B D W : Finset X}, cost_IsCP t B D → B ∪ D = W →
+      ({B, D, insert a (L \ W)} : Finset (Finset X)) ∈
+        (placements R a).biUnion fun P => nodeTrips P (L ∪ {a}) := by
+    intro B D W hcp hW
+    subst hW
+    have hc2 := hcard hcp
+    obtain ⟨hB, hD, hBD, hU, -⟩ := id hcp
+    have hLBD : ¬ L ⊆ B ∪ D := fun h => hxW _ hU (h hx)
+    refine cost_mem_rhs.2 ⟨L, hLR, B ∪ D,
+      mem_place.2 (Or.inr (Or.inr ⟨B ∪ D, hRt _ hU, ite_eq_right hLBD⟩)), hc2, ?_, ?_⟩
+    · intro h
+      exact haW _ hU (h ▸ mem_union_right _ (mem_singleton_self a))
+    · rw [cost_children_old (hRt B hB) (hRt D hD) (hneW B hB) (hneW D hD) hBD (haW _ hU) (hRs hcp)
+        (fun h => hLBD (subset_of_ssubset h)) (fun h => hLBD (h.trans subset_union_left))
+        (fun h => hLBD (h.trans subset_union_right)), cost_sdiff_of_notMem (haW _ hU)]
+      ext S
+      simp only [mem_insert, mem_singleton]
+      tauto
+  -- the tripartitions that `WeightRecursion` records
+  have Q1 : ∀ C ∈ t.clusters, ({C, {a}, L \ C} : Finset (Finset X)) ∈
+      (wrEntries L a t).image tripSet := by
+    intro C hC
+    rcases cost_cluster_cases hC with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, rfl⟩
+    · exact mem_image.2 ⟨_, cost_mem_wrEntries.2 (Or.inl ⟨y, hy, rfl⟩), rfl⟩
+    · refine mem_image.2 ⟨((GeneTree.node t₁ t₂).leafSet, {a}, L \ (GeneTree.node t₁ t₂).leafSet),
+        cost_mem_wrEntries.2 (Or.inr ⟨t₁, t₂, hn, ?_⟩), ?_⟩
+      · simp only [cost_nodeEntries]
+        exact mem_insert_self _ _
+      · rw [GeneTree.leafSet_node]
+        rfl
+  have Q2 : ∀ {t₁ t₂ : GeneTree X}, (t₁, t₂) ∈ t.internalNodes →
+      ({insert a t₁.leafSet, t₂.leafSet, L \ (t₁.leafSet ∪ t₂.leafSet)} : Finset (Finset X)) ∈
+          (wrEntries L a t).image tripSet ∧
+        ({insert a t₂.leafSet, t₁.leafSet, L \ (t₁.leafSet ∪ t₂.leafSet)} : Finset (Finset X)) ∈
+          (wrEntries L a t).image tripSet ∧
+        ({t₁.leafSet, t₂.leafSet, insert a (L \ (t₁.leafSet ∪ t₂.leafSet))} :
+          Finset (Finset X)) ∈ (wrEntries L a t).image tripSet := by
+    intro t₁ t₂ hn
+    have hmem : ∀ e ∈ cost_nodeEntries L a t₁ t₂, tripSet e ∈ (wrEntries L a t).image tripSet :=
+      fun e he => mem_image.2 ⟨e, cost_mem_wrEntries.2 (Or.inr ⟨t₁, t₂, hn, he⟩), rfl⟩
+    rcases cost_heightOrder_cases t₁ t₂ with h | h
+    · refine ⟨?_, ?_, ?_⟩
+      · convert hmem (t₁.leafSet ∪ {a}, t₂.leafSet, L \ (t₁.leafSet ∪ t₂.leafSet))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]
+      · convert hmem (t₁.leafSet, t₂.leafSet ∪ {a}, L \ (t₁.leafSet ∪ t₂.leafSet))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]; tauto
+      · convert hmem (t₁.leafSet, t₂.leafSet, {a} ∪ (L \ (t₁.leafSet ∪ t₂.leafSet)))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, ← insert_eq]
+    · refine ⟨?_, ?_, ?_⟩
+      · convert hmem (t₂.leafSet, t₁.leafSet ∪ {a}, L \ (t₁.leafSet ∪ t₂.leafSet))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]; tauto
+      · convert hmem (t₂.leafSet ∪ {a}, t₁.leafSet, L \ (t₁.leafSet ∪ t₂.leafSet))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]
+      · convert hmem (t₂.leafSet, t₁.leafSet, {a} ∪ (L \ (t₁.leafSet ∪ t₂.leafSet)))
+          (by simp [cost_nodeEntries, h, GeneTree.leafSet_node]) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, ← insert_eq]; tauto
+  ext T
+  constructor
+  · -- a recorded tripartition is that of a node of a placement
+    intro hT
+    obtain ⟨e, he, rfl⟩ := mem_image.1 hT
+    rcases cost_mem_wrEntries.1 he with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, he⟩
+    · exact P1 {y} (GeneTreeClusters.singleton_mem_clusters (GeneTree.mem_leafSet.2 hy))
+    · have hcp := cost_isCP_of_mem hnd hn
+      have hcp' := cost_IsCP_symm hcp
+      rcases cost_heightOrder_cases t₁ t₂ with h | h <;>
+        simp only [cost_nodeEntries, h, GeneTree.leafSet_node, mem_insert, mem_singleton] at he <;>
+        rcases he with rfl | rfl | rfl | rfl
+      · exact P1 _ hcp.2.2.2.1
+      · convert P2 hcp rfl using 1
+        simp only [tripSet, union_singleton]
+      · convert P2 hcp' (union_comm _ _) using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]; tauto
+      · convert P3 hcp rfl using 1
+        simp only [tripSet, ← insert_eq]
+      · exact P1 _ hcp.2.2.2.1
+      · convert P2 hcp' (union_comm _ _) using 1
+        simp only [tripSet, union_singleton]
+      · convert P2 hcp rfl using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, union_singleton]; tauto
+      · convert P3 hcp rfl using 1
+        ext S; simp only [tripSet, mem_insert, mem_singleton, ← insert_eq]; tauto
+  · -- a tripartition of a node of a placement is recorded
+    intro hT
+    obtain ⟨U, hU, V, hV, hc, hVne, rfl⟩ := cost_mem_rhs.1 hT
+    have hUn := hRn U hU
+    have haU := haR U hU
+    rcases mem_place.1 hV with hVa | hVU | ⟨W, hW, hVW⟩
+    · rw [hVa, card_singleton] at hc
+      omega
+    · rw [hVU] at hc hVne ⊢
+      rcases hmemR.1 hU with hUL | hUt | hUx
+      · -- `a` above the root: the node `L` has the children `L - {x}` and `{x}`
+        subst hUL
+        have hL : t.leafSet ∪ {x} = U := by
+          rw [ht]
+          exact sdiff_union_of_subset (singleton_subset_iff.2 hx)
+        have hxT : x ∉ t.leafSet := by rw [ht]; simp
+        have hch : childClusters (place R U a) U = {t.leafSet, {x}} := by
+          have := cost_children_old (R := R) (U := U) (a := a)
+            (hRt _ (GeneTree.leafSet_mem_clusters t)) hxR
+            (hneW _ (GeneTree.leafSet_mem_clusters t)) (singleton_nonempty x)
+            (disjoint_singleton_right.2 hxT) (by rw [hL]; exact haU)
+            (by
+              rw [hL]
+              intro W hW hWs
+              rcases hmemR.1 hW with rfl | hW | rfl
+              · exact absurd hWs (ssubset_irrefl _)
+              · exact Or.inl (GeneTree.subset_leafSet_of_mem_clusters hW)
+              · exact Or.inr subset_rfl)
+            (by rw [hL]; exact ssubset_irrefl _)
+            (fun h => hxT (h hx))
+            (fun h => by
+              obtain ⟨y, hy⟩ := hneW _ (GeneTree.leafSet_mem_clusters t)
+              have := h (hRL _ (hRt _ (GeneTree.leafSet_mem_clusters t)) hy)
+              rw [mem_singleton] at this
+              exact hxT (this ▸ hy))
+          rwa [hL] at this
+        rw [hch, cost_sdiff_of_notMem haU, Finset.sdiff_self, insert_empty]
+        convert Q1 _ (GeneTree.leafSet_mem_clusters t) using 1
+        have : U \ t.leafSet = {x} := by
+          rw [← hL]
+          exact union_sdiff_cancel_left (disjoint_singleton_right.2 hxT)
+        rw [this]
+        ext S; simp only [mem_insert, mem_singleton]; tauto
+      · rcases cost_cluster_cases hUt with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, rfl⟩
+        · rw [card_singleton] at hc
+          omega
+        · have hcp := cost_isCP_of_mem hnd hn
+          obtain ⟨hB, hD, hBD, hBDt, -⟩ := id hcp
+          rw [cost_children_old (hRt _ hB) (hRt _ hD) (hneW _ hB) (hneW _ hD) hBD haU (hRs hcp)
+            (ssubset_irrefl _)
+            (fun h => by
+              obtain ⟨d, hd⟩ := hneW _ hD
+              exact disjoint_left.1 hBD (h (mem_union_right _ hd)) hd)
+            (fun h => by
+              obtain ⟨b, hb⟩ := hneW _ hB
+              exact disjoint_left.1 hBD hb (h (mem_union_left _ hb))),
+            cost_sdiff_of_notMem haU]
+          convert (Q2 hn).2.2 using 1
+          ext S; simp only [mem_insert, mem_singleton]; tauto
+      · rw [hUx, card_singleton] at hc
+        omega
+    · have haW' := haR W hW
+      by_cases hUW : U ⊆ W
+      · rw [← hVW, ite_eq_left hUW] at hc hVne ⊢
+        rcases hmemR.1 hW with hWL | hWt | hWx
+        · exact absurd (by rw [hWL, union_singleton]) hVne
+        · by_cases hUeq : U = W
+          · subst hUeq
+            rw [cost_children_new hUn haU haR, cost_sdiff_insert ha]
+            convert Q1 U hWt using 1
+            ext S; simp only [mem_insert, mem_singleton]; tauto
+          · have hUt : U ∈ t.clusters := by
+              rcases hmemR.1 hU with rfl | h | rfl
+              · exact absurd (hUW hx) (hxW W hWt)
+              · exact h
+              · exact absurd (hUW (mem_singleton_self x)) (hxW W hWt)
+            rcases cost_cluster_cases hWt with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, rfl⟩
+            · rcases subset_singleton_iff.1 hUW with h | h
+              · exact absurd h hUn.ne_empty
+              · exact absurd h hUeq
+            · have hcp := cost_isCP_of_mem hnd hn
+              obtain ⟨hB, hD, hBD, hBDt, -⟩ := id hcp
+              rcases hcp.2.2.2.2 U hUt (ssubset_of_subset_of_ne hUW hUeq) with h1 | h2
+              · rw [cost_children_touched (hRt _ hB) (hRt _ hD) (hneW _ hD) hUn hBD haW' haR
+                  (hRs hcp) h1, cost_sdiff_insert ha]
+                convert (Q2 hn).1 using 1
+                ext S; simp only [mem_insert, mem_singleton]; tauto
+              · have hcp' := cost_IsCP_symm hcp
+                rw [union_comm t₁.leafSet t₂.leafSet] at haW' ⊢
+                rw [cost_children_touched (hRt _ hD) (hRt _ hB) (hneW _ hB) hUn hBD.symm haW' haR
+                  (hRs hcp') h2, cost_sdiff_insert ha]
+                convert (Q2 hn).2.1 using 1
+                rw [union_comm t₁.leafSet t₂.leafSet]
+                ext S; simp only [mem_insert, mem_singleton]; tauto
+        · subst hWx
+          have hUx : U = {x} := (subset_singleton_iff.1 hUW).resolve_left hUn.ne_empty
+          subst hUx
+          rw [cost_children_new hUn haU haR, cost_sdiff_insert ha]
+          convert Q1 _ (GeneTree.leafSet_mem_clusters t) using 1
+          have : L \ t.leafSet = {x} := by
+            rw [ht]
+            ext z
+            simp only [mem_sdiff, mem_singleton]
+            constructor
+            · rintro ⟨h1, h2⟩
+              by_contra h
+              exact h2 ⟨h1, h⟩
+            · rintro rfl
+              exact ⟨hx, fun h => h.2 rfl⟩
+          rw [this, ht]
+          ext S; simp only [mem_insert, mem_singleton]; tauto
+      · rw [← hVW, ite_eq_right hUW] at hc hVne ⊢
+        rcases hmemR.1 hW with hWL | hWt | hWx
+        · exact absurd (hWL ▸ hRL U hU) hUW
+        · rcases cost_cluster_cases hWt with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, rfl⟩
+          · rw [card_singleton] at hc
+            omega
+          · have hcp := cost_isCP_of_mem hnd hn
+            obtain ⟨hB, hD, hBD, hBDt, -⟩ := id hcp
+            rw [cost_children_old (hRt _ hB) (hRt _ hD) (hneW _ hB) (hneW _ hD) hBD haW' (hRs hcp)
+              (fun h => hUW (subset_of_ssubset h)) (fun h => hUW (h.trans subset_union_left))
+              (fun h => hUW (h.trans subset_union_right)), cost_sdiff_of_notMem haW']
+            convert (Q2 hn).2.2 using 1
+            ext S; simp only [mem_insert, mem_singleton]; tauto
+        · rw [hWx, card_singleton] at hc
+          omega
 
 omit [Fintype X] [DecidableEq X] in
 /-- A tree has a leaf. -/
@@ -208,6 +763,7 @@ private theorem cost_wrCost_add (k : ℕ) (t : GeneTree X) :
   | leaf _ => simp only [wrCost, numLeaves]; ring
   | node t₁ t₂ ih₁ ih₂ => simp only [wrCost, numLeaves]; linarith
 
+omit [Fintype X] [DecidableEq X] in
 /-- **One placement in `O(nk)` operations** (`supp:alg1`): `WeightRecursion` on a tree with `n`
 leaves takes at most `12 n k` operations. -/
 theorem wrCost_le (k : ℕ) (t : GeneTree X) : wrCost k t ≤ 12 * numLeaves t * k := by
@@ -335,8 +891,7 @@ private theorem cost_exists_four_pow (C : ℝ) : ∃ i : ℕ, C * (i + 1) < 4 ^ 
     pow_le_pow_left₀ (by positivity) h2 2
   nlinarith
 
-/-- `log₂ (m² + m + 1) ≤ 4i` when `m + 1 = 4 ^ i`, and `log₂ (m² + m + 1) ≤ 4i + 2` when
-`m = 4 ^ i`. -/
+/-- `0 ≤ log₂ N ≤ e` when `1 ≤ N ≤ 2 ^ e`. -/
 private theorem cost_logb_le {N e : ℕ} (hN : 1 ≤ N) (h : N ≤ 2 ^ e) :
     0 ≤ Real.logb 2 (N : ℝ) ∧ Real.logb 2 (N : ℝ) ≤ e := by
   have hpos : (0 : ℝ) < N := by exact_mod_cast hN
@@ -345,7 +900,8 @@ private theorem cost_logb_le {N e : ℕ} (hN : 1 ≤ N) (h : N ≤ 2 ^ e) :
         Real.logb_le_logb_of_le (by norm_num) hpos (by exact_mod_cast h)
     _ = e := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
 
-/-- **The stack is not `O(log n)` matrices** (E6): no constant bounds the stack of Algorithm 1, in
+omit [Fintype X] [DecidableEq X] in
+/-- **The stack is not `O(log n)` matrices** (`supp:stack`): no constant bounds the stack of Algorithm 1, in
 matrices, by `C (log₂ n + 1)` on all trees with `n` leaves: on `stackTree m`, with `m² + 2m + 1`
 leaves or fewer, it holds `m`. -/
 theorem wrHeld_not_log (x : X) :
@@ -411,14 +967,18 @@ private theorem cost_held_height (t : GeneTree X) :
       · exact ⟨by omega, by nlinarith⟩
       · exact ⟨by omega, by nlinarith⟩
 
-/-- The stack of Algorithm 1 holds at most `√(2n)` matrices on a tree with `n` leaves. -/
+omit [Fintype X] [DecidableEq X] in
+/-- The stack of Algorithm 1 holds at most `√(2n)` matrices on a tree with `n` leaves
+(`supp:stack`). -/
 theorem wrHeld_le_sqrt (t : GeneTree X) : (wrHeld t : ℝ) ≤ Real.sqrt (2 * numLeaves t) := by
   have h := (cost_held_height t).2
   rw [Real.le_sqrt (Nat.cast_nonneg _) (by positivity)]
   have : wrHeld t ^ 2 ≤ 2 * numLeaves t := by simp only [wrHeld]; nlinarith
   exact_mod_cast this
 
-/-- **The memory-saving variant is not `O(nk log n)` per placement** (E6): no constant bounds its
+omit [Fintype X] [DecidableEq X] in
+/-- **The memory-saving variant is not `O(nk log n)` per placement** (`supp:lowmem`): no constant
+bounds its
 operations by `C k n (log₂ n + 1)`; on `stackTree m` they are at least `m³ k / 3`, of order
 `n^{3/2} k`. -/
 theorem lowMemCost_not_nlogn (x : X) :
@@ -442,7 +1002,7 @@ theorem lowMemCost_not_nlogn (x : X) :
       rw [show (4 : ℕ) = 2 ^ 2 from rfl, ← pow_mul, ← pow_mul]; ring_nf
     have hN : (4 ^ i) ^ 2 + 4 ^ i + 1 ≤ 2 ^ (4 * i + 2) := by rw [hN4]; nlinarith
     obtain ⟨hl0, hl⟩ := cost_logb_le (by omega) hN
-    push_cast at hl
+    rw [show ((4 * i + 2 : ℕ) : ℝ) = 4 * (i : ℝ) + 2 by push_cast; ring] at hl
     have hNR : (((4 ^ i) ^ 2 + 4 ^ i + 1 : ℕ) : ℝ) ≤ 4 * ((4 ^ i : ℕ) : ℝ) ^ 2 := by
       have : (4 ^ i) ^ 2 + 4 ^ i + 1 ≤ 4 * (4 ^ i) ^ 2 := by nlinarith
       exact_mod_cast this
@@ -519,7 +1079,8 @@ private theorem cost_size_held (t : GeneTree X) :
         _ = Nat.log 2 (numLeaves t₁ * 2) := (Nat.log_mul_base (by norm_num) (by omega)).symm
         _ ≤ Nat.log 2 (numLeaves t₁ + numLeaves t₂) := Nat.log_mono_right (by omega)
 
-/-- The memory-saving variant takes `O(n^{3/2} k)` operations per placement. -/
+omit [Fintype X] [DecidableEq X] in
+/-- The memory-saving variant takes `O(n^{3/2} k)` operations per placement (`supp:lowmem`). -/
 theorem lowMemCost_le (k : ℕ) (t : GeneTree X) :
     (lowMemCost k t : ℝ) ≤ 12 * k * numLeaves t + 2 * k * (numLeaves t : ℝ) ^ (3 / 2 : ℝ) := by
   have h1 := cost_lowMem_le heightFirst k t
@@ -544,7 +1105,8 @@ theorem lowMemCost_le (k : ℕ) (t : GeneTree X) :
   rw [hpow]
   nlinarith
 
-/-- **With the children ordered by size**, the stack holds at most `log₂ n + 1` matrices and the
+omit [Fintype X] [DecidableEq X] in
+/-- **With the children ordered by size** (`supp:lowmem`), the stack holds at most `log₂ n + 1` matrices and the
 memory-saving variant takes at most `12 n k + n k log₂ n` operations per placement: the bounds the
 paper states, `O(k log n)` memory on the stack and `O(n² k log n)` time for Algorithm 1. -/
 theorem sizeOrder_held_le (k : ℕ) (t : GeneTree X) :
