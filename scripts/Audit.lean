@@ -25,9 +25,23 @@ import all Caster.FigS1
 import all Caster.Foundations.SiteLaw
 import all Caster.Foundations.SiteLawAux
 import all Caster.Foundations.Substitution
+import all Caster.Hudson.Clocks
+import all Caster.Hudson.Close
+import all Caster.Hudson.Consistency
 import all Caster.Hudson.Equilibrium
+import all Caster.Hudson.Genome
+import all Caster.Hudson.Kingman
 import all Caster.Hudson.Marginal
+import all Caster.Hudson.Measurable
 import all Caster.Hudson.Model
+import all Caster.Hudson.PairPopulation
+import all Caster.Hudson.PairSteps
+import all Caster.Hudson.PairTree
+import all Caster.Hudson.Population
+import all Caster.Hudson.Sources
+import all Caster.Hudson.Steps
+import all Caster.Hudson.Tree
+import all Caster.Hudson.Valid
 import all Caster.Linkage
 import all Caster.Measurability
 import all Caster.Model
@@ -37,6 +51,14 @@ import all Caster.Prop2
 import all Caster.Scoring
 import all Caster.Search
 import all Caster.SearchAux
+import all Caster.Switching.Core
+import all Caster.Switching.Degenerate
+import all Caster.Switching.Gene
+import all Caster.Switching.PerTree
+import all Caster.Switching.Rules
+import all Caster.Switching.Score
+import all Caster.Switching.TreeLaw
+import all Caster.Switching
 import all Caster.Weights
 import all Caster.Solution
 import all Phylogenetics
@@ -444,7 +466,12 @@ meta def paperResults : List (String × Name) :=
    ("thm1, pair", ``Caster.theorem1_pair),
    ("main:pair-sum", ``Caster.theorem1_pair_sum),
    ("supp:multi-site", ``Caster.theorem_multiSite),
-   ("supp:hudson", ``Caster.consistent_of_linked),
+   ("supp:hudson", ``Caster.consistent_of_linked_weights),
+   ("supp:hudson, Theorem 1's data", ``Caster.consistent_of_linked),
+   ("supp:hudson, one site", ``Caster.Hudson.hudson_marginal),
+   ("supp:hudson, two sites", ``Caster.Hudson.hudson_equilibrium),
+   ("supp:hudson, genome data", ``Caster.Hudson.hudsonGenomeLaw_map_eval),
+   ("supp:hudson, CASTER-site", ``Caster.Hudson.caster_consistent_hudson),
    ("supp:S7", ``Caster.eq_S7),
    ("supp:S8", ``Caster.eq_S8),
    ("supp:S9", ``Caster.eq_S9),
@@ -464,6 +491,10 @@ meta def paperResults : List (String × Name) :=
    ("main:complexity, search", ``Caster.greedyCost_le),
    ("supp:stack", ``Caster.wrHeld_not_log),
    ("supp:stack, bound", ``Caster.wrHeld_le_sqrt),
+   ("supp:switch", ``Caster.nodrop_not_consistent),
+   ("supp:switch, grouped", ``Caster.grouped_not_consistent),
+   ("supp:switch, one tree", ``Caster.nodrop_tree_gap_neg),
+   ("supp:switch, one tree, grouped", ``Caster.grouped_tree_gap_neg),
    ("supp:dac", ``Caster.dac_cost),
    ("supp:dac, without condition (6)", ``Caster.dac_cost_unconditional_false),
    ("supp:lowmem", ``Caster.lowMemCost_not_nlogn),
