@@ -752,7 +752,10 @@ Claims not formalized yet:
 | --- | --- |
 | CASTER-pair under the Hudson coalescent (main text p. 8: "independence of sites (pairs) per gene ... CASTER can be shown statistically consistent under the Hudson coalescent model") | the two sites of a pair may recombine, and premise 3 for a pair unit under the coalescent with recombination is a statement that the paper does not make (E5); it is under study <!-- PENDING: CASTER-pair under recombination --> |
 
-The open questions of the paper's Discussion are in Section 11.
+The questions of the paper's Discussion on which this audit bears are in Section 11; the others
+(amino acids, binary characters and allele frequencies, models beyond the multispecies coalescent
+with stationary, time-reversible and neutral evolution, separating introgression from errors of
+alignment and assembly) are open problems that the paper poses without a mathematical claim.
 
 ## 10. The paper in the literature
 
@@ -791,10 +794,31 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   follows from Lake's invariants (under JC69 both equal `-1/2` times the probability of four
   distinct bases, not zero). Lake gives neither the form `P(L_T) Q(L_I)` of the gap, which the
   pairing of histories in Proposition 1 needs, nor the case of unbalanced frequencies, where his
-  unweighted invariant does not vanish on the alternatives and the weights of eq. S9 do. Linear
-  invariants for a nonbalanced transversion model (T. B. Nguyen, T. P. Speed, J. Mol. Evol. 35:
-  60-76, 1992, <https://doi.org/10.1007/BF00160261>; published) were not read; they may anticipate
-  the frequency-weighted F84 weights.
+  unweighted invariant does not vanish on the alternatives and the weights of eq. S9 do. Lake's
+  invariants were extended to Cavender's unbalanced transversion model (J. A. Cavender, Mol. Biol.
+  Evol. 6: 301-316, 1989, <https://doi.org/10.1093/oxfordjournals.molbev.a040551>; all its linear
+  invariants: T. B. Nguyen, T. P. Speed, J. Mol. Evol. 35: 60-76, 1992,
+  <https://doi.org/10.1007/BF00160261>), and, with weights divided by the frequencies, to the
+  equal-input model with a fixed stationary distribution, F81 among its cases (M. Casanellas, M.
+  Steel, J. Math. Biol. 74: 1107-1138, 2017, <https://doi.org/10.1007/s00285-016-1055-8>; text
+  read). A nucleotide model has linear invariants only if it is a submodel of one of three
+  six-parameter models, one for each way of splitting the bases into two pairs (Y.-X. Fu, W.-H. Li,
+  Math. Biosci. 108: 203-218, 1992, <https://doi.org/10.1016/0025-5564(92)90056-3>; text read);
+  the Kimura 3ST model has no linear topology invariants (B. Sturmfels, S. Sullivant, J. Comput.
+  Biol. 12: 204-228, 2005, <https://doi.org/10.1089/cmb.2005.12.204>; M. Casanellas, J.
+  Fernández-Sánchez, J. Math. Pures Appl. 96: 207-229, 2011,
+  <https://doi.org/10.1016/j.matpur.2010.11.002>). All are published, and the paper cites none of
+  them. The weight of an alternative in eq. S9 is not among the Lake-type invariants that
+  Casanellas and Steel write out; the invariants of Cavender and of Nguyen and Speed were not read.
+- **Linear invariants and the question on GTR.** With the same weight function for every quartet
+  tree, the equality of Proposition 2 makes the difference of the weights of the two alternatives
+  a linear topology invariant: its expectation vanishes on the gene tree `ab|cd` and not on
+  `ac|bd`. The Kimura 3ST model, which is GTR at equal frequencies, has none (above), so single-site
+  weights of Proposition 2's form do not exist under K81 or GTR, and the paper's question on GTR
+  (Discussion) has a negative answer for single sites, from these earlier results. With a fixed
+  generic GTR rate matrix and free branch lengths, the pattern laws of the three topologies on four
+  taxa span the same space, while for JC69, F81, F84 and TN93 they do not (a rank computation for
+  this audit).
 - **Site-pattern methods under the coalescent.** J. Chifman, L. Kubatko, "Quartet inference from SNP
   data under the coalescent model" (SVDQuartets), Bioinformatics 30: 3317-3324, 2014,
   <https://doi.org/10.1093/bioinformatics/btu530>. Published; the paper's ref. 25. It infers the
@@ -805,8 +829,12 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   under GTR the question of the paper's Discussion concerns weights, not identifiability. M.
   Wascher, L. S. Kubatko, Syst. Biol., 2021 (online 2020), <https://doi.org/10.1093/sysbio/syaa039>,
   published, not cited: SVDQuartets is consistent on four taxa for coalescent independent sites and
-  for multilocus data, with a rate of convergence; the closest earlier consistency result for a
-  site-based method with several sites per locus.
+  for multilocus data, with a rate of convergence: the consistency of a quartet method on site
+  patterns, for four taxa. For `n` species, earlier consistency results for site-based methods with
+  several sites per locus are for distances: METAL (below), with rates that vary across branches
+  under JC69, and the log-det distance (E. S. Allman, C. Long, J. A. Rhodes, SIAM J. Appl. Algebra
+  Geom. 3: 107-127, 2019, <https://doi.org/10.1137/18M1194134>; ref. 30; published), with
+  time-reversible processes that vary across loci on an ultrametric species tree.
 - **Quartet scores.** E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62: 833-862, 2011,
   <https://doi.org/10.1007/s00285-010-0355-7> (ref. 38; published): the four-taxon theorem
   (Section 2). S. Mirarab et al., "ASTRAL: genome-scale coalescent-based species tree estimation",
@@ -823,7 +851,14 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   part first keeps the stack at `O(log n)` (R. Sedgewick, Commun. ACM 21(10), 1978,
   <https://doi.org/10.1145/359619.359631>), and a root-to-leaf path has `O(log n)` light edges when
   the heavy children are chosen by size (D. D. Sleator, R. E. Tarjan, J. Comput. Syst. Sci. 26(3),
-  1983, <https://doi.org/10.1016/0022-0000(83)90006-5>).
+  1983, <https://doi.org/10.1016/0022-0000(83)90006-5>). E. K. Molloy, J. Gatesy, M. S. Springer,
+  "Theoretical and practical considerations when using retroelement insertions to estimate species
+  trees in the anomaly zone", Syst. Biol. 71(3): 721-740, 2022,
+  <https://doi.org/10.1093/sysbio/syab086> (published; not cited): quartet scores of binary
+  characters summed over all quartets (SDPquartets, ASTRAL_BP) are statistically consistent for
+  the unrooted species tree on `n` species under the multispecies coalescent with a neutral
+  infinite-sites model and a rate constant across the species tree, and the internal branch lengths
+  in coalescent units have maximum likelihood estimates from such characters.
 - **Data requirements.** G. Dasarathy, R. Nowak, S. Roch, "Data requirement for phylogenetic
   inference from multiple loci: a new distance method" (METAL), IEEE/ACM TCBB 12(2): 422-432,
   2015, <https://doi.org/10.1109/TCBB.2014.2361685>, arXiv:1404.7055 (ref. 29; published): a
@@ -832,7 +867,7 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   (published): under a molecular clock, a branch of length `f` needs `Θ(1/(f² √k))` genes of length
   `k`. G. Dasarathy, E. Mossel, R. Nowak, S. Roch, J. Math. Biol., 2022,
   <https://doi.org/10.1007/s00285-022-01731-5>, arXiv:1707.04300 (published): the same trade-off,
-  up to logarithmic factors, without a clock. The Discussion asks how CASTER's sample complexity
+  as a sufficient number of loci, without a molecular clock. The Discussion asks how CASTER's sample complexity
   compares with METAL's.
 - **Lumpability.** J. G. Kemeny, J. L. Snell, *Finite Markov Chains* (1960; 1976), Theorem 6.3.2,
   and C. J. Burke, M. Rosenblatt, Ann. Math. Stat. 29, 1958,
@@ -862,10 +897,15 @@ manuscript). The bioRxiv preprint has one version, posted 2023-10-06. Software:
   site-based estimator that is consistent.
 
 Earlier proofs of the paper's results: the equality of the alternatives in Proposition 2 for JC69
-and for F84 with balanced frequencies follows from Lake (1987), as above. No earlier statement was
-found of Proposition 2 for unbalanced F84 or for the LM models, of Proposition 1, of Theorem 1, or
-of the consistency of any site-based quartet score summed over all the quartets of `n` species
-with rates that vary across genes and branches.
+and for F84 with balanced frequencies follows from Lake (1987), as above. For F81 with unbalanced
+frequencies, the difference of the weights of the alternatives is a linear topology invariant of
+the equal-input model with fixed frequencies, whose space Casanellas and Steel (2017) describe,
+though not one they write out. The consistency of a site-based quartet score summed over all the
+quartets of `n` species was proved for binary characters under the multispecies coalescent with a
+neutral infinite-sites model and a rate constant across the species tree (Molloy, Gatesy, Springer
+2022, above). No earlier statement was found of Proposition 2 for unbalanced F84 or for the LM
+models, of Proposition 1, of Theorem 1, or of the consistency of a site-based quartet score under a
+finite-sites substitution model or with rates that vary across genes and branches.
 
 ### Concurrent work
 
@@ -881,8 +921,9 @@ paper, and the paper cites neither.
 - I. Rivas-González, M. H. Schierup, J. Wakeley, A. Hobolth, "TRAILS: tree reconstruction of
   ancestry using incomplete lineage sorting", bioRxiv 2023.06.22.546039 (2023-06-22); PLoS Genet.,
   2024, <https://doi.org/10.1371/journal.pgen.1010836>. Published. A coalescent hidden Markov model
-  along the alignment of three species and an outgroup that models recombination explicitly: the
-  same question, for few species, by another method.
+  along an alignment of three species and an outgroup that models recombination explicitly; on a
+  given species tree it infers speciation times, ancestral population sizes and the genealogies
+  along the genome, not the species tree topology.
 
 ### Since the paper
 
@@ -890,7 +931,8 @@ paper, and the paper cites neither.
 no update to the DOI, PubMed and Europe PMC list no correction, and the ASTER repository's issues
 contain no report on the weights; the article page at science.org could not be checked. No later
 work found analyzes CASTER's proofs, bounds its sample complexity, proves the Hudson claim, or
-corrects any of its statements; the findings of Section 3 appear in no source found. The preprint
+corrects any of its statements; outside this collection, the findings of Section 3 appear in no
+source found (lean4-aster, below, records E1). The preprint
 differs from the published paper on points that bear on the audit (preprint text read):
 
 - it calls the second method "CASTER-pair for the GTR model" and claims that the pair weights
@@ -915,22 +957,22 @@ differs from the published paper on points that bear on the audit (preprint text
   tables of E1 agree; no theorem.
 - C. Zhang, R. Nielsen, "Beyond infinite sites: generalized ABBA-BABA statistic for deeper
   phylogenies", bioRxiv <https://doi.org/10.64898/2026.07.06.736715> (2026-07-08). Preprint. It
-  claims two extensions of Patterson's D that use patterns with more than two letters to remove the
+  claims two extensions of Patterson's D that use patterns with more than two letters to reduce the
   bias of saturation under JC and F84. It bears on the paper's question of separating introgression
   from errors.
 - D. A. Rickert, W.-T. L. Fan, M. W. Hahn, "Inconsistency of parsimony under the multispecies
   coalescent", arXiv:2407.02634 (2024-07-02); Theor. Popul. Biol., 2025,
   <https://doi.org/10.1016/j.tpb.2025.09.004>. Published. Concatenated parsimony under the
-  multispecies coalescent with infinite sites is consistent for unrooted five-taxon trees and not
-  for rooted trees on five taxa or unrooted ones on six. It describes CASTER as "closely related to
+  multispecies coalescent with infinite sites is consistent for unrooted five-taxon trees and has
+  zones of inconsistency for rooted trees on five or more taxa and unrooted trees on six or more. It describes CASTER as "closely related to
   parsimony, but involves a negative weighting of some parsimony-uninformative sites" (text read);
   its results concern parsimony on whole trees, not sums over quartets, and say nothing about
   CASTER's consistency.
 - M. Hill, S. Roch, "Lower bounds on the sample complexity of species tree estimation when
   substitution rates vary across loci", bioRxiv <https://doi.org/10.1101/2025.01.28.635331>
   (2025-02-01); Bull. Math. Biol. 87: 152, 2025, <https://doi.org/10.1007/s11538-025-01533-y>.
-  Published. Under the multispecies coalescent with independent random rates for each locus,
-  `Ω(f⁻²)` loci are needed to distinguish two distances that differ by `f`, and so for a
+  Published. Under the multispecies coalescent with independent random rates for each locus, when
+  the rates satisfy a growth condition, `Ω(f⁻²)` loci are needed to distinguish two distances that differ by `f`, and so for a
   three-species tree with gamma rates: more than under a clock. CASTER allows such rates (Remark 2),
   so this bound bears on the question of its sample complexity.
 
@@ -958,17 +1000,21 @@ unspecified constants `α, β, γ > 0`, and the running time as "Roughly `O(kn²
     Kemeny and Snell's strong lumpability for stochastic matrices and for generators of chains in
     continuous time, Burke and Rosenblatt's lumpability, product generators of independent chains,
     and coalescent partition processes: the facts behind Lemma 1 and the independent pair of sites.
+    Its README says that some results of the literature are stated as "megatheorems" backed by
+    axioms; whether the results named rest on them was not checked.
   - [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) (Lean 4): the
-    multispecies coalescent on three species and the four-taxon unrooted result of Allman, Degnan
-    and Rhodes, strict plurality on every quartet making the species tree the unique maximizer of
-    quartet support, the pulley principle and Felsenstein's zone, GTR and its special cases (no
-    F84), and Kingman's coalescent.
+    multispecies coalescent on three and four species (gene tree probabilities, the anomaly zone of
+    four-taxon caterpillars, the four-taxon unrooted result of Allman, Degnan and Rhodes), strict
+    plurality on every quartet making the species tree the unique maximizer of quartet support, the
+    pulley principle and Felsenstein's zone, GTR and its special cases (no F84), Kingman's
+    coalescent, and the two-locus coalescent of one population with recombination, whose
+    covariance of coalescence times at the two loci tends to zero as recombination grows.
   - [cenozoic-works/rhone-theory](https://github.com/cenozoic-works/rhone-theory) (Lean 4): the
     ancestral recombination graph of one population at finitely many loci, the lumping of the
-    two-locus chain, and the covariance of coalescence times at two loci, the nearest formal
-    material for the Hudson claim. No multispecies coalescent with recombination was found.
+    two-locus chain, and the covariance of coalescence times at two loci: with ATLAS's two-locus
+    coalescent, the nearest formal material for the Hudson claim. No multispecies coalescent with recombination was found.
   - In Isabelle, the Archive of Formal Proofs has Markov chains in discrete and continuous time
-    (Markov_Models); nothing was found in Coq.
+    (Markov_Models); nothing relevant was found in Coq.
 
 No formalization of CASTER, of Lake's invariants, of the multispecies coalescent with
 recombination, or of the consistency of a site-based species tree method was found outside this
@@ -997,9 +1043,11 @@ collection.
 - **Weights for GTR** (the paper's Discussion: "Are there ways to assign weights to sites or
   site-pairs for GTR without lumping characters ... or is there a fundamental limit that makes such
   assignments impossible?"; the collection's catalogue of open questions records it as
-  `caster.4`). The species tree is identifiable under GTR (Chifman and Kubatko 2015), so the
-  question concerns linear weights of patterns whose expectations on a gene tree have Proposition
-  2's form. Linear invariants of nonbalanced models (Nguyen and Speed 1992) are where to start.
+  `caster.4`). Single-site weights of Proposition 2's form are ruled out under GTR, by the absence
+  of linear topology invariants (Section 10). Open: weights on pairs, or larger groups, of sites
+  under GTR without lumping, with Proposition 2's form; and single-site weights for TN93 and
+  Cavender's unbalanced transversion model, which have linear topology invariants (Nguyen and Speed
+  1992 describe those of the latter).
 - **Sample complexity** (the Discussion: "Is the theoretical sample complexity better or worse than
   current best methods such as METAL?"). The constants of E8 and E9 and of the LM models give the
   gap on one gene tree, of order `f` in the internal branch; a bound on the number of genes needs the
@@ -1008,25 +1056,35 @@ collection.
 - **Branch lengths** (the Discussion: "providing a topology but no branch lengths"). The expected
   weights of Proposition 2 depend on the lengths in substitution units, and their average over the
   coalescent on the lengths in coalescent units; an estimator of the internal branch lengths of the
-  species tree from the scores, consistent under the model of Theorem 1, is open.
+  species tree from the scores, consistent under the model of Theorem 1, is open. Related work:
+  speciation times from site patterns with a constant population size (Y. Peng, D. L. Swofford,
+  L. Kubatko, Bioinformatics 38(23): 5182-5190, 2022,
+  <https://doi.org/10.1093/bioinformatics/btac679>), the branch lengths of three- and four-taxon
+  species trees (L. Kubatko, A. Leonard, J. Chifman, J. Theor. Biol. 595: 111927, 2024,
+  <https://doi.org/10.1016/j.jtbi.2024.111927>), lengths in coalescent units from binary characters
+  (Molloy, Gatesy, Springer 2022), and lengths from gene trees (CASTLES: Y. Tabatabaee, C. Zhang,
+  T. Warnow, S. Mirarab, Bioinformatics 39(Suppl 1): i185-i193, 2023,
+  <https://doi.org/10.1093/bioinformatics/btad221>); all published.
 
 ### Simpler proofs
 
 - **Proposition 2 under JC69, by lumping.** The weights of Fig. 1C are, up to the patterns with four
   distinct bases, a sum of weights of the form of eq. S9 at equal frequencies, one for each way of
-  lumping the bases into two pairs; under JC69 each lumped chain is a two-state chain, and the gap
-  follows from the F84 case without the representative patterns and the computer algebra of eq.
-  S25-S30. Checked in Lean ([`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1079), lean4-aster's argument).
+  lumping the bases into two pairs; relabelling the bases leaves JC69 unchanged and carries each
+  lumping to that of purines and pyrimidines, so the gap is that of F84 at equal frequencies with
+  `κ = 0`, without the representative patterns and the computer algebra of eq. S25-S30. Checked in Lean ([`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1079), lean4-aster's argument).
 - **The equality of the alternatives.** For JC69 and for F84 with balanced frequencies, the equality
   `E[w(ac|bd)] = E[w(ad|bc)]` of Proposition 2 is that of Lake's invariants (Section 10), with no
-  computation; checked on paper, over all patterns.
+  computation; the identities of the weights were checked over all 256 patterns, by script.
 - **The F84 gap.** In the product form of eq. S9 the expectation factors through the states of the
   two internal nodes of the gene tree, where `φ_R` and `φ_Y` have mean zero under `π ⊗ π`; this
   gives each expected weight, not only the gap, in a few lines. The formal proof of eq. S33 computes
   through the two internal nodes this way.
 - **Linked sites.** The second-moment argument of Section 7 replaces the bins of the sketch, and
-  needs only covariances that tend to zero with the distance, on average (Cesàro); checked in Lean
-  ([`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L310)).
+  needs only that the covariances of the weights at two sites tend to zero with their distance
+  (Cesàro's lemma then makes the variance of the score `o(k²)`); checked in Lean under the
+  hypothesis that the joint law of two units at distance `d` is within `δ(d) → 0` of the product of
+  their laws (`Caster.IsLinkedFamily`, `Caster.consistent_of_linked_family`).
 
 ### The formalization
 
