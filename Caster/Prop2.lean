@@ -1456,12 +1456,12 @@ def lm1LumpedRate (π : Nucleotide → ℝ) (α β : ℝ) : ℝ :=
 /-- The transition probabilities of the two-state chain of the classes, with frequency `p` of `R`
 (`true`), along a branch of length `s` in units of its total rate: `e^{-s} [a = b] +
 (1 - e^{-s}) Π(b)`. -/
-private def prop2_K (p s : ℝ) (a b : Bool) : ℝ :=
+def prop2_K (p s : ℝ) (a b : Bool) : ℝ :=
   Real.exp (-s) * (if a = b then 1 else 0) + (1 - Real.exp (-s)) * (if b then p else 1 - p)
 
 /-- The matrix of eq. S36 with total rate one: from `R` (`true`) to `Y` at rate `1 - p`, from `Y`
 to `R` at rate `p`. -/
-private def prop2_two (p : ℝ) : Matrix Bool Bool ℝ :=
+def prop2_two (p : ℝ) : Matrix Bool Bool ℝ :=
   fun a b => if a = b then -(if a then 1 - p else p) else (if b then p else 1 - p)
 
 /-- The derivative of the two-state transition probabilities. -/
@@ -1494,7 +1494,7 @@ private theorem prop2_piY_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution 
 
 /-- The lumped rate matrix of Lemma 1 is `λ` times the matrix of eq. S36 with total rate one, `λ`
 the total rate `lm1LumpedRate`. -/
-private theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (α β : ℝ) :
+theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (α β : ℝ) :
     lumpedRate π α β = lm1LumpedRate π α β • prop2_two (piR π) := by
   have hR := (prop2_piR_pos hπ).ne'
   have hY := (prop2_piY_pos hπ).ne'
@@ -1504,7 +1504,7 @@ private theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDistri
   cases a <;> cases b <;> simp [lumpedRate, lm1LumpedRate, prop2_two, hRY] <;> field_simp <;> ring
 
 /-- The transition matrices of the lumped chain of Lemma 1 (eq. S36-S37). -/
-private theorem prop2_transition_lumped {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+theorem prop2_transition_lumped {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
     (α β t : ℝ) (a b : Bool) :
     transition (lumpedRate π α β) t a b = prop2_K (piR π) (lm1LumpedRate π α β * t) a b := by
   have h : transition (lumpedRate π α β) t =
@@ -1566,7 +1566,7 @@ private theorem prop2_sum_leaves (Sa Sb Sc Sd : Finset Nucleotide) (π : Nucleot
 into the class `c` is `exp (t Q*) (κ x) c`, and the classes have the frequencies `π*`, the law of
 the classes of one site at the four leaves is the pattern law of `π*` and `Q*`. The leaves are
 summed first, then the internal nodes are grouped by class. -/
-private theorem prop2_lumped_site {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
+theorem prop2_lumped_site {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
     {κ : Nucleotide → Bool} {πs : Bool → ℝ} {Qs : Matrix Bool Bool ℝ}
     (hQ : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition Qs t (κ x) c)
@@ -1832,7 +1832,7 @@ private theorem prop2_fib_RY (π : Nucleotide → ℝ) (c : Bool) :
 
 /-- The total rate `λ` of the lumped chain of LM1 is positive: `λ π_Y` is the rate from `A` into
 `Y`, a sum of two positive rates of eq. S1. -/
-private theorem prop2_lm1LumpedRate_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ}
+theorem prop2_lm1LumpedRate_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ}
     (h : IsLM1Param π α β γ δ) : 0 < lm1LumpedRate π α β := by
   have hR := prop2_piR_pos h.1
   have hY := prop2_piY_pos h.1
@@ -2011,7 +2011,7 @@ theorem prop2_lm1_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsL
 /-- **Relabelling the states of a rate matrix relabels its transition matrices**: if
 `Q' i j = Q (σ i) (σ j)`, the permutation matrix of `σ` intertwines `Q'` and `Q`, so
 `exp (t Q') i j = exp (t Q) (σ i) (σ j)`. -/
-private theorem prop2_transition_relabel {n : Type*} [Fintype n] [DecidableEq n]
+theorem prop2_transition_relabel {n : Type*} [Fintype n] [DecidableEq n]
     (σ : Equiv.Perm n) {Q Q' : Matrix n n ℝ} (hQ : ∀ i j, Q' i j = Q (σ i) (σ j)) (t : ℝ)
     (x y : n) : transition Q' t x y = transition Q t (σ x) (σ y) := by
   let V : Matrix n n ℝ := Matrix.of fun i j => if σ i = j then 1 else 0
