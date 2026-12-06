@@ -1086,14 +1086,14 @@ theorem cons_quartetPatternProb_nonneg {π : α → ℝ} (hπ : ∀ x, 0 ≤ π 
 variable {Y : Type*} [Fintype Y] [DecidableEq Y]
 
 /-- **The pulley principle for one site** (`Phylogenetics.treePatternProb_quartet`). -/
-theorem cons_isPulley_site {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
-    (hπ : IsStationary π Q) (hrev : IsReversible π Q) :
+theorem cons_isPulley_site {π : α → ℝ} {Q : Matrix α α ℝ}
+    (hrev : IsReversible π Q) :
     cons_IsPulley Y (fun H len x => treePatternProb H len π Q x) (quartetPatternProb π Q) :=
   fun _ _ hH _ _ _ _ hX hd hab x => treePatternProb_quartet hH hrev hX hd hab x
 
 /-- **The pulley principle for a pair of sites.** -/
-theorem cons_isPulley_pair {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
-    (hπ : IsStationary π Q) (hrev : IsReversible π Q) :
+theorem cons_isPulley_pair {π : α → ℝ} {Q : Matrix α α ℝ}
+    (hrev : IsReversible π Q) :
     cons_IsPulley Y (fun H len x => treePairProb H len π Q x) (quartetPairProb π Q) := by
   intro H len hH a b c d hX hd hab x
   simp only [treePairProb, quartetPairProb]
@@ -1108,7 +1108,7 @@ theorem cons_unrootedLen_nonneg {H : Finset (Finset Y)} {len : Finset Y → ℝ}
 nonnegative lengths. -/
 theorem cons_siteLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
     (hd : [a, b, c, d].Nodup) {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
-    (hπs : IsStationary π Q) (hrev : IsReversible π Q) (hπ0 : ∀ x, 0 ≤ π x)
+    (hrev : IsReversible π Q) (hπ0 : ∀ x, 0 ≤ π x)
     (hπ1 : ∑ x, π x = 1) {H : Finset (Finset Y)} (hH : IsBinaryHierarchy H)
     {len : Finset Y → ℝ} (hlen : ∀ C ∈ H, C ≠ univ → 0 ≤ len C) :
     (∀ x, 0 ≤ treePatternProb H len π Q x) ∧ ∑ x, treePatternProb H len π Q x = 1 := by
@@ -1140,7 +1140,7 @@ theorem cons_pairLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
     (hπ1 : ∑ x, π x = 1) {H : Finset (Finset Y)} (hH : IsBinaryHierarchy H)
     {len : Finset Y → ℝ} (hlen : ∀ C ∈ H, C ≠ univ → 0 ≤ len C) :
     (∀ x, 0 ≤ treePairProb H len π Q x) ∧ ∑ x, treePairProb H len π Q x = 1 := by
-  obtain ⟨h0, h1⟩ := cons_siteLaw_prob hX hd hQ hπs hrev hπ0 hπ1 hH hlen
+  obtain ⟨h0, h1⟩ := cons_siteLaw_prob hX hd hQ hrev hπ0 hπ1 hH hlen
   refine ⟨fun x => mul_nonneg (h0 _) (h0 _), ?_⟩
   unfold treePairProb
   refine (Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow Y (fun _ => α) (fun _ => α))
@@ -1238,7 +1238,7 @@ theorem cons_treePatternProb_unique [Unique Z] {H : Finset (Finset Z)} (hH : IsH
 /-- **The pattern law on a tree is a probability law** for a stationary distribution `π` of a rate
 matrix `Q` and nonnegative lengths. -/
 theorem cons_treePatternProb_sum [Nonempty Z] {H : Finset (Finset Z)} (hH : IsHierarchy H)
-    {len : Finset Z → ℝ} (hlen : ∀ A ∈ H, A ≠ univ → 0 ≤ len A) {π : α → ℝ}
+    {len : Finset Z → ℝ} {π : α → ℝ}
     {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q) (hπs : IsStationary π Q) (hπ1 : ∑ i, π i = 1) :
     ∑ x, treePatternProb H len π Q x = 1 := by
   obtain ⟨z0⟩ := ‹Nonempty Z›
@@ -1330,7 +1330,7 @@ theorem cons_treePairProb_sum [Nonempty Z] {H : Finset (Finset Z)} (hH : IsHiera
     (hπ1 : ∑ i, π i = 1) :
     (∀ x, 0 ≤ treePairProb H len π Q x) ∧ ∑ x, treePairProb H len π Q x = 1 := by
   have h0 := cons_treePatternProb_nonneg hlen hπ0 hQ (H := H)
-  have h1 := cons_treePatternProb_sum hH hlen hQ hπs hπ1
+  have h1 := cons_treePatternProb_sum (len := len) hH hQ hπs hπ1
   refine ⟨fun x => mul_nonneg (h0 _) (h0 _), ?_⟩
   unfold treePairProb
   refine (Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow Z (fun _ => α) (fun _ => α))
@@ -1344,7 +1344,7 @@ theorem cons_treePairProb_sum [Nonempty Z] {H : Finset (Finset Z)} (hH : IsHiera
 the expectation of a function of the states at `T` is its expectation under the law on the
 induced tree. -/
 theorem cons_sum_restrict_site {H : Finset (Finset Z)} (hH : IsHierarchy H) {len : Finset Z → ℝ}
-    (hlen : ∀ A ∈ H, A ≠ univ → 0 ≤ len A) {π : α → ℝ} {Q : Matrix α α ℝ}
+    {π : α → ℝ} {Q : Matrix α α ℝ}
     (hQ : IsRateMatrix Q) (hπs : IsStationary π Q) (T : Finset Z) (hT : T.Nonempty)
     (f : (T → α) → ℝ) :
     ∑ x : Z → α, treePatternProb H len π Q x * f (fun a : T => x a) =
@@ -1379,7 +1379,7 @@ theorem cons_sum_restrict_pair {H : Finset (Finset Z)} (hH : IsHierarchy H) {len
   have step1 : ∀ x₁ : Z → α, ∑ x₂ : Z → α, P x₁ * P x₂ * f (fun a : T => (x₁ a, x₂ a)) =
       P x₁ * ∑ y₂ : T → α, P' y₂ * f (fun a : T => (x₁ a, y₂ a)) := by
     intro x₁
-    rw [← cons_sum_restrict_site hH hlen hQ hπs T hT (fun y₂ => f (fun a : T => (x₁ a, y₂ a))),
+    rw [← cons_sum_restrict_site hH hQ hπs T hT (fun y₂ => f (fun a : T => (x₁ a, y₂ a))),
       mul_sum]
     exact sum_congr rfl fun x₂ _ => by ring
   simp_rw [step1]
@@ -1390,7 +1390,7 @@ theorem cons_sum_restrict_pair {H : Finset (Finset Z)} (hH : IsHierarchy H) {len
     exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring]
   rw [sum_comm]
   refine sum_congr rfl fun y₂ _ => ?_
-  rw [cons_sum_restrict_site hH hlen hQ hπs T hT (fun y₁ => f (fun a : T => (y₁ a, y₂ a))),
+  rw [cons_sum_restrict_site hH hQ hπs T hT (fun y₁ => f (fun a : T => (y₁ a, y₂ a))),
     mul_sum]
   exact sum_congr rfl fun y₁ _ => by ring
 
@@ -1509,9 +1509,9 @@ theorem deep_coalescence_site {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 
   obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_site_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePatternProb H len s.π s.Q x)
-    (cons_isPulley_site hQ hπs hrev) hw hF0 hFpos hgap hB
+    (cons_isPulley_site hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_siteLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
-      (by decide) (by decide) hQ hπs hrev
+      (by decide) (by decide) hQ hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
     (fun H x => cons_measurable_siteLaw _ _ H x) hS hf hρ
   exact ⟨h.1, h.2.1, h.2.2.1⟩
@@ -1530,7 +1530,7 @@ theorem deep_coalescence_pair {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 
   obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_pair_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
-    (cons_isPulley_pair hQ hπs hrev) hw hF0 hFpos hgap hB
+    (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
       (by decide) (by decide) hQ hπs hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
@@ -1559,9 +1559,9 @@ theorem prop1_site {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.f) {s :
   obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_site_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePatternProb H len s.π s.Q x)
-    (cons_isPulley_site hQ hπs hrev) hw hF0 hFpos hgap hB
+    (cons_isPulley_site hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_siteLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
-      (by decide) (by decide) hQ hπs hrev
+      (by decide) (by decide) hQ hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
     (fun H x => cons_measurable_siteLaw _ _ H x) hS hf hρ
   exact ⟨h.2.2.2.1, h.2.2.2.2⟩
@@ -1576,7 +1576,7 @@ theorem prop1_pair {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.f) {s :
   obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_pair_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
-    (cons_isPulley_pair hQ hπs hrev) hw hF0 hFpos hgap hB
+    (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
       (by decide) (by decide) hQ hπs hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
@@ -1698,7 +1698,7 @@ theorem cons_isProbabilityMeasure_siteGeneLaw {σ : SpeciesTree X} {Ω' : Type*}
   have hlen := hp.2 (ρ p.2) fun D h => (hρ.pos p.2 D h).le
   exact cons_dirac_prod_patternMeasure_univ
     (cons_treePatternProb_nonneg hlen (fun i => (hpos.1 i).le) hR)
-    (cons_treePatternProb_sum hp.1.1 hlen hR hrev hpos.2) p
+    (cons_treePatternProb_sum hp.1.1 hR hrev hpos.2) p
 
 /-- The same for pairs of sites. -/
 theorem cons_isProbabilityMeasure_pairGeneLaw {σ : SpeciesTree X} {Ω' : Type*}
@@ -1714,7 +1714,8 @@ theorem cons_isProbabilityMeasure_pairGeneLaw {σ : SpeciesTree X} {Ω' : Type*}
   obtain ⟨hR, hrev, -, hpos⟩ := cons_isRateMatrix_of_isGTR (hg p.2)
   have hlen := hp.2 (ρ p.2) fun D h => (hρ.pos p.2 D h).le
   have h0 := cons_treePatternProb_nonneg hlen (fun i => (hpos.1 i).le) hR
-  have h1 := cons_treePatternProb_sum hp.1.1 hlen hR hrev hpos.2
+  have h1 := cons_treePatternProb_sum (len := mscSuLength σ (ρ p.2) (mscGeneTree σ p.1)) hp.1.1 hR
+    hrev hpos.2
   refine cons_dirac_prod_patternMeasure_univ (fun x => mul_nonneg (h0 _) (h0 _)) ?_ p
   refine (Fintype.sum_equiv (Equiv.arrowProdEquivProdArrow X (fun _ => Nucleotide)
     (fun _ => Nucleotide)) _ (fun q => treePatternProb (mscGeneTree σ p.1).tree.clusters
@@ -2280,17 +2281,17 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω H len x => treePatternProb H len (s ω).π (s ω).Q x)
     (fun ω H len x => treePatternProb H len (s ω).π (s ω).Q x)
     (fun ω => quartetPatternProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
-    (fun ω H len hH hlen f => cons_sum_restrict_site hH hlen (hR ω).1 (hR ω).2.1 U hUne f)
-    (fun ω => cons_isPulley_site (hR ω).1 (hR ω).2.1 (hR ω).2.2.1)
-    (fun ω => cons_isPulley_site (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hgap hB
+    (fun ω H len hH hlen f => cons_sum_restrict_site hH (hR ω).1 (hR ω).2.1 U hUne f)
+    (fun ω => cons_isPulley_site (hR ω).2.2.1)
+    (fun ω => cons_isPulley_site (hR ω).2.2.1) hw hF0 hgap hB
     (fun ω r hr => hprop1 ω S hSv hf r hr)
     (fun ω H len hH hlen => cons_siteLaw_prob (a := 0) (b := 1) (c := 2) (d := 3) (by decide)
-      (by decide) (hR ω).1 (hR ω).2.1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
+      (by decide) (hR ω).1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
       (hR ω).2.2.2.2 hH hlen)
     (fun ω H x => cons_measurable_siteLaw _ _ H x)
     (fun ω H len len' h x => cons_treePatternProb_congr h _ _ x)
     (fun ω H len hH hlen => ⟨cons_treePatternProb_nonneg hlen (fun x => ((hR ω).2.2.2.1 x).le)
-      (hR ω).1, cons_treePatternProb_sum hH hlen (hR ω).1 (hR ω).2.1 (hR ω).2.2.2.2⟩)
+      (hR ω).1, cons_treePatternProb_sum hH (hR ω).1 (hR ω).2.1 (hR ω).2.2.2.2⟩)
     (fun x => measurable_sitePatternProb σ hρ.measurable hπm hQm x) hwm
   have hP0 : ∀ᵐ p ∂((mscSourcesLaw X).prod ν), ∀ x, 0 ≤ sitePatternProb
       (mscVariableGeneTree σ ρ p) (s p.2).π (s p.2).Q x := by
@@ -2300,7 +2301,7 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
   have hP1 : ∀ᵐ p ∂((mscSourcesLaw X).prod ν), ∑ x, sitePatternProb
       (mscVariableGeneTree σ ρ p) (s p.2).π (s p.2).Q x = 1 := by
     filter_upwards [Measure.quasiMeasurePreserving_fst.ae (cons_ae_mscGeneTree σ)] with p hp
-    exact cons_treePatternProb_sum hp.1.1 (hp.2 (ρ p.2) fun D h => (hρ.pos p.2 D h).le)
+    exact cons_treePatternProb_sum hp.1.1
       (hR p.2).1 (hR p.2).2.1 (hR p.2).2.2.2.2
   rw [alternatives_map_quartetABCD, mem_insert, mem_singleton] at hr
   have hPm := fun x => measurable_sitePatternProb σ hρ.measurable hπm hQm x
@@ -2365,8 +2366,8 @@ theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω H len x => treePairProb H len (s ω).π (s ω).Q x)
     (fun ω => quartetPairProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
     (fun ω H len hH hlen f => cons_sum_restrict_pair hH hlen (hR ω).1 (hR ω).2.1 U hUne f)
-    (fun ω => cons_isPulley_pair (hR ω).1 (hR ω).2.1 (hR ω).2.2.1)
-    (fun ω => cons_isPulley_pair (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hgap hB
+    (fun ω => cons_isPulley_pair (hR ω).2.2.1)
+    (fun ω => cons_isPulley_pair (hR ω).2.2.1) hw hF0 hgap hB
     (fun ω r hr => hprop1 ω S hSv hf r hr)
     (fun ω H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3) (by decide)
       (by decide) (hR ω).1 (hR ω).2.1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
@@ -2595,7 +2596,7 @@ theorem cons_prop1_summed {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.
   obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_summed_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
-    (cons_isPulley_pair hQ hπs hrev) hw hF0 hFpos hgap hB
+    (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
       (by decide) (by decide) hQ hπs hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
