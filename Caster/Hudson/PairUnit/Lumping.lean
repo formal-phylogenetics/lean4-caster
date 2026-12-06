@@ -152,6 +152,40 @@ theorem evClosed_merged2 (A : Finset (Fin 4)) : EvClosed A fun b => b 2 = b 3 :=
   · show splitCfg b l 2 = splitCfg b l 3
     exact split_snd hb
 
+/-- The atoms of the first pair merged: they are not counted apart. -/
+theorem apart_of_merged1 {z : Cfg} (h : z 0 = z 1) {K K' : Finset (Fin 4)}
+    (hK : K \ {0, 1} = K') : apart K z = apart K' z := by
+  subst hK
+  unfold apart
+  congr 1
+  ext i
+  simp only [mem_filter, mem_sdiff, mem_insert, mem_singleton]
+  constructor
+  · rintro ⟨hi, hne⟩
+    refine ⟨⟨hi, ?_⟩, hne⟩
+    rintro (rfl | rfl)
+    · exact hne (by simp [partner, h])
+    · exact hne (by simp [partner, h])
+  · rintro ⟨⟨hi, -⟩, hne⟩
+    exact ⟨hi, hne⟩
+
+/-- The atoms of the second pair merged. -/
+theorem apart_of_merged2 {z : Cfg} (h : z 2 = z 3) {K K' : Finset (Fin 4)}
+    (hK : K \ {2, 3} = K') : apart K z = apart K' z := by
+  subst hK
+  unfold apart
+  congr 1
+  ext i
+  simp only [mem_filter, mem_sdiff, mem_insert, mem_singleton]
+  constructor
+  · rintro ⟨hi, hne⟩
+    refine ⟨⟨hi, ?_⟩, hne⟩
+    rintro (rfl | rfl)
+    · exact hne (by simp [partner, h])
+    · exact hne (by simp [partner, h])
+  · rintro ⟨⟨hi, -⟩, hne⟩
+    exact ⟨hi, hne⟩
+
 /-! ### Transfers read the functions on closed sets -/
 
 section Congr

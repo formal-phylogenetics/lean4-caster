@@ -153,4 +153,10 @@ def segLength (ss : List Seg) : ℝ := (ss.map Prod.fst).sum
 /-- The total SU length of a population, `∑ length × rate`. -/
 def segSU (ss : List Seg) : ℝ := (ss.map fun s => s.1 * s.2).sum
 
+theorem segLength_cons (s : Seg) (ss : List Seg) : segLength (s :: ss) = s.1 + segLength ss := by
+  simp [segLength]
+
+theorem segSU_cons (s : Seg) (ss : List Seg) : segSU (s :: ss) = s.1 * s.2 + segSU ss := by
+  simp [segSU]
+
 end Caster.Hudson.PairUnit

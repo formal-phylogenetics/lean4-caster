@@ -43,12 +43,6 @@ def l0213 : Cfg := ![0, 1, 0, 1]
 
 /-! ### The coefficients of a pair -/
 
-theorem segLength_cons (s : Seg) (ss : List Seg) : segLength (s :: ss) = s.1 + segLength ss := by
-  simp [segLength]
-
-theorem segSU_cons (s : Seg) (ss : List Seg) : segSU (s :: ss) = s.1 * s.2 + segSU ss := by
-  simp [segSU]
-
 /-- **The pair stays apart** with probability `e^{-x}`, killed throughout. -/
 theorem pairCoeffs_fst (lam : ℝ) :
     ∀ ss : List Seg, (pairCoeffs lam ss).1 =

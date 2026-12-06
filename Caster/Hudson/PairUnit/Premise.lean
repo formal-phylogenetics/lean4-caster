@@ -258,40 +258,6 @@ theorem lumpPop_root_true (T : PairTree) (lam : ℝ) :
   rw [(lumpPop_one lam T.rootSegs _).2]
   simp [rootLump]
 
-/-- The atoms of the first pair merged: the other atoms are killed as in `rootFnK {2, 3}`. -/
-theorem apart_of_merged1 {z : Cfg} (h : z 0 = z 1) {K K' : Finset (Fin 4)}
-    (hK : K \ {0, 1} = K') : apart K z = apart K' z := by
-  subst hK
-  unfold apart
-  congr 1
-  ext i
-  simp only [mem_filter, mem_sdiff, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨hi, hne⟩
-    refine ⟨⟨hi, ?_⟩, hne⟩
-    rintro (rfl | rfl)
-    · exact hne (by simp [partner, h])
-    · exact hne (by simp [partner, h])
-  · rintro ⟨⟨hi, -⟩, hne⟩
-    exact ⟨hi, hne⟩
-
-/-- The atoms of the second pair merged. -/
-theorem apart_of_merged2 {z : Cfg} (h : z 2 = z 3) {K K' : Finset (Fin 4)}
-    (hK : K \ {2, 3} = K') : apart K z = apart K' z := by
-  subst hK
-  unfold apart
-  congr 1
-  ext i
-  simp only [mem_filter, mem_sdiff, mem_insert, mem_singleton]
-  constructor
-  · rintro ⟨hi, hne⟩
-    refine ⟨⟨hi, ?_⟩, hne⟩
-    rintro (rfl | rfl)
-    · exact hne (by simp [partner, h])
-    · exact hne (by simp [partner, h])
-  · rintro ⟨⟨hi, -⟩, hne⟩
-    exact ⟨hi, hne⟩
-
 section Hyp2
 
 variable (hT : T.Valid) (hρ : ρ.Valid) (hlam : 0 ≤ lam)
