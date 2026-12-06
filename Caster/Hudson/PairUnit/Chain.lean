@@ -52,7 +52,7 @@ events and of the killing, the transfer of a population of length `x` is
   probability that the chain is never killed, `⨅ₙ Pⁿ 1`.
 * `pairCoeffs lam ss`: for two partner atoms apart at the bottom of a population, the weights at
   its top of the configurations apart and merged; `segLength`, `segSU`: the CU and SU lengths of a
-  population.
+  population; `segRateD d ss u`: its rate at the offset `u` from its bottom, `d` above it.
 -/
 
 @[expose] public noncomputable section
@@ -158,5 +158,10 @@ theorem segLength_cons (s : Seg) (ss : List Seg) : segLength (s :: ss) = s.1 + s
 
 theorem segSU_cons (s : Seg) (ss : List Seg) : segSU (s :: ss) = s.1 * s.2 + segSU ss := by
   simp [segSU]
+
+/-- The rate at the offset `u` along a list of segments, `d` beyond them. -/
+def segRateD (d : ℝ) : List Seg → ℝ → ℝ
+  | [], _ => d
+  | s :: ss, u => if u < s.1 then s.2 else segRateD d ss (u - s.1)
 
 end Caster.Hudson.PairUnit

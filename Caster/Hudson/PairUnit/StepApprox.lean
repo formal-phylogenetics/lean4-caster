@@ -1,14 +1,15 @@
 module
 
 public import Caster.Hudson.PairUnit.MarginLimit
+public import Caster.Hudson.PairUnit.Offset
 
 /-!
 # Approximating general rates by rates constant on segments
 
 For a pair unit (`supp:hudson`) whose rate field is any locally integrable field:
 
-* `segRateOf tail ss u`: the rate at the offset `u` along segments, `tail` above them;
-  `segKap_eq_integral`: its integral is the integrated rate `segKap`.
+* `segKap_eq_integral`: the integral of the rate `segRateD tail ss` along segments is their
+  integrated rate `segKap`.
 * `cellSegs K h k m`: `m` cells of length `h` from `k h`, each with the mean rate of `K` (an
   integrated rate) over it; `segKap_cellSegs_close`: its integrated rate is within `2 ω` of `K`,
   `ω` a modulus of continuity of `K` at the scale `h`.
@@ -29,51 +30,19 @@ namespace Caster.Hudson.PairUnit
 
 /-! ### Rates along segments -/
 
-/-- The rate at the offset `u` along the segments `ss`, `tail` above them. -/
-def segRateOf (tail : ℝ) : List Seg → ℝ → ℝ
-  | [], _ => tail
-  | s :: ss, u => if u < s.1 then s.2 else segRateOf tail ss (u - s.1)
-
-theorem measurable_segRateOf (tail : ℝ) : ∀ ss : List Seg, Measurable (segRateOf tail ss)
-  | [] => measurable_const
-  | s :: ss => by
-    simp only [segRateOf]
-    exact Measurable.ite measurableSet_Iio measurable_const
-      ((measurable_segRateOf tail ss).comp (measurable_id.sub_const _))
-
-theorem abs_segRateOf_le (tail : ℝ) : ∀ (ss : List Seg) (u : ℝ),
-    |segRateOf tail ss u| ≤ |tail| + (ss.map fun s => |s.2|).sum
-  | [], u => by simp [segRateOf]
-  | s :: ss, u => by
-    simp only [segRateOf, List.map_cons, List.sum_cons]
-    have hsum : 0 ≤ (ss.map fun s => |s.2|).sum := List.sum_nonneg fun x hx => by
-      obtain ⟨s, -, rfl⟩ := List.mem_map.1 hx; exact abs_nonneg _
-    split_ifs
-    · linarith [abs_nonneg tail]
-    · have := abs_segRateOf_le tail ss (u - s.1)
-      linarith [abs_nonneg s.2]
-
-theorem intervalIntegrable_segRateOf (tail : ℝ) (ss : List Seg) (a b : ℝ) :
-    IntervalIntegrable (segRateOf tail ss) volume a b := by
-  refine (intervalIntegrable_const (c := |tail| + (ss.map fun s => |s.2|).sum)).mono_fun'
-    (measurable_segRateOf tail ss).aestronglyMeasurable (ae_of_all _ fun u => ?_)
-  show ‖segRateOf tail ss u‖ ≤ _
-  rw [Real.norm_eq_abs]
-  exact abs_segRateOf_le tail ss u
-
 /-- **The integrated rate is the integral of the rate.** -/
 theorem segKap_eq_integral : ∀ {ss : List Seg}, SegsValid ss → ∀ (tail : ℝ) {t : ℝ}, 0 ≤ t →
-    segKap ss tail t = ∫ u in (0 : ℝ)..t, segRateOf tail ss u
-  | [], _, tail, t, _ => by simp [segKap, segRateOf, mul_comm]
+    segKap ss tail t = ∫ u in (0 : ℝ)..t, segRateD tail ss u
+  | [], _, tail, t, _ => by simp [segKap, segRateD, mul_comm]
   | s :: ss, hss, tail, t, ht => by
     have hs := hss s List.mem_cons_self
     have hrest : SegsValid ss := fun v hv => hss v (List.mem_cons_of_mem _ hv)
-    have hae : ∀ c, c ≤ s.1 → ∫ u in (0 : ℝ)..c, segRateOf tail (s :: ss) u =
+    have hae : ∀ c, c ≤ s.1 → ∫ u in (0 : ℝ)..c, segRateD tail (s :: ss) u =
         ∫ u in (0 : ℝ)..c, s.2 := by
       intro c hc
       refine intervalIntegral.integral_congr_ae ?_
       filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton s.1)] with u hu hmem
-      simp only [segRateOf]
+      simp only [segRateD]
       have : u ≤ s.1 := by
         rcases le_total 0 c with h0 | h0
         · rw [uIoc_of_le h0] at hmem; linarith [hmem.2]
@@ -84,18 +53,18 @@ theorem segKap_eq_integral : ∀ {ss : List Seg}, SegsValid ss → ∀ (tail : �
     · rw [hae t h, intervalIntegral.integral_const, smul_eq_mul, sub_zero, mul_comm]
     · have h := (not_le.1 h).le
       rw [← intervalIntegral.integral_add_adjacent_intervals (b := s.1)
-        (intervalIntegrable_segRateOf tail _ 0 s.1) (intervalIntegrable_segRateOf tail _ s.1 t),
+        (intervalIntegrable_segRateD tail _ 0 s.1) (intervalIntegrable_segRateD tail _ s.1 t),
         hae s.1 le_rfl, intervalIntegral.integral_const, smul_eq_mul, sub_zero,
         segKap_eq_integral hrest tail (by linarith : 0 ≤ t - s.1)]
       congr 1
       · ring
-      · have := intervalIntegral.integral_comp_add_right (segRateOf tail (s :: ss))
+      · have := intervalIntegral.integral_comp_add_right (segRateD tail (s :: ss))
           (a := 0) (b := t - s.1) s.1
         rw [zero_add, sub_add_cancel] at this
         rw [← this]
         refine intervalIntegral.integral_congr fun v hv => ?_
         rw [uIcc_of_le (by linarith : (0 : ℝ) ≤ t - s.1)] at hv
-        simp only [segRateOf]
+        simp only [segRateD]
         rw [ite_eq_right (by linarith [hv.1]), add_sub_cancel_right]
 
 /-! ### Cells with mean rates -/
