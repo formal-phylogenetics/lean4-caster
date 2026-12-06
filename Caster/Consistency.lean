@@ -58,11 +58,13 @@ the sum, over the genes and over its quartet trees, of the weights (Eq. 1).
   histories: the second excess has integral zero. Without deep coalescence, an event of positive
   probability, the gene tree has the topology `ab|cd` with a positive internal branch
   (`cons_cherries_cat_shallow`, `cons_cherries_bal_shallow`), and the first excess is positive.
-* Premise 3 on `n` taxa (`premise3_site`, `premise3_pair`, from `cons_premise3_core`). Summing the
-  pattern law over the other taxa (`Phylogenetics.treePatternProb_marginal`) gives the law on the
-  induced tree, whose cherry lengths are those of the induced timed tree with the induced rate
-  field (`cons_cherryLength_restrictQuartet`); by lean4-wastral's `marginal_quartet` the excess has
-  the law of the four-taxon excess, whose expectation is positive by Proposition 1.
+* Premise 3 on `n` taxa (`premise3_site`, `premise3_pair`, from `cons_premise3_core`), which the
+  paper says "is formally stated in Proposition 1". Summing the pattern law over the other taxa
+  (`Phylogenetics.treePatternProb_marginal`) gives the law on the induced tree, whose cherry
+  lengths are those of the induced timed tree with the induced rate field
+  (`cons_cherryLength_restrictQuartet`); by lean4-wastral's `marginal_quartet` the excess has the
+  law of the excess on the induced quartet species tree, whose expectation is positive by
+  Proposition 1 (`prop1_site`, `prop1_pair`) for each draw of the parameters.
 * Theorem 1: `consistent_of_quartetGaps` (eq. S14-S15) with premise 2 (`weights_bounded`) and
   premise 3, the genes independent and identically distributed under `Measure.infinitePi`; the law
   of the data of one gene is a probability law since the pattern law on a tree sums to one
@@ -1964,14 +1966,14 @@ def cons_nGap {β : Type*} [Fintype β] (σ : SpeciesTree X) {Ω' : Type*}
     (mscSuLength σ (ρ p.2) (mscGeneTree σ p.1)) x * (w p.2 (x (e 0)) (x (e 1)) (x (e 2)) (x (e 3)) -
       v (w p.2) (x (e 0)) (x (e 1)) (x (e 2)) (x (e 3)))
 
-/-- **Premise 3 on `n` taxa, reduced to Proposition 1** (`rem:1`-style). For every draw of the
-parameters, the excess of the expected weight of the quartet tree `e(ab|cd)` over that of
-`e(ac|bd)` (or `e(ad|bc)`) on the input gene tree on `n` taxa has the law of the corresponding
-excess on the induced quartet species tree with the induced rate field: by summing the pattern
-law over the other taxa, the excesses are functions of the cherry lengths of the induced timed
-tree (`cons_givenTree_gaps_restrict`, `cons_cherryLength_restrictQuartet`), whose law is that of
-the four-taxon coalescent (`Wastral.marginal_quartet`); there, Proposition 1 makes the expected
-excess positive. -/
+/-- **Premise 3 on `n` taxa, reduced to Proposition 1.** For every draw of the parameters, the
+excess of the expected weight of the quartet tree `e(ab|cd)` over that of `e(ac|bd)` (or
+`e(ad|bc)`) on the input gene tree on `n` taxa has the law of the corresponding excess on the
+induced quartet species tree with the induced rate field: by summing the pattern law over the
+other taxa, the excesses are functions of the cherry lengths of the induced timed tree
+(`cons_givenTree_gaps_restrict`, `cons_cherryLength_restrictQuartet`), whose law is that of the
+four-taxon coalescent (`Wastral.marginal_quartet`). There, Proposition 1 (`hprop1`, for the
+scheme of the draw and the induced rate field) makes the expected excess positive. -/
 theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' : Type*}
     [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} (hρ : IsRateLaw ν ρ)
     {e : Fin 4 ↪ X} {S : QuartetSpeciesTree} (hS : S.IsInducedBy σ e)
@@ -1989,8 +1991,13 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
     (hpulT : ∀ ω', cons_IsPulley _ (lawT ω') (qlaw ω'))
     (hpul4 : ∀ ω', cons_IsPulley (Fin 4) (law4 ω') (qlaw ω'))
     (hw : ∀ ω', IsQuartetSymmetric (w ω')) (hF0 : ∀ ω' L, F ω' L 0 = 0)
-    (hFpos : ∀ ω' L x, 0 < x → 0 < F ω' L x) (hgap : ∀ ω', cons_HasGap (qlaw ω') (w ω') (F ω'))
+    (hgap : ∀ ω', cons_HasGap (qlaw ω') (w ω') (F ω'))
     (hB : ∀ ω' xa xb xc xd, |w ω' xa xb xc xd| ≤ B)
+    (hprop1 : ∀ ω' (r : RateField), IsQuartetRate r →
+      ∫ ω, cons_geneMean (law4 ω') S r (toACBD (w ω')) ω ∂sourcesLaw <
+          ∫ ω, cons_geneMean (law4 ω') S r (w ω') ω ∂sourcesLaw ∧
+        ∫ ω, cons_geneMean (law4 ω') S r (toACBD (w ω')) ω ∂sourcesLaw =
+          ∫ ω, cons_geneMean (law4 ω') S r (toADBC (w ω')) ω ∂sourcesLaw)
     (hprob4 : ∀ ω' H len, IsBinaryHierarchy H → (∀ C ∈ H, C ≠ univ → 0 ≤ len C) →
       (∀ x, 0 ≤ law4 ω' H len x) ∧ ∑ x, law4 ω' H len x = 1)
     (hmeas4 : ∀ ω' H x, Measurable fun len => law4 ω' H len x)
@@ -2006,7 +2013,7 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
   have := hρ.probability
   set c := speciesHeight σ (({0, 1} : Finset (Fin 4)).map e) with hc
   set ρq : Ω' → RateField := fun ω' => inducedRate σ e c (ρ ω') with hρq_def
-  obtain ⟨hSv, hf⟩ := hS.isValid
+  obtain ⟨hSv, -⟩ := hS.isValid
   have hρq : ∀ ω', IsQuartetRate (ρq ω') := fun ω' =>
     cons_isQuartetRate_inducedRate σ e c (hρ.pos ω') (hρ.intervalIntegrable ω')
   set U : Finset X := (univ : Finset (Fin 4)).map e
@@ -2091,22 +2098,21 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
       (integral_congr_ae (ae_of_all _ fun ω => ?_))
     simp only [Ψ, Function.comp, cons_profileMean_profile (hcongr4 ω')]
     rfl
-  -- the four-taxon excesses are positive
+  -- the four-taxon excesses are positive, by Proposition 1 on the induced quartet species tree
   have hpos : ∀ ω' (v : (β → β → β → β → ℝ) → β → β → β → β → ℝ),
       (v = toACBD ∨ v = toADBC) →
       0 < ∫ ω, (cons_geneMean (law4 ω') S (ρq ω') (w ω') ω -
           cons_geneMean (law4 ω') S (ρq ω') (v (w ω')) ω) ∂sourcesLaw := by
     intro ω' v hv
-    have h := cons_prop1_four (hpul4 ω') (hw ω') (hF0 ω') (hFpos ω') (hgap ω') (hB ω')
-      (hprob4 ω') (hmeas4 ω') hSv hf (hρq ω')
+    have h := hprop1 ω' (ρq ω') (hρq ω')
     have i0 := cons_integrable_geneMean (hprob4 ω') (hmeas4 ω') hSv (hρq ω') (hB ω')
     have i1 := cons_integrable_geneMean (hprob4 ω') (hmeas4 ω') hSv (hρq ω')
       (v := toACBD (w ω')) fun _ _ _ _ => hB ω' _ _ _ _
     have i2 := cons_integrable_geneMean (hprob4 ω') (hmeas4 ω') hSv (hρq ω')
       (v := toADBC (w ω')) fun _ _ _ _ => hB ω' _ _ _ _
     rcases hv with rfl | rfl
-    · rw [integral_sub i0 i1]; linarith [h.2.2.2.1]
-    · rw [integral_sub i0 i2]; linarith [h.2.2.2.1, h.2.2.2.2]
+    · rw [integral_sub i0 i1]; linarith [h.1]
+    · rw [integral_sub i0 i2]; linarith [h.1, h.2]
   -- Fubini, and the positivity for every draw of the parameters
   have hfin : ∀ (v : (β → β → β → β → ℝ) → β → β → β → β → ℝ),
       (∀ xa xb xc xd, Measurable fun ω' => v (w ω') xa xb xc xd) →
@@ -2259,17 +2265,23 @@ theorem cons_integral_quartetWeight_sub {β : Type*} [Fintype β] [MeasurableSpa
   rw [cons_quartetWeight_map (hw p.2) e quartetABCD_val (by decide), hrv]
 
 /-- **Premise 3 on `n` taxa for one site**, for any measurable GTR scheme satisfying Proposition 2
-with weights bounded by `B`: through the quartet species tree that `σ` induces on the four species
-of `q`, the site law summed over the other species and the induced rate field, it is
-Proposition 1. -/
+with weights bounded by `B`, and Proposition 1 (`hprop1`) for each draw: the quartet tree `q` of
+the species tree goes to the quartet species tree that `σ` induces on its four species, with the
+site law summed over the other species and the induced rate field, where Proposition 1 applies. -/
 theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
     [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme}
     (hρ : IsRateLaw ν ρ) (hg : ∀ ω, IsGTR (s ω).π (s ω).Q)
     (hπm : ∀ x, Measurable fun ω => (s ω).π x) (hQm : ∀ x y, Measurable fun ω => (s ω).Q x y)
     (hwm : ∀ xa xb xc xd, Measurable fun ω => (s ω).w xa xb xc xd) {B : ℝ}
-    (hfacts : ∀ ω, ∃ F : ℝ → ℝ → ℝ, (∀ L, F L 0 = 0) ∧ (∀ L x, 0 < x → 0 < F L x) ∧
+    (hfacts : ∀ ω, ∃ F : ℝ → ℝ → ℝ, (∀ L, F L 0 = 0) ∧
       cons_HasGap (quartetPatternProb (s ω).π (s ω).Q) (s ω).w F ∧ IsQuartetSymmetric (s ω).w ∧
       ∀ xa xb xc xd, |(s ω).w xa xb xc xd| ≤ B)
+    (hprop1 : ∀ ω (S : QuartetSpeciesTree), S.IsValid → 0 < S.f → ∀ r : RateField,
+      IsQuartetRate r →
+      ∫ ω₀, siteGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toACBD (s ω).w) ∂sourcesLaw <
+          ∫ ω₀, siteGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (s ω).w ∂sourcesLaw ∧
+        ∫ ω₀, siteGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toACBD (s ω).w) ∂sourcesLaw =
+          ∫ ω₀, siteGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toADBC (s ω).w) ∂sourcesLaw)
     {q : QuartetTree X} (hq : Displays (unroot σ.clusters) q) {r : QuartetTree X}
     (hr : r ∈ q.alternatives) :
     ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(siteGeneLaw σ ν ρ s) <
@@ -2277,7 +2289,8 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
   have := hρ.probability
   have hX := cons_nonempty_of_speciesTree σ
   obtain ⟨e, S, rfl, hS⟩ := exists_isInducedBy σ hσ hq
-  choose F hF0 hFpos hgap hw hB' using hfacts
+  obtain ⟨hSv, hf⟩ := hS.isValid
+  choose F hF0 hgap hw hB' using hfacts
   have hB : ∀ ω xa xb xc xd, |(s ω).w xa xb xc xd| ≤ max B 0 := fun ω xa xb xc xd =>
     (hB' ω xa xb xc xd).trans (le_max_left _ _)
   have hB0 : 0 ≤ max B 0 := le_max_right _ _
@@ -2291,7 +2304,8 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω => quartetPatternProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
     (fun ω H len hH hlen f => cons_sum_restrict_site hH hlen (hR ω).1 (hR ω).2.1 U hUne f)
     (fun ω => cons_isPulley_site (hR ω).1 (hR ω).2.1 (hR ω).2.2.1)
-    (fun ω => cons_isPulley_site (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hFpos hgap hB
+    (fun ω => cons_isPulley_site (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hgap hB
+    (fun ω r hr => hprop1 ω S hSv hf r hr)
     (fun ω H len hH hlen => cons_siteLaw_prob (a := 0) (b := 1) (c := 2) (d := 3) (by decide)
       (by decide) (hR ω).1 (hR ω).2.1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
       (hR ω).2.2.2.2 hH hlen)
@@ -2337,15 +2351,21 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     exact hcore.2
 
 /-- **Premise 3 on `n` taxa for pairs of sites**, for any measurable GTR scheme satisfying
-Proposition 2 with weights bounded by `B`. -/
+Proposition 2 with weights bounded by `B`, and Proposition 1 (`hprop1`) for each draw. -/
 theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
     [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → PairScheme}
     (hρ : IsRateLaw ν ρ) (hg : ∀ ω, IsGTR (s ω).π (s ω).Q)
     (hπm : ∀ x, Measurable fun ω => (s ω).π x) (hQm : ∀ x y, Measurable fun ω => (s ω).Q x y)
     (hwm : ∀ xa xb xc xd, Measurable fun ω => (s ω).w xa xb xc xd) {B : ℝ}
-    (hfacts : ∀ ω, ∃ F : ℝ → ℝ → ℝ, (∀ L, F L 0 = 0) ∧ (∀ L x, 0 < x → 0 < F L x) ∧
+    (hfacts : ∀ ω, ∃ F : ℝ → ℝ → ℝ, (∀ L, F L 0 = 0) ∧
       cons_HasGap (quartetPairProb (s ω).π (s ω).Q) (s ω).w F ∧ IsQuartetSymmetric (s ω).w ∧
       ∀ xa xb xc xd, |(s ω).w xa xb xc xd| ≤ B)
+    (hprop1 : ∀ ω (S : QuartetSpeciesTree), S.IsValid → 0 < S.f → ∀ r : RateField,
+      IsQuartetRate r →
+      ∫ ω₀, pairGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toACBD (s ω).w) ∂sourcesLaw <
+          ∫ ω₀, pairGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (s ω).w ∂sourcesLaw ∧
+        ∫ ω₀, pairGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toACBD (s ω).w) ∂sourcesLaw =
+          ∫ ω₀, pairGivenTree (S.suGeneTree r (S.geneTree ω₀)) (s ω) (toADBC (s ω).w) ∂sourcesLaw)
     {q : QuartetTree X} (hq : Displays (unroot σ.clusters) q) {r : QuartetTree X}
     (hr : r ∈ q.alternatives) :
     ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(pairGeneLaw σ ν ρ s) <
@@ -2353,7 +2373,8 @@ theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
   have := hρ.probability
   have hX := cons_nonempty_of_speciesTree σ
   obtain ⟨e, S, rfl, hS⟩ := exists_isInducedBy σ hσ hq
-  choose F hF0 hFpos hgap hw hB' using hfacts
+  obtain ⟨hSv, hf⟩ := hS.isValid
+  choose F hF0 hgap hw hB' using hfacts
   have hB : ∀ ω xa xb xc xd, |(s ω).w xa xb xc xd| ≤ max B 0 := fun ω xa xb xc xd =>
     (hB' ω xa xb xc xd).trans (le_max_left _ _)
   have hB0 : 0 ≤ max B 0 := le_max_right _ _
@@ -2367,7 +2388,8 @@ theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω => quartetPairProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
     (fun ω H len hH hlen f => cons_sum_restrict_pair hH hlen (hR ω).1 (hR ω).2.1 U hUne f)
     (fun ω => cons_isPulley_pair (hR ω).1 (hR ω).2.1 (hR ω).2.2.1)
-    (fun ω => cons_isPulley_pair (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hFpos hgap hB
+    (fun ω => cons_isPulley_pair (hR ω).1 (hR ω).2.1 (hR ω).2.2.1) hw hF0 hgap hB
+    (fun ω r hr => hprop1 ω S hSv hf r hr)
     (fun ω H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3) (by decide)
       (by decide) (hR ω).1 (hR ω).2.1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
       (hR ω).2.2.2.2 hH hlen)
@@ -2417,8 +2439,10 @@ theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
 
 /-- **Premise 3 of Theorem 1 on `n` taxa** (`thm1:premises`), for CASTER-site: for every gene, the
 expected weight of a quartet tree displayed by the unrooted species tree is larger than that of
-each of its alternatives. The quartet species tree that `σ` induces on its four species, with the
-induced rate field and the site law summed over the other species, is Proposition 1's. -/
+each of its alternatives. As the paper says, this is formally stated in Proposition 1: the quartet
+tree goes to the quartet species tree that `σ` induces on its four species, with the induced rate
+field and the site law summed over the other species, and Proposition 1 (`prop1_site`) applies
+there for each draw of the parameters. -/
 theorem premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [MeasurableSpace Ω']
     {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme}
     (hρ : IsRateLaw ν ρ) (hs : IsSiteSchemeLaw s) {q : QuartetTree X}
@@ -2426,9 +2450,14 @@ theorem premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [Me
     ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(siteGeneLaw σ ν ρ s) <
       ∫ g, quartetWeight (s g.1.2).w q g.2 ∂(siteGeneLaw σ ν ρ s) :=
   cons_premise3_site hσ hρ (fun ω => cons_isGTR_of_siteCaster (hs.caster ω)) hs.measurable_π
-    hs.measurable_Q hs.measurable_w (fun ω => cons_site_scheme (hs.caster ω)) hq hr
+    hs.measurable_Q hs.measurable_w
+    (fun ω => by
+      obtain ⟨F, hF0, -, hgap, hw, hB⟩ := cons_site_scheme (hs.caster ω)
+      exact ⟨F, hF0, hgap, hw, hB⟩)
+    (fun ω _ hS hf _ hr => prop1_site hS hf (hs.caster ω) hr) hq hr
 
-/-- **Premise 3 of Theorem 1 on `n` taxa** (`thm1:premises`), for CASTER-pair. -/
+/-- **Premise 3 of Theorem 1 on `n` taxa** (`thm1:premises`), for CASTER-pair, by Proposition 1
+(`prop1_pair`) on the induced quartet species tree for each draw of the parameters. -/
 theorem premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [MeasurableSpace Ω']
     {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → PairScheme}
     (hρ : IsRateLaw ν ρ) (hs : IsPairSchemeLaw s) {q : QuartetTree X}
@@ -2436,7 +2465,11 @@ theorem premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [Me
     ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(pairGeneLaw σ ν ρ s) <
       ∫ g, quartetWeight (s g.1.2).w q g.2 ∂(pairGeneLaw σ ν ρ s) :=
   cons_premise3_pair hσ hρ (fun ω => cons_isGTR_of_pairCaster (hs.caster ω)) hs.measurable_π
-    hs.measurable_Q hs.measurable_w (fun ω => cons_pair_scheme (hs.caster ω)) hq hr
+    hs.measurable_Q hs.measurable_w
+    (fun ω => by
+      obtain ⟨F, hF0, -, hgap, hw, hB⟩ := cons_pair_scheme (hs.caster ω)
+      exact ⟨F, hF0, hgap, hw, hB⟩)
+    (fun ω _ hS hf _ hr => prop1_pair hS hf (hs.caster ω) hr) hq hr
 
 /-- **CASTER's score** (Eq. 1, eq. S4) of the candidate tree `T` after the first `k` genes of the
 data `g`: each gene contributes the weights of its scheme on its pattern, summed over the quartet
@@ -2573,6 +2606,24 @@ theorem cons_summed_scheme {s : PairScheme} (hs : s.IsSummed) :
       _ ≤ 2 + 2 + 2 := add_le_add_three (b1 _ _ _ _) (b2 _ _ _ _) (b3 _ _ _ _)
       _ = 6 := by norm_num
 
+/-- Proposition 1 for the summed weights: the pairing argument (`cons_prop1_four`) with
+Proposition 2 for the sum of the three LM weights (`cons_summed_scheme`). -/
+theorem cons_prop1_summed {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.f)
+    {s : PairScheme} (hs : s.IsSummed) {ρ : RateField} (hρ : IsQuartetRate ρ) :
+    ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw <
+        ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s s.w ∂sourcesLaw ∧
+      ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
+        ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw := by
+  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)
+  obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_summed_scheme hs
+  have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
+    (cons_isPulley_pair hQ hπs hrev) hw hF0 hFpos hgap hB
+    (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
+      (by decide) (by decide) hQ hπs hrev
+      (fun x => (hπ.1 x).le) hπ.2 hH hlen)
+    (fun H x => cons_measurable_pairLaw _ _ H x) hS hf hρ
+  exact ⟨h.2.2.2.1, h.2.2.2.2⟩
+
 /-- **CASTER-pair with the summed weights under F81 and K81** (`main:pair-sum`): "With additional
 counters, CASTER-pair is still statistically consistent under simpler models such as F81 and K81"
 (supplementary p. S12), for the weights `LM1 + LM2 + LM3` on every pair of sites. CASTER-pair
@@ -2591,7 +2642,10 @@ theorem theorem1_pair_sum {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
     (C := Fintype.card (X × X × X × X) * 6) (fun g q => ?_) hσ
     (fun q hq r hr => cons_premise3_pair hσ hρ (fun ω => cons_isGTR_of_summed (hs.summed ω))
       hs.measurable_π hs.measurable_Q hs.measurable_w
-      (fun ω => cons_summed_scheme (hs.summed ω)) hq hr)
+      (fun ω => by
+        obtain ⟨F, hF0, -, hgap, hw, hB⟩ := cons_summed_scheme (hs.summed ω)
+        exact ⟨F, hF0, hgap, hw, hB⟩)
+      (fun ω _ hS hf _ hr => cons_prop1_summed hS hf (hs.summed ω) hr) hq hr)
   obtain ⟨-, -, -, -, -, hB⟩ := cons_summed_scheme (hs.summed g.1.2)
   exact cons_abs_quartetWeight_le (by norm_num) hB q g.2
 
