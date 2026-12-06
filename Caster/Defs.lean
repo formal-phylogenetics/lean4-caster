@@ -61,9 +61,13 @@ inductive Nucleotide
   | G
   | C
   | T
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
 namespace Nucleotide
+
+instance : Fintype Nucleotide where
+  elems := {A, G, C, T}
+  complete x := by cases x <;> decide
 
 /-- The purines are `A` and `G`. -/
 def IsPurine : Nucleotide → Bool
