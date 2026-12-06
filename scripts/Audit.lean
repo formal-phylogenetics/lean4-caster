@@ -52,6 +52,7 @@ import all Caster.Hudson.PairPopulation
 import all Caster.Hudson.PairSteps
 import all Caster.Hudson.PairTree
 import all Caster.Hudson.PairUnit.Bridge
+import all Caster.Hudson.PairUnit.BridgeH3
 import all Caster.Hudson.PairUnit.Chain
 import all Caster.Hudson.PairUnit.Generator
 import all Caster.Hudson.PairUnit.Internal
@@ -507,6 +508,11 @@ meta def paperResults : List (String × Name) :=
    ("supp:hudson, two sites", ``Caster.Hudson.hudson_equilibrium),
    ("supp:hudson, genome data", ``Caster.Hudson.hudsonGenomeLaw_map_eval),
    ("supp:hudson, CASTER-site", ``Caster.Hudson.caster_consistent_hudson),
+   ("supp:hudson, linked units", ``Caster.consistent_of_linked_family),
+   ("supp:hudson, pairs: two sites", ``Caster.Hudson.hudson_pair_marginal),
+   ("supp:hudson, pairs: equilibrium", ``Caster.Hudson.hudson_equilibrium_pairs),
+   ("supp:hudson, pairs: premise 3", ``Caster.Hudson.premise3_pairLaw),
+   ("supp:hudson, CASTER-pair", ``Caster.Hudson.caster_pair_consistent_hudson_full),
    ("supp:S7", ``Caster.eq_S7),
    ("supp:S8", ``Caster.eq_S8),
    ("supp:S9", ``Caster.eq_S9),
