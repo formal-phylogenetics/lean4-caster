@@ -3,6 +3,7 @@ module
 public import Caster.Models
 public import Caster.Foundations.SiteLaw
 public import Phylogenetics.Tree.Defs
+import Phylogenetics.Tree.Splits
 
 /-!
 # CASTER's weights and its objective
@@ -90,7 +91,12 @@ def phiY (π : Nucleotide → ℝ) (x y : Nucleotide) : ℝ :=
 `w = φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`. -/
 theorem f84Weight_eq_phi (π : Nucleotide → ℝ) (xa xb xc xd : Nucleotide) :
     f84Weight π xa xb xc xd = phiR π xa xb * phiY π xc xd + phiY π xa xb * phiR π xc xd := by
-  sorry
+  have hAG : (A : Nucleotide) ∉ ({G} : Finset Nucleotide) := by decide
+  have hCT : (C : Nucleotide) ∉ ({T} : Finset Nucleotide) := by decide
+  simp only [f84Weight, Finset.sum_insert hAG, Finset.sum_singleton, Finset.sum_insert hCT, piR,
+    piY]
+  cases xa <;> cases xb <;> cases xc <;> cases xd <;>
+    simp [phiR, phiY, isR, isY, Nucleotide.IsPurine] <;> ring
 
 /-- **The F84 weights of Fig. 1D, as printed** (also the table of p. S5): two purines on one side
 of `ab|cd` and two pyrimidines on the other: `4 π_A π_G π_C π_T` when both pairs are equal
@@ -118,7 +124,25 @@ theorem f84Printed_ne (π : Nucleotide → ℝ) :
       f84Weight π A A C T = -2 * π A * π G * (π C ^ 2 + π T ^ 2)) ∧
     ((f84PrintedWeight π = f84Weight π) ↔
       π A * π G * (π C ^ 2 + π T ^ 2) = π C * π T * (π A ^ 2 + π G ^ 2)) := by
-  sorry
+  have h1 : f84PrintedWeight π A G C C = -2 * π A * π G * (π C ^ 2 + π T ^ 2) := by
+    simp [f84PrintedWeight, isR, isY, Nucleotide.IsPurine]
+  have h2 : f84Weight π A G C C = -2 * π C * π T * (π A ^ 2 + π G ^ 2) := by
+    rw [f84Weight_eq_phi]; simp [phiR, phiY, isR, isY, Nucleotide.IsPurine]; ring
+  have h3 : f84PrintedWeight π A A C T = -2 * π C * π T * (π A ^ 2 + π G ^ 2) := by
+    simp [f84PrintedWeight, isR, isY, Nucleotide.IsPurine]
+  have h4 : f84Weight π A A C T = -2 * π A * π G * (π C ^ 2 + π T ^ 2) := by
+    rw [f84Weight_eq_phi]; simp [phiR, phiY, isR, isY, Nucleotide.IsPurine]; ring
+  refine ⟨⟨h1, h2, h3, h4⟩, fun h => ?_, fun h => ?_⟩
+  · have h' := congrFun (congrFun (congrFun (congrFun h A) G) C) C
+    rw [h1, h2] at h'
+    linear_combination (-1 / 2 : ℝ) * h'
+  · -- on `R₁R₂|Y₁Y₁` the two differ by `-2` times the difference of the two sides of `h`, on
+    -- `R₁R₁|Y₁Y₂` by `2` times it, and they agree on every other pattern
+    funext xa xb xc xd
+    rw [f84Weight_eq_phi]
+    cases xa <;> cases xb <;> cases xc <;> cases xd <;>
+      simp [f84PrintedWeight, phiR, phiY, isR, isY, Nucleotide.IsPurine] <;>
+      first | ring1 | linear_combination 2 * h | linear_combination (-2) * h
 
 /-! ### LM models: pairs of sites -/
 
@@ -170,7 +194,7 @@ theorem jcWeight_informative (xa xb xc xd : Nucleotide) :
     ((xa = xb ∧ xb = xc ∧ xc ≠ xd) ∨ (xa = xb ∧ xb = xd ∧ xd ≠ xc) ∨ (xa = xc ∧ xc = xd ∧ xd ≠ xb) ∨
         (xb = xc ∧ xc = xd ∧ xd ≠ xa) →
       jcWeight xa xb xc xd = 0 ∧ jcWeight xa xc xb xd = 0 ∧ jcWeight xa xd xb xc = 0) := by
-  sorry
+  cases xa <;> cases xb <;> cases xc <;> cases xd <;> norm_num [jcWeight]
 
 /-- **The signs of the F84 weights** (`main:f84-signs`): with positive frequencies summing to one, a
 pattern has a nonzero weight for `ab|cd` only if it has two purines on one side and two pyrimidines
@@ -182,7 +206,21 @@ theorem f84Weight_signs {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
     ((isR xa ∧ isR xb ∧ isY xc ∧ isY xd) ∨ (isY xa ∧ isY xb ∧ isR xc ∧ isR xd) →
       ((xa = xb) ≠ (xc = xd) → f84Weight π xa xb xc xd < 0) ∧
       ((xa = xb) = (xc = xd) → 0 < f84Weight π xa xb xc xd)) := by
-  sorry
+  have hA := hπ.1 A
+  have hG := hπ.1 G
+  have hC := hπ.1 C
+  have hT := hπ.1 T
+  have h1 : 0 < 2 * π A * π G := by positivity
+  have h2 : 0 < 2 * π C * π T := by positivity
+  have h3 : 0 < π A ^ 2 + π G ^ 2 := by positivity
+  have h4 : 0 < π C ^ 2 + π T ^ 2 := by positivity
+  have p1 := mul_pos h1 h2
+  have p2 := mul_pos h3 h4
+  have p3 := mul_pos h1 h4
+  have p4 := mul_pos h3 h2
+  rw [f84Weight_eq_phi]
+  cases xa <;> cases xb <;> cases xc <;> cases xd <;>
+    simp [phiR, phiY, isR, isY, Nucleotide.IsPurine] <;> nlinarith
 
 /-! ### Weights of the other topologies -/
 
@@ -202,15 +240,38 @@ def IsQuartetSymmetric (w : α → α → α → α → ℝ) : Prop :=
     ∀ xa xb xc xd, w xa xb xc xd = w xc xd xa xb
 
 theorem isQuartetSymmetric_jcWeight : IsQuartetSymmetric jcWeight := by
-  sorry
+  refine ⟨fun xa xb xc xd => ?_, fun xa xb xc xd => ?_, fun xa xb xc xd => ?_⟩ <;>
+    cases xa <;> cases xb <;> cases xc <;> cases xd <;> rfl
+
+/-- `φ_R` is symmetric. -/
+private theorem weights_phiR_comm (π : Nucleotide → ℝ) (x y : Nucleotide) :
+    phiR π x y = phiR π y x := by
+  cases x <;> cases y <;> rfl
+
+/-- `φ_Y` is symmetric. -/
+private theorem weights_phiY_comm (π : Nucleotide → ℝ) (x y : Nucleotide) :
+    phiY π x y = phiY π y x := by
+  cases x <;> cases y <;> rfl
 
 theorem isQuartetSymmetric_f84Weight (π : Nucleotide → ℝ) :
     IsQuartetSymmetric (f84Weight π) := by
-  sorry
+  refine ⟨fun xa xb xc xd => ?_, fun xa xb xc xd => ?_, fun xa xb xc xd => ?_⟩ <;>
+    rw [f84Weight_eq_phi, f84Weight_eq_phi]
+  · rw [weights_phiR_comm π xa, weights_phiY_comm π xa]
+  · rw [weights_phiR_comm π xc, weights_phiY_comm π xc]
+  · ring
 
 theorem isQuartetSymmetric_lmWeight {β : Type*} (κ : β → Bool) (p : ℝ) :
     IsQuartetSymmetric (lmWeight κ p) := by
-  sorry
+  have hF : ∀ u v : β × β, differFst κ u v = differFst κ v u := fun u v => by
+    unfold differFst; by_cases h : κ u.1 = κ v.1 <;> simp [h, eq_comm]
+  have hS : ∀ u v : β × β, differSnd κ u v = differSnd κ v u := fun u v => by
+    unfold differSnd; by_cases h : κ u.2 = κ v.2 <;> simp [h, eq_comm]
+  refine ⟨fun xa xb xc xd => ?_, fun xa xb xc xd => ?_, fun xa xb xc xd => ?_⟩ <;>
+    unfold lmWeight
+  · rw [hF xa, hS xa]
+  · rw [hF xc, hS xc]
+  · ring
 
 /-! ### The objective -/
 
@@ -228,12 +289,67 @@ def quartetWeight (w : α → α → α → α → ℝ) (s : QuartetTree X) (m :
         abcd.2.2.1 ≠ abcd.2.2.2 ∧ ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2})
     then w (m abcd.1) (m abcd.2.1) (m abcd.2.2.1) (m abcd.2.2.2) else 0
 
+omit [Fintype X] in
+/-- Two pairs are equal exactly when their elements agree in some order. -/
+private theorem weights_pair_eq_pair {x y u v : X} :
+    ({x, y} : Finset X) = {u, v} ↔ (x = u ∧ y = v) ∨ (x = v ∧ y = u) := by
+  rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
+
 /-- For a symmetric weight, the weight of the quartet tree `ab|cd` is `w (m a) (m b) (m c) (m d)`. -/
 theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSymmetric w) {s : QuartetTree X}
     {a b c d : X} (hab : ({a, b} : Finset X) ∈ s.val) (hcd : ({c, d} : Finset X) ∈ s.val)
     (hne : [a, b, c, d].Nodup) (m : X → α) :
     quartetWeight w s m = w (m a) (m b) (m c) (m d) := by
-  sorry
+  obtain ⟨hw1, hw2, hw3⟩ := hw
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    List.nodup_nil, and_true] at hne
+  obtain ⟨⟨hab', hac, had⟩, ⟨hbc, hbd⟩, hcd'⟩ := hne
+  have hpair : ({a, b} : Finset X) ≠ {c, d} := by
+    rw [Ne, weights_pair_eq_pair]; tauto
+  have hs : s.val = {{a, b}, {c, d}} := by
+    symm
+    apply eq_of_subset_of_card_le
+    · intro B hB
+      rcases mem_insert.1 hB with rfl | hB
+      · exact hab
+      · rw [mem_singleton.1 hB]; exact hcd
+    · rw [s.property.1, card_pair hpair]
+  have hmem : ∀ x y : X, ({x, y} : Finset X) ∈ s.val ↔
+      ((x = a ∧ y = b) ∨ (x = b ∧ y = a)) ∨ ((x = c ∧ y = d) ∨ (x = d ∧ y = c)) := by
+    intro x y
+    rw [hs, mem_insert, mem_singleton, weights_pair_eq_pair, weights_pair_eq_pair]
+  -- the eight listings of the cherries of `s`
+  let L : Finset (X × X × X × X) := {(a, b, c, d), (b, a, c, d), (a, b, d, c), (b, a, d, c),
+    (c, d, a, b), (d, c, a, b), (c, d, b, a), (d, c, b, a)}
+  have hL : (univ.filter fun abcd : X × X × X × X => {abcd.1, abcd.2.1} ∈ s.val ∧
+      {abcd.2.2.1, abcd.2.2.2} ∈ s.val ∧ abcd.1 ≠ abcd.2.1 ∧
+      abcd.2.2.1 ≠ abcd.2.2.2 ∧ ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2}) = L := by
+    ext ⟨x, y, u, v⟩
+    simp only [mem_filter, mem_univ, true_and, hmem, Ne, weights_pair_eq_pair, L, mem_insert,
+      mem_singleton, Prod.mk.injEq]
+    constructor
+    · rintro ⟨(⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩),
+        (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩), -, -, h⟩ <;> simp_all
+    · rintro (⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+        ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl, rfl⟩ |
+        ⟨rfl, rfl, rfl, rfl⟩) <;> simp_all [eq_comm]
+  unfold quartetWeight
+  rw [← Finset.sum_filter, hL]
+  simp only [L]
+  rw [sum_insert (by simp [*, eq_comm]), sum_insert (by simp [*, eq_comm]),
+    sum_insert (by simp [*, eq_comm]), sum_insert (by simp [*, eq_comm]),
+    sum_insert (by simp [*, eq_comm]), sum_insert (by simp [*, eq_comm]),
+    sum_insert (by simp [*, eq_comm]), sum_singleton]
+  -- each listing has the weight of `(a, b, c, d)`, by the symmetries
+  have e1 := hw1 (m a) (m b) (m c) (m d)
+  have e2 := hw2 (m a) (m b) (m c) (m d)
+  have e3 := hw2 (m b) (m a) (m c) (m d)
+  have e4 := hw3 (m a) (m b) (m c) (m d)
+  have e5 := hw1 (m c) (m d) (m a) (m b)
+  have e6 := hw2 (m c) (m d) (m a) (m b)
+  have e7 := hw2 (m d) (m c) (m a) (m b)
+  simp only
+  linarith
 
 /-- **CASTER's objective** (Eq. 1, eq. S4): the sum, over the columns `M j` of the alignment and
 over the quartet trees of the candidate tree `S`, of the weight of the quartet tree on the column.
@@ -251,13 +367,24 @@ theorem eq1 {ι : Type*} [Fintype ι] (w : ι → α → α → α → α → �
     casterScore w M S =
       ∑ q ∈ (univ : Finset X).powersetCard 4, ∑ j,
         ∑ s ∈ treesOn q, if Displays S s then quartetWeight (w j) s (M j) else 0 := by
-  sorry
+  unfold casterScore
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  unfold quartetSupport
+  -- the quartet trees, grouped by their sets of taxa
+  symm
+  exact Finset.sum_fiberwise_of_maps_to (g := QuartetTree.taxa)
+    (fun s _ => by simp [mem_powersetCard, s.card_taxa]) _
 
 /-- A binary tree displays exactly one quartet tree on each four-element set of species, so that
 Eq. 1 sums one weight per quartet and column (`eq:1`). -/
 theorem existsUnique_displays {S : Finset (Finset X)} (hS : IsBinaryTree S) {q : Finset X}
     (hq : q.card = 4) : ∃! s, s ∈ treesOn q ∧ Displays S s := by
-  sorry
+  obtain ⟨s, hs, hd⟩ := hS.exists_displays hq
+  refine ⟨s, ⟨hs, hd⟩, fun s' hs' => ?_⟩
+  obtain ⟨H, hH, hHS, -⟩ := hS
+  exact IsUnrootedTree.displays_unique ⟨H, hH, hHS⟩ hs'.2 hd
+    (by rw [mem_treesOn.1 hs'.1, mem_treesOn.1 hs])
 
 end Objective
 
