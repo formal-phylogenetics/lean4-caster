@@ -14,5 +14,5 @@ Theorem 6.3.2".
 
 The paper applies the theorem to a chain in continuous time: Lemma 1 checks its condition for the
 rate matrix of LM1, and the formalization transports it to the transition matrix
-`exp (t Q)` of every branch length `t` (`Matrix.exp_smul_mul_eq_mul_exp_smul`), which is a chain in
+`exp (t Q)` of every branch length `t` ([`Matrix.exp_smul_mul_eq_mul_exp_smul`](../../Basic/MatrixExp.lean#L73)), which is a chain in
 discrete time to which the theorem applies.
