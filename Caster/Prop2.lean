@@ -30,18 +30,30 @@ length `ℓx` (in substitution units), the expected weight of `ab|cd` exceeds th
   models: constants `α, β, γ > 0` such that the excess is `P(Σℓ) Q(ℓx)` with
   `P(x) = γ e^{-αx}` and `Q(x) = 1 - e^{-βx}`.
 
-The proofs follow the supplement. The transition matrices have closed forms (eq. S22 for JC69,
-eq. S34-S35 for F84), obtained from the rate matrices by the uniqueness of the solution of the
-forward equation (`Matrix.exp_smul_eq_of_hasDerivAt`). The pattern law (eq. S24) then factors
-through the two cherries `ab` and `cd`, and the expected weights are sums over the states `u`, `v`
-of the two internal nodes. Under F84, a purine weight `w_R` and a pyrimidine weight `w_Y` of mean
-`0` under `π ⊗ π` give `w_R ⊗ w_Y + w_Y ⊗ w_R` the expected value `0` on `ac|bd` and `ad|bc`; the
-weights of eq. S31 and the representative weights of p. S37 are of this form. The weights of
-Fig. 1C are, up to the patterns of four distinct bases, a sum of three weights of the form of
-eq. S9 at equal frequencies, one for each way to lump the bases into two pairs, and relabelling the
-bases leaves JC69 unchanged. Under LM1 the classes `R`, `Y` evolve as the two-state chain of
-Lemma 1, whose transition matrix has a closed form in the same way; the two sites of a pair are
-independent (eq. S37-S46), and the pair of classes is the chain of eq. S47 on `RR, RY, YR, YY`.
+The proofs follow the supplement; they differ from it only in the factors of E2 and E3.
+
+* The transition matrices have closed forms (eq. S22 for JC69, eq. S34-S35 for F84, eq. S36 and
+  eq. S47 for the chains of the classes), obtained from the rate matrices by the uniqueness of the
+  solution of the forward equation (`Matrix.exp_smul_eq_of_hasDerivAt`).
+* JC69: the expected weights are sums of pattern probabilities (eq. S25-S26, S28-S29). Relabelling
+  the bases leaves the JC69 pattern law unchanged, so every term equals its representative
+  (eq. S27), and the gap of the representative patterns follows from eq. S22 (eq. S30). Counting
+  the ordered pairs and triples of distinct bases makes the gap of the weights of Fig. 1C six times
+  that of the representative patterns, which eq. S30 states as the whole gap (E2).
+* F84: the weights of eq. S31 are the sum of the pieces of the purines `χ` and the pyrimidines `ψ`.
+  Relabelling the bases and the frequencies together maps each piece to the representative piece
+  of p. S37 (`χ = a`, `ψ = c`) at relabelled frequencies, and the gap of eq. S33 does not change
+  under these relabellings, so the gap of the weights is four times that of eq. S33, which the
+  paper states as the whole gap (E3). The gap of eq. S33 is computed through the two cherries `ab`
+  and `cd`, as a sum over the states `u`, `v` of the two internal nodes.
+* LM1 (eq. S36-S46): the classes `R`, `Y` evolve as the two-state chain of Lemma 1, the two sites
+  of a pair are independent, and the classes at two leaves differ with probability
+  `2 π_R π_Y (1 - e^{-λ d})` for the length `d` of the path between them; the pair of classes is
+  the chain of eq. S47 on `RR, RY, YR, YY` (eq. S47-S48). LM2 and LM3 are LM1 with the bases
+  relabelled (`G ↔ T`, `G ↔ C`), and the pattern law and the weights relabel together.
+* `prop2_jc69_of_lumpings` proves the JC69 gap by lean4-aster's argument instead: up to the
+  patterns of four distinct bases, the weights of Fig. 1C are a sum of weights of the form of
+  eq. S9 at equal frequencies, one for each way to lump the bases into two pairs.
 
 The closed forms of the F84 and JC69 transition probabilities and the computations of the expected
 weights are adapted from Aster/External/Zhang2025 of lean4-aster (commit 8aff3af, Apache-2.0).
@@ -577,33 +589,6 @@ private theorem prop2_f84_alt (π : Nucleotide → ℝ) (κ aR bR cR dR aY bY cY
       (prop2_psiR_indep π κ sb sc aR bR cR dR)
       (fun _ hv => prop2_psiR_cancel π κ sb sc aR bR cR dR hR hv)
 
-/-- `φ_R` as a purine weight. -/
-private theorem prop2_phiR_eq (π : Nucleotide → ℝ) :
-    phiR π = prop2_wR (2 * π A * π G) (-(π A ^ 2 + π G ^ 2)) (-(π A ^ 2 + π G ^ 2))
-      (2 * π A * π G) := by
-  funext x y
-  cases x <;> cases y <;> simp [phiR, prop2_wR, isR, IsPurine]
-
-/-- `φ_Y` as a pyrimidine weight. -/
-private theorem prop2_phiY_eq (π : Nucleotide → ℝ) :
-    phiY π = prop2_wY (2 * π C * π T) (-(π C ^ 2 + π T ^ 2)) (-(π C ^ 2 + π T ^ 2))
-      (2 * π C * π T) := by
-  funext x y
-  cases x <;> cases y <;> simp [phiY, prop2_wY, isY, IsPurine]
-
-/-- The F84 weights of eq. S31 in product form (eq. S9). -/
-private theorem prop2_f84Weight_eq (π : Nucleotide → ℝ) :
-    f84Weight π = fun xa xb xc xd =>
-      prop2_wR (2 * π A * π G) (-(π A ^ 2 + π G ^ 2)) (-(π A ^ 2 + π G ^ 2)) (2 * π A * π G) xa xb *
-          prop2_wY (2 * π C * π T) (-(π C ^ 2 + π T ^ 2)) (-(π C ^ 2 + π T ^ 2)) (2 * π C * π T)
-            xc xd +
-        prop2_wY (2 * π C * π T) (-(π C ^ 2 + π T ^ 2)) (-(π C ^ 2 + π T ^ 2)) (2 * π C * π T)
-            xa xb *
-          prop2_wR (2 * π A * π G) (-(π A ^ 2 + π G ^ 2)) (-(π A ^ 2 + π G ^ 2)) (2 * π A * π G)
-            xc xd := by
-  funext xa xb xc xd
-  rw [f84Weight_eq_phi, prop2_phiR_eq, prop2_phiY_eq]
-
 /-- An indicator of four conditions is the product of two indicators. -/
 private theorem prop2_ite_and4 (p q r s : Prop) [Decidable p] [Decidable q] [Decidable r]
     [Decidable s] :
@@ -626,26 +611,327 @@ private theorem prop2_rhoY_eq (π : Nucleotide → ℝ) (x y : Nucleotide) :
         π C ^ 2 * (if isY x ∧ isY y then 1 else 0) := by
   cases x <;> cases y <;> simp [prop2_wY, isY, IsPurine]
 
-/-- **The F84 weights of eq. S31 on the gene tree `ab|cd`**, lengths in units of redraws: the
-expected weight of `ab|cd` is `8 π_A π_C π_G π_T π_R π_Y e^{-(1+κ)(s_a + s_b + s_c + s_d)}
-(1 - e^{-s_x})`, and those of `ac|bd` and `ad|bc` are `0`. -/
-private theorem prop2_f84_phi (π : Nucleotide → ℝ) (κ sa sb sc sd sx : ℝ) :
-    prop2_E π (prop2_f84P π κ) sa sb sc sd sx (f84Weight π) =
-      8 * π A * π C * π G * π T * piR π * piY π * Real.exp (-((1 + κ) * (sa + sb + sc + sd))) *
-        (1 - Real.exp (-sx)) ∧
-    prop2_E π (prop2_f84P π κ) sa sb sc sd sx (toACBD (f84Weight π)) = 0 ∧
-    prop2_E π (prop2_f84P π κ) sa sb sc sd sx (toADBC (f84Weight π)) = 0 := by
-  have hmR : π A * π A * (2 * π A * π G) + π A * π G * (-(π A ^ 2 + π G ^ 2)) +
-      π G * π A * (-(π A ^ 2 + π G ^ 2)) + π G * π G * (2 * π A * π G) = 0 := by ring
-  have hmY : π C * π C * (2 * π C * π T) + π C * π T * (-(π C ^ 2 + π T ^ 2)) +
-      π T * π C * (-(π C ^ 2 + π T ^ 2)) + π T * π T * (2 * π C * π T) = 0 := by ring
-  rw [prop2_f84Weight_eq]
-  refine ⟨?_, prop2_f84_alt π κ _ _ _ _ _ _ _ _ hmR hmY sa sb sc sd sx⟩
-  rw [prop2_f84_true π κ _ _ _ _ _ _ _ _ hmR hmY]
-  unfold piR piY
+/-! ### JC69 (eq. S22-S30) -/
+
+/-- The transition matrix of JC69 (`eq:S22`): `1/4 + 3/4 e^{-4t/3}` on the diagonal and
+`1/4 - 1/4 e^{-4t/3}` off it. -/
+theorem eq_S22 (t : ℝ) (x y : Nucleotide) :
+    transition jc69Rate t x y =
+      if x = y then 1 / 4 + 3 / 4 * Real.exp (-(4 / 3) * t)
+      else 1 / 4 - 1 / 4 * Real.exp (-(4 / 3) * t) := by
+  rw [prop2_transition_jc69, prop2_f84P_zero, show -(4 / 3 * t) = -(4 / 3) * t by ring]
+  split_ifs <;> simp only [uniformFreq] <;> ring
+
+/-- The JC69 transition probabilities do not change when the bases are relabelled. -/
+private theorem prop2_jc_trans_perm (σ : Equiv.Perm Nucleotide) (t : ℝ) (x y : Nucleotide) :
+    transition jc69Rate t (σ x) (σ y) = transition jc69Rate t x y := by
+  simp only [eq_S22, σ.injective.eq_iff]
+
+/-- **Relabelling the bases leaves the JC69 pattern law unchanged**, the symmetry behind
+eq. S27: the root state and the internal state are summed over all the bases. -/
+private theorem prop2_jc_pattern_perm (σ : Equiv.Perm Nucleotide) (ℓa ℓb ℓc ℓd ℓx : ℝ)
+    (xa xb xc xd : Nucleotide) :
+    quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (σ xa) (σ xb) (σ xc) (σ xd) =
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx xa xb xc xd := by
+  unfold quartetPatternProb
+  refine (Fintype.sum_equiv σ _ _ fun u => Fintype.sum_equiv σ _ _ fun v => ?_).symm
+  simp only [prop2_jc_trans_perm, uniformFreq]
+
+/-- Three distinct bases `χ, ψ, ω` are the images of `A, C, G` under a relabelling. -/
+private theorem prop2_perm3 {χ ψ ω : Nucleotide} (h : ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ) :
+    ∃ σ : Equiv.Perm Nucleotide, σ A = χ ∧ σ C = ψ ∧ σ G = ω := by
+  refine ⟨(Equiv.swap A χ).trans ((Equiv.swap ((Equiv.swap A χ) C) ψ).trans
+    (Equiv.swap ((Equiv.swap ((Equiv.swap A χ) C) ψ) ((Equiv.swap A χ) G)) ω)), ?_⟩
+  revert h
+  cases χ <;> cases ψ <;> cases ω <;> decide
+
+/-- **Eq. S27** for three distinct bases `χ, ψ, ω`: the pattern probabilities of eq. S25-S26 (and
+of their analogue for `ad|bc`) equal those with `χ, ψ, ω` replaced by `a, c, g`. -/
+private theorem prop2_jc_S27_triple (ℓa ℓb ℓc ℓd ℓx : ℝ) {χ ψ ω : Nucleotide}
+    (h : ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ) :
+    quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ χ ψ ω =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C G ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ ω χ χ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C G A A ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ χ ω =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A G ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ χ ω χ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A G A ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ ω χ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C G A ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ χ χ ω =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A A G := by
+  obtain ⟨σ, rfl, rfl, rfl⟩ := prop2_perm3 h
+  simp only [prop2_jc_pattern_perm, and_self]
+
+/-- **Eq. S27** for two distinct bases `χ, ψ`. -/
+private theorem prop2_jc_S27_pair (ℓa ℓb ℓc ℓd ℓx : ℝ) {χ ψ : Nucleotide} (h : χ ≠ ψ) :
+    quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ χ ψ ψ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C C ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ χ ψ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A C ∧
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ ψ χ =
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C C A := by
+  obtain ⟨ω, hω⟩ : ∃ ω, ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ := by
+    revert h
+    cases χ <;> cases ψ <;> decide
+  obtain ⟨σ, rfl, rfl, -⟩ := prop2_perm3 hω
+  simp only [prop2_jc_pattern_perm, and_self]
+
+/-- The weights of Fig. 1C as indicators of the patterns `XX|YY`, `XX|YZ` and `YZ|XX`. -/
+private theorem prop2_jcWeight_split (a b c d : Nucleotide) :
+    jcWeight a b c d =
+      (if a = b then (if c = d then (if a ≠ c then 1 else 0) else 0) else 0) -
+        1 / 2 * (if a = b then (if c ≠ d ∧ c ≠ a ∧ d ≠ a then 1 else 0) else 0) -
+        1 / 2 * (if c = d then (if a ≠ b ∧ a ≠ c ∧ b ≠ c then 1 else 0) else 0) := by
+  cases a <;> cases b <;> cases c <;> cases d <;> norm_num [jcWeight]
+
+/-- **Eq. S25 and eq. S27**: the expected JC69 weight of `ab|cd` is the sum over the ordered pairs
+of distinct bases of `P(χ, χ, ψ, ψ)`, less half the sum over the ordered triples of distinct
+bases of `P(χ, χ, ψ, ω) + P(ψ, ω, χ, χ)`; each term equals its representative (eq. S27), and
+counting the pairs and the triples gives the result. -/
+private theorem prop2_jc_S25 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight =
+      12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C C -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C G -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C G A A := by
+  unfold expectedSiteWeight
+  simp only [prop2_jcWeight_split, mul_sub, Finset.sum_sub_distrib, mul_left_comm _ (1 / 2 : ℝ),
+    ← Finset.mul_sum]
+  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  have e1 : ∀ χ ψ : Nucleotide,
+      (if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ χ ψ ψ else 0) =
+        if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C C else 0 :=
+    fun χ ψ => by
+      split_ifs with h
+      · exact (prop2_jc_S27_pair ℓa ℓb ℓc ℓd ℓx h).1
+      · rfl
+  have e2 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ χ ψ ω else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A A C G else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).1
+      · rfl
+  have e3 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ ω χ χ else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C G A A else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.1
+      · rfl
+  simp only [e1, e2, e3]
+  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
+    and_true, true_and, and_false, false_and, ↓reduceIte]
   ring
 
-/-! ### JC69: the weights of Fig. 1C from three weights of F84 type -/
+/-- **Eq. S26 and eq. S27**: the expected JC69 weight of `ac|bd`, counted in the same way. -/
+private theorem prop2_jc_S26 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
+      12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A C -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A G -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A G A := by
+  unfold expectedSiteWeight
+  simp only [toACBD, prop2_jcWeight_split, mul_sub, Finset.sum_sub_distrib,
+    mul_left_comm _ (1 / 2 : ℝ), ← Finset.mul_sum]
+  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  have e1 : ∀ χ ψ : Nucleotide,
+      (if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ χ ψ else 0) =
+        if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A C else 0 :=
+    fun χ ψ => by
+      split_ifs with h
+      · exact (prop2_jc_S27_pair ℓa ℓb ℓc ℓd ℓx h).2.1
+      · rfl
+  have e2 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ χ ω else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A G else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.1
+      · rfl
+  have e3 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ χ ω χ else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A G A else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.2.1
+      · rfl
+  simp only [e1, e2, e3]
+  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
+    and_true, true_and, and_false, false_and, ↓reduceIte]
+  ring
+
+/-- The analogue of eq. S26 for `ad|bc`, counted in the same way. -/
+private theorem prop2_jc_adbc (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toADBC jcWeight) =
+      12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C C A -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C G A -
+        12 * quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A A G := by
+  unfold expectedSiteWeight
+  simp only [toADBC, prop2_jcWeight_split, mul_sub, Finset.sum_sub_distrib,
+    mul_left_comm _ (1 / 2 : ℝ), ← Finset.mul_sum]
+  simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  have e1 : ∀ χ ψ : Nucleotide,
+      (if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ ψ χ else 0) =
+        if χ ≠ ψ then quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C C A else 0 :=
+    fun χ ψ => by
+      split_ifs with h
+      · exact (prop2_jc_S27_pair ℓa ℓb ℓc ℓd ℓx h).2.2
+      · rfl
+  have e2 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx χ ψ ω χ else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C G A else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.2.2.1
+      · rfl
+  have e3 : ∀ χ ψ ω : Nucleotide, (if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx ψ χ χ ω else 0) =
+        if ψ ≠ ω ∧ ψ ≠ χ ∧ ω ≠ χ then
+          quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A A G else 0 :=
+    fun χ ψ ω => by
+      split_ifs with h
+      · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.2.2.2
+      · rfl
+  simp only [e1, e2, e3]
+  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
+    and_true, true_and, and_false, false_and, ↓reduceIte]
+  ring
+
+/-- The representative patterns of eq. S28 for `ab|cd`: `+1` for `aa|cc` and `cc|aa`, `-1` for
+`aa|cg`, `aa|gc`, `cg|aa`, `gc|aa` (the table of p. S35). -/
+def jcRepWeight (xa xb xc xd : Nucleotide) : ℝ :=
+  (if (xa, xb, xc, xd) = (A, A, C, C) ∨ (xa, xb, xc, xd) = (C, C, A, A) then 1 else 0) -
+    (if (xa, xb, xc, xd) = (A, A, C, G) ∨ (xa, xb, xc, xd) = (A, A, G, C) ∨
+        (xa, xb, xc, xd) = (C, G, A, A) ∨ (xa, xb, xc, xd) = (G, C, A, A) then 1 else 0)
+
+/-- The representative weights of eq. S28 as indicators of single patterns. -/
+private theorem prop2_jcRepWeight_ind (xa xb xc xd : Nucleotide) :
+    jcRepWeight xa xb xc xd =
+      (if xa = A ∧ xb = A ∧ xc = C ∧ xd = C then 1 else 0) +
+        (if xa = C ∧ xb = C ∧ xc = A ∧ xd = A then 1 else 0) -
+        (if xa = A ∧ xb = A ∧ xc = C ∧ xd = G then 1 else 0) -
+        (if xa = A ∧ xb = A ∧ xc = G ∧ xd = C then 1 else 0) -
+        (if xa = C ∧ xb = G ∧ xc = A ∧ xd = A then 1 else 0) -
+        (if xa = G ∧ xb = C ∧ xc = A ∧ xd = A then 1 else 0) := by
+  cases xa <;> cases xb <;> cases xc <;> cases xd <;> norm_num [jcRepWeight]
+
+/-- The expected indicator of the pattern `(a, b, c, d)` is its probability. -/
+private theorem prop2_sum_ind (P : Nucleotide → Nucleotide → Nucleotide → Nucleotide → ℝ)
+    (a b c d : Nucleotide) :
+    ∑ xa, ∑ xb, ∑ xc, ∑ xd, P xa xb xc xd * (if xa = a ∧ xb = b ∧ xc = c ∧ xd = d then 1 else 0) =
+      P a b c d := by
+  simp only [ite_and, mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
+/-- The same with the leaves `b` and `c` exchanged. -/
+private theorem prop2_sum_ind_acbd (P : Nucleotide → Nucleotide → Nucleotide → Nucleotide → ℝ)
+    (a b c d : Nucleotide) :
+    ∑ xa, ∑ xb, ∑ xc, ∑ xd, P xa xb xc xd * (if xa = a ∧ xc = b ∧ xb = c ∧ xd = d then 1 else 0) =
+      P a c b d := by
+  simp only [ite_and, mul_ite, mul_one, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+
+/-- **Eq. S28**: the expected representative weight of `ab|cd` in pattern probabilities. -/
+private theorem prop2_jc_S28 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx jcRepWeight =
+      quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A A C C +
+          quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx C C A A -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A A C G -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A A G C -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx C G A A -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx G C A A := by
+  simp only [expectedSiteWeight, prop2_jcRepWeight_ind, mul_add, mul_sub, Finset.sum_add_distrib,
+    Finset.sum_sub_distrib, prop2_sum_ind]
+
+/-- **Eq. S29**: the expected representative weight of `ac|bd` in pattern probabilities. -/
+private theorem prop2_jc_S29 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight) =
+      quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A C A C +
+          quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx C A C A -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A C A G -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx A G A C -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx C A G A -
+        quartetPatternProb π Q ℓa ℓb ℓc ℓd ℓx G A C A := by
+  simp only [expectedSiteWeight, toACBD, prop2_jcRepWeight_ind]
+  simp only [mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib, prop2_sum_ind_acbd]
+
+/-- **Eq. S30, as printed, holds for the representative patterns** (`eq:S30`): their gap is
+`1/8 e^{-4/3 Σℓ}(1 - e^{-4/3 ℓx})`; the gap of the full weights is six times larger
+(`prop2_jc69`), so eq. S30 understates the constant `γ` of Proposition 2 (E2). -/
+theorem eq_S30 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
+        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight) =
+      1 / 8 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) ∧
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
+        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
+      6 * (expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
+        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight)) := by
+  refine ⟨?_, ?_⟩
+  · rw [prop2_jc_S28, prop2_jc_S29]
+    simp only [quartetPatternProb, eq_S22, prop2_sum4, uniformFreq, reduceCtorEq, ↓reduceIte]
+    rw [show Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) = Real.exp (-(4 / 3) * ℓa) *
+        Real.exp (-(4 / 3) * ℓb) * Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓd) by
+          rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf]
+    generalize Real.exp (-(4 / 3) * ℓa) = qa
+    generalize Real.exp (-(4 / 3) * ℓb) = qb
+    generalize Real.exp (-(4 / 3) * ℓc) = qc
+    generalize Real.exp (-(4 / 3) * ℓd) = qd
+    generalize Real.exp (-(4 / 3) * ℓx) = qx
+    ring
+  · rw [prop2_jc_S25, prop2_jc_S26, prop2_jc_S28, prop2_jc_S29,
+      (prop2_jc_S27_pair ℓa ℓb ℓc ℓd ℓx (by decide : C ≠ A)).1,
+      (prop2_jc_S27_pair ℓa ℓb ℓc ℓd ℓx (by decide : C ≠ A)).2.1,
+      (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx (χ := A) (ψ := G) (ω := C) (by decide)).1,
+      (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx (χ := A) (ψ := G) (ω := C) (by decide)).2.1,
+      (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx (χ := A) (ψ := G) (ω := C) (by decide)).2.2.1,
+      (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx (χ := A) (ψ := G) (ω := C) (by decide)).2.2.2.1]
+    ring
+
+/-- The representative pattern probabilities of `ac|bd` and `ad|bc` give the same combination,
+computed from the closed form of eq. S22. -/
+private theorem prop2_jc_alt (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A C -
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C A G -
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A G A =
+      quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C C A -
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C G A -
+        quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A A G := by
+  simp only [quartetPatternProb, eq_S22, prop2_sum4, uniformFreq, reduceCtorEq, ↓reduceIte]
+  generalize Real.exp (-(4 / 3) * ℓa) = qa
+  generalize Real.exp (-(4 / 3) * ℓb) = qb
+  generalize Real.exp (-(4 / 3) * ℓc) = qc
+  generalize Real.exp (-(4 / 3) * ℓd) = qd
+  generalize Real.exp (-(4 / 3) * ℓx) = qx
+  ring
+
+/-- **Proposition 2 under JC69** (`prop2`, eq. S21 with eq. S30 corrected): on the gene tree
+`ab|cd`, the expected JC69 weight of `ab|cd` exceeds those of `ac|bd` and `ad|bc` by
+`3/4 e^{-4/3 (ℓa + ℓb + ℓc + ℓd)} (1 - e^{-4/3 ℓx})`. The expected weights are sums of pattern
+probabilities (eq. S25-S26), which the symmetry of eq. S27 reduces to those of the representative
+patterns; counting them gives six times the representative gap of eq. S30 (E2). -/
+theorem prop2_jc69 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
+        3 / 4 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) =
+      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) ∧
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
+      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toADBC jcWeight) := by
+  obtain ⟨h1, h2⟩ := eq_S30 ℓa ℓb ℓc ℓd ℓx
+  refine ⟨by linarith, ?_⟩
+  rw [prop2_jc_S26, prop2_jc_adbc]
+  linarith [prop2_jc_alt ℓa ℓb ℓc ℓd ℓx]
+
+/-! ### JC69, by lumping the bases into two pairs -/
 
 /-- The JC69 transition probabilities in closed form: `e^{-s} [u = x] + (1 - e^{-s})/4`. -/
 private theorem prop2_jcP (s : ℝ) (u x : Nucleotide) :
@@ -786,6 +1072,298 @@ private theorem prop2_jc_gap (sa sb sc sd sx : ℝ) :
   simp only [uniformFreq]
   ring
 
+/-- **Proposition 2 under JC69, by lean4-aster's argument** (lean4-aster,
+`Aster/External/Zhang2025/Site.lean`, `jc69_expected_gap`): the statement of `prop2_jc69`. Up to
+the patterns of four distinct bases, which weigh the three topologies alike, the weights of Fig. 1C
+are a sum of three weights of the form of eq. S9 at equal frequencies, one for each way to lump the
+bases into two pairs; relabelling the bases leaves JC69 unchanged, so the gap is that of F84 at
+equal frequencies and `κ = 0`, times `96`. -/
+theorem prop2_jc69_of_lumpings (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
+        3 / 4 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) =
+      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) ∧
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
+      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toADBC jcWeight) := by
+  have hE := fun w => prop2_E_of (π := uniformFreq) (fun ℓ x y => prop2_transition_jc69 ℓ x y)
+    ℓa ℓb ℓc ℓd ℓx w
+  rw [hE, hE, hE]
+  obtain ⟨h1, h2⟩ := prop2_jc_gap (4 / 3 * ℓa) (4 / 3 * ℓb) (4 / 3 * ℓc) (4 / 3 * ℓd) (4 / 3 * ℓx)
+  refine ⟨?_, h2⟩
+  rw [← h1, show -((1 + 0) * (4 / 3 * ℓa + 4 / 3 * ℓb + 4 / 3 * ℓc + 4 / 3 * ℓd)) =
+      -(4 / 3) * (ℓa + ℓb + ℓc + ℓd) by ring,
+    show -(4 / 3 * ℓx) = -(4 / 3) * ℓx by ring]
+
+/-! ### F84 (eq. S31-S35) -/
+
+/-- The representative F84 weights of the table of p. S37 (`χ = A`, `ψ = C`): the summand of
+eq. S31 for `χ = A`, `ψ = C`. -/
+def f84RepWeight (π : Nucleotide → ℝ) (xa xb xc xd : Nucleotide) : ℝ :=
+  piR π ^ 2 * piY π ^ 2 *
+      ((if xa = A ∧ xb = A ∧ xc = C ∧ xd = C then 1 else 0) +
+        (if xa = C ∧ xb = C ∧ xc = A ∧ xd = A then 1 else 0)) -
+    π A ^ 2 * piY π ^ 2 *
+      ((if isR xa ∧ isR xb ∧ xc = C ∧ xd = C then 1 else 0) +
+        (if xa = C ∧ xb = C ∧ isR xc ∧ isR xd then 1 else 0)) -
+    piR π ^ 2 * π C ^ 2 *
+      ((if xa = A ∧ xb = A ∧ isY xc ∧ isY xd then 1 else 0) +
+        (if isY xa ∧ isY xb ∧ xc = A ∧ xd = A then 1 else 0)) +
+    π A ^ 2 * π C ^ 2 *
+      ((if isR xa ∧ isR xb ∧ isY xc ∧ isY xd then 1 else 0) +
+        (if isY xa ∧ isY xb ∧ isR xc ∧ isR xd then 1 else 0))
+
+/-- The representative weights of p. S37 in product form: `ρ_R ⊗ ρ_Y + ρ_Y ⊗ ρ_R` with
+`ρ_R(x, y) = π_R² [x = y = A] - π_A² [x, y ∈ R]` and
+`ρ_Y(x, y) = π_Y² [x = y = C] - π_C² [x, y ∈ Y]`. -/
+private theorem prop2_f84RepWeight_eq (π : Nucleotide → ℝ) :
+    f84RepWeight π = fun xa xb xc xd =>
+      prop2_wR (piR π ^ 2 - π A ^ 2) (-π A ^ 2) (-π A ^ 2) (-π A ^ 2) xa xb *
+          prop2_wY (piY π ^ 2 - π C ^ 2) (-π C ^ 2) (-π C ^ 2) (-π C ^ 2) xc xd +
+        prop2_wY (piY π ^ 2 - π C ^ 2) (-π C ^ 2) (-π C ^ 2) (-π C ^ 2) xa xb *
+          prop2_wR (piR π ^ 2 - π A ^ 2) (-π A ^ 2) (-π A ^ 2) (-π A ^ 2) xc xd := by
+  funext xa xb xc xd
+  simp only [f84RepWeight, prop2_ite_and4, prop2_rhoR_eq, prop2_rhoY_eq]
+  ring
+
+/-- The factors `ρ_R`, `ρ_Y` of the representative weights have mean `0` under `π ⊗ π`. -/
+private theorem prop2_rho_mean (π : Nucleotide → ℝ) :
+    π A * π A * (piR π ^ 2 - π A ^ 2) + π A * π G * (-π A ^ 2) + π G * π A * (-π A ^ 2) +
+        π G * π G * (-π A ^ 2) = 0 ∧
+      π C * π C * (piY π ^ 2 - π C ^ 2) + π C * π T * (-π C ^ 2) + π T * π C * (-π C ^ 2) +
+        π T * π T * (-π C ^ 2) = 0 := by
+  unfold piR piY
+  constructor <;> ring
+
+/-- **Eq. S33, as printed, holds for the representative weights** (`eq:S33`): their gap is
+`2 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)Σℓ}(1 - e^{-λ ℓx})`, a quarter of the gap of the full
+weights (E3). -/
+theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84RepWeight π) -
+        expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84RepWeight π)) =
+      2 * π A * π C * π G * π T * piR π * piY π *
+        Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) *
+        (1 - Real.exp (-f84Lambda π κ * ℓx)) := by
+  have hE := fun w => prop2_E_of (π := π) (fun ℓ x y => prop2_transition_f84 hπ κ ℓ x y)
+    ℓa ℓb ℓc ℓd ℓx w
+  obtain ⟨hmR, hmY⟩ := prop2_rho_mean π
+  rw [hE, hE, prop2_f84RepWeight_eq]
+  unfold toACBD
+  beta_reduce
+  rw [prop2_f84_true π κ _ _ _ _ _ _ _ _ hmR hmY,
+    (prop2_f84_alt π κ _ _ _ _ _ _ _ _ hmR hmY _ _ _ _ _).1,
+    show -((1 + κ) * (f84Lambda π κ * ℓa + f84Lambda π κ * ℓb + f84Lambda π κ * ℓc +
+      f84Lambda π κ * ℓd)) = -(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd) by ring,
+    show -(f84Lambda π κ * ℓx) = -f84Lambda π κ * ℓx by ring]
+  unfold piR piY
+  ring
+
+/-- The representative weights on the alternatives (eq. S21 for the weights of p. S37): their
+expected values on `ac|bd` and `ad|bc` are `0`. -/
+private theorem prop2_f84Rep_alt {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (κ : ℝ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84RepWeight π)) = 0 ∧
+      expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toADBC (f84RepWeight π)) = 0 := by
+  have hE := fun w => prop2_E_of (π := π) (fun ℓ x y => prop2_transition_f84 hπ κ ℓ x y)
+    ℓa ℓb ℓc ℓd ℓx w
+  obtain ⟨hmR, hmY⟩ := prop2_rho_mean π
+  rw [hE, hE, prop2_f84RepWeight_eq]
+  exact prop2_f84_alt π κ _ _ _ _ _ _ _ _ hmR hmY _ _ _ _ _
+
+/-- The summand of eq. S31 for the purine `χ` and the pyrimidine `ψ`. -/
+private def prop2_f84Piece (π : Nucleotide → ℝ) (χ ψ xa xb xc xd : Nucleotide) : ℝ :=
+  piR π ^ 2 * piY π ^ 2 *
+      ((if xa = χ ∧ xb = χ ∧ xc = ψ ∧ xd = ψ then 1 else 0) +
+        (if xa = ψ ∧ xb = ψ ∧ xc = χ ∧ xd = χ then 1 else 0)) -
+    π χ ^ 2 * piY π ^ 2 *
+      ((if isR xa ∧ isR xb ∧ xc = ψ ∧ xd = ψ then 1 else 0) +
+        (if xa = ψ ∧ xb = ψ ∧ isR xc ∧ isR xd then 1 else 0)) -
+    piR π ^ 2 * π ψ ^ 2 *
+      ((if xa = χ ∧ xb = χ ∧ isY xc ∧ isY xd then 1 else 0) +
+        (if isY xa ∧ isY xb ∧ xc = χ ∧ xd = χ then 1 else 0)) +
+    π χ ^ 2 * π ψ ^ 2 *
+      ((if isR xa ∧ isR xb ∧ isY xc ∧ isY xd then 1 else 0) +
+        (if isY xa ∧ isY xb ∧ isR xc ∧ isR xd then 1 else 0))
+
+/-- **Eq. S31**: the F84 weights are the sum of the pieces of `χ ∈ {a, g}` and `ψ ∈ {c, t}`. -/
+private theorem prop2_f84Weight_pieces (π : Nucleotide → ℝ) (xa xb xc xd : Nucleotide) :
+    f84Weight π xa xb xc xd =
+      prop2_f84Piece π A C xa xb xc xd + prop2_f84Piece π A T xa xb xc xd +
+        (prop2_f84Piece π G C xa xb xc xd + prop2_f84Piece π G T xa xb xc xd) := by
+  rw [f84Weight, Finset.sum_pair (show (A : Nucleotide) ≠ G by decide),
+    Finset.sum_pair (show (C : Nucleotide) ≠ T by decide),
+    Finset.sum_pair (show (C : Nucleotide) ≠ T by decide)]
+  rfl
+
+/-- The expected value of a sum of four weights. -/
+private theorem prop2_expected_add4 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) (w₁ w₂ w₃ w₄ : Nucleotide → Nucleotide → Nucleotide → Nucleotide → ℝ) :
+    expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx (fun xa xb xc xd =>
+        w₁ xa xb xc xd + w₂ xa xb xc xd + (w₃ xa xb xc xd + w₄ xa xb xc xd)) =
+      expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx w₁ + expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx w₂ +
+        (expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx w₃ + expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx w₄) := by
+  simp only [expectedSiteWeight, mul_add, Finset.sum_add_distrib]
+
+/-- A relabelling of the bases that keeps the classes exchanges `A` and `G` or not, and `C` and
+`T` or not. -/
+private theorem prop2_classPerm {σ : Equiv.Perm Nucleotide}
+    (hc : ∀ x, (σ x).IsPurine = x.IsPurine) :
+    (σ A = A ∧ σ G = G ∨ σ A = G ∧ σ G = A) ∧ (σ C = C ∧ σ T = T ∨ σ C = T ∧ σ T = C) := by
+  have hA := hc A
+  have hG := hc G
+  have hC := hc C
+  have hT := hc T
+  have hAG : σ A ≠ σ G := σ.injective.ne (by decide)
+  have hCT : σ C ≠ σ T := σ.injective.ne (by decide)
+  generalize σ A = a at hA hAG ⊢
+  generalize σ G = g at hG hAG ⊢
+  generalize σ C = c at hC hCT ⊢
+  generalize σ T = t at hT hCT ⊢
+  revert hA hG hC hT hAG hCT
+  cases a <;> cases g <;> cases c <;> cases t <;> decide
+
+/-- Relabelling the bases by `σ`, which keeps the classes, together with the frequencies, leaves the
+F84 transition probabilities unchanged. -/
+private theorem prop2_f84P_perm {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x)
+    (hc : ∀ x, (σ x).IsPurine = x.IsPurine) {π : Nucleotide → ℝ} (hR : piR (π ∘ σ) = piR π)
+    (hY : piY (π ∘ σ) = piY π) (κ s : ℝ) (x y : Nucleotide) :
+    prop2_f84P (π ∘ σ) κ s (σ x) (σ y) = prop2_f84P π κ s x y := by
+  simp only [prop2_f84P, prop2_within, prop2_classFreq, Function.comp_apply, hσ, hc, hR, hY,
+    σ.injective.eq_iff]
+
+/-- A positive distribution relabelled by a permutation. -/
+private theorem prop2_isPos_comp {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+    (σ : Equiv.Perm Nucleotide) : IsPosDistribution (π ∘ σ) :=
+  ⟨fun x => hπ.1 (σ x), (Equiv.sum_comp σ π).trans hπ.2⟩
+
+/-- **Relabelling the F84 pattern law**, together with the frequencies, by a relabelling that keeps
+the classes. -/
+private theorem prop2_f84_pattern_perm {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+    {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
+    (hR : piR (π ∘ σ) = piR π) (hY : piY (π ∘ σ) = piY π) {κ : ℝ}
+    (hlam : f84Lambda (π ∘ σ) κ = f84Lambda π κ) (ℓa ℓb ℓc ℓd ℓx : ℝ)
+    (xa xb xc xd : Nucleotide) :
+    quartetPatternProb (π ∘ σ) (f84Rate (π ∘ σ) κ) ℓa ℓb ℓc ℓd ℓx (σ xa) (σ xb) (σ xc) (σ xd) =
+      quartetPatternProb π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx xa xb xc xd := by
+  unfold quartetPatternProb
+  simp only [prop2_transition_f84 hπ, prop2_transition_f84 (prop2_isPos_comp hπ σ), hlam]
+  refine (Fintype.sum_equiv σ _ _ fun u => Fintype.sum_equiv σ _ _ fun v => ?_).symm
+  simp only [prop2_f84P_perm hσ hc hR hY, Function.comp_apply, hσ]
+
+/-- The expected weight is unchanged when the weights, the bases and the frequencies are
+relabelled together. -/
+private theorem prop2_f84_E_perm {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+    {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
+    (hR : piR (π ∘ σ) = piR π) (hY : piY (π ∘ σ) = piY π) {κ : ℝ}
+    (hlam : f84Lambda (π ∘ σ) κ = f84Lambda π κ) (ℓa ℓb ℓc ℓd ℓx : ℝ)
+    (w w' : Nucleotide → Nucleotide → Nucleotide → Nucleotide → ℝ)
+    (hw : ∀ xa xb xc xd, w xa xb xc xd = w' (σ xa) (σ xb) (σ xc) (σ xd)) :
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx w =
+      expectedSiteWeight (π ∘ σ) (f84Rate (π ∘ σ) κ) ℓa ℓb ℓc ℓd ℓx w' := by
+  unfold expectedSiteWeight
+  exact Fintype.sum_equiv σ _ _ fun xa => Fintype.sum_equiv σ _ _ fun xb =>
+    Fintype.sum_equiv σ _ _ fun xc => Fintype.sum_equiv σ _ _ fun xd => by
+      rw [hw, prop2_f84_pattern_perm hπ hσ hc hR hY hlam]
+
+/-- **The piece of `σ A`, `σ C` is the representative piece at the frequencies `π ∘ σ`**, for a
+relabelling `σ` that keeps the classes (the symmetry of p. S37). -/
+private theorem prop2_f84Piece_perm {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x)
+    (hc : ∀ x, (σ x).IsPurine = x.IsPurine) {π : Nucleotide → ℝ} (hR : piR (π ∘ σ) = piR π)
+    (hY : piY (π ∘ σ) = piY π) (xa xb xc xd : Nucleotide) :
+    prop2_f84Piece π (σ A) (σ C) xa xb xc xd =
+      f84RepWeight (π ∘ σ) (σ xa) (σ xb) (σ xc) (σ xd) := by
+  have he : ∀ x y : Nucleotide, σ x = y ↔ x = σ y :=
+    fun x y => ⟨fun h => by rw [← h, hσ], fun h => by rw [h, hσ]⟩
+  have hr : ∀ x, isR (σ x) ↔ isR x := fun x => by simp only [isR, hc]
+  have hy : ∀ x, isY (σ x) ↔ isY x := fun x => by simp only [isY, hc]
+  simp only [prop2_f84Piece, f84RepWeight, Function.comp_apply, hR, hY, he, hr, hy]
+
+/-- **Each piece of eq. S31 has the gap of eq. S33** (the symmetry of p. S37): relabelling the
+bases and the frequencies by a relabelling `σ` that keeps the classes maps the piece of `σ A`,
+`σ C` to the representative weights at the frequencies `π ∘ σ`, whose gap (eq. S33) and whose
+expected values on the alternatives (`0`) do not change under the relabelling. -/
+private theorem prop2_f84_piece {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (κ : ℝ)
+    (σ : Equiv.Perm Nucleotide) (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (prop2_f84Piece π (σ A) (σ C)) -
+        expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx
+          (toACBD (prop2_f84Piece π (σ A) (σ C))) =
+      2 * π A * π C * π G * π T * piR π * piY π *
+        Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) *
+        (1 - Real.exp (-f84Lambda π κ * ℓx)) ∧
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx
+        (toACBD (prop2_f84Piece π (σ A) (σ C))) = 0 ∧
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx
+        (toADBC (prop2_f84Piece π (σ A) (σ C))) = 0 := by
+  obtain ⟨hAG, hCT⟩ := prop2_classPerm hc
+  have hR : piR (π ∘ σ) = piR π := by
+    unfold piR
+    rcases hAG with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp only [Function.comp_apply, h1, h2, add_comm]
+  have hY : piY (π ∘ σ) = piY π := by
+    unfold piY
+    rcases hCT with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> simp only [Function.comp_apply, h1, h2, add_comm]
+  have hlam : f84Lambda (π ∘ σ) κ = f84Lambda π κ := by
+    unfold f84Lambda
+    rw [hR, hY]
+    rcases hAG with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hCT with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;>
+      simp only [Function.comp_apply, h1, h2, h3, h4] <;> ring
+  have hprod : π (σ A) * π (σ C) * π (σ G) * π (σ T) = π A * π C * π G * π T := by
+    rcases hAG with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hCT with ⟨h3, h4⟩ | ⟨h3, h4⟩ <;>
+      simp only [h1, h2, h3, h4] <;> ring
+  have hπ' := prop2_isPos_comp hπ σ
+  have T := fun w w' hw => prop2_f84_E_perm hπ hσ hc hR hY hlam ℓa ℓb ℓc ℓd ℓx w w' hw
+  rw [T (prop2_f84Piece π (σ A) (σ C)) (f84RepWeight (π ∘ σ)) (prop2_f84Piece_perm hσ hc hR hY),
+    T (toACBD (prop2_f84Piece π (σ A) (σ C))) (toACBD (f84RepWeight (π ∘ σ)))
+      (fun xa xb xc xd => prop2_f84Piece_perm hσ hc hR hY xa xc xb xd),
+    T (toADBC (prop2_f84Piece π (σ A) (σ C))) (toADBC (f84RepWeight (π ∘ σ)))
+      (fun xa xb xc xd => prop2_f84Piece_perm hσ hc hR hY xa xd xb xc)]
+  obtain ⟨h1, h2⟩ := prop2_f84Rep_alt hπ' κ ℓa ℓb ℓc ℓd ℓx
+  refine ⟨?_, h1, h2⟩
+  rw [eq_S33 hπ', hlam, hR, hY]
+  simp only [Function.comp_apply]
+  linear_combination (2 * piR π * piY π *
+    Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) *
+    (1 - Real.exp (-f84Lambda π κ * ℓx))) * hprod
+
+/-- **Proposition 2 under F84** (`prop2`, eq. S21 with eq. S33 corrected): on the gene tree
+`ab|cd`, for positive frequencies, the expected weight of `ab|cd` exceeds those of `ac|bd` and
+`ad|bc` by `8 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-λ ℓx})`, with `λ` of
+eq. S35. The weights of eq. S31 are the sum of the pieces of `χ ∈ {a, g}`, `ψ ∈ {c, t}`; by the
+symmetry of p. S37 each piece has the gap of eq. S33, so the gap is four times eq. S33 (E3). -/
+theorem prop2_f84 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84Weight π) -
+        8 * π A * π C * π G * π T * piR π * piY π *
+          Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) *
+          (1 - Real.exp (-f84Lambda π κ * ℓx)) =
+      expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84Weight π)) ∧
+    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84Weight π)) =
+      expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toADBC (f84Weight π)) := by
+  have hAC := prop2_f84_piece hπ κ 1 (by decide) (by decide) ℓa ℓb ℓc ℓd ℓx
+  have hAT := prop2_f84_piece hπ κ (Equiv.swap C T) (by decide) (by decide) ℓa ℓb ℓc ℓd ℓx
+  have hGC := prop2_f84_piece hπ κ (Equiv.swap A G) (by decide) (by decide) ℓa ℓb ℓc ℓd ℓx
+  have hGT := prop2_f84_piece hπ κ (Equiv.swap A G * Equiv.swap C T) (by decide) (by decide)
+    ℓa ℓb ℓc ℓd ℓx
+  simp only [Equiv.Perm.one_apply, Equiv.Perm.mul_apply, Equiv.swap_apply_left,
+    Equiv.swap_apply_of_ne_of_ne, ne_eq, reduceCtorEq, not_false_eq_true] at hAC hAT hGC hGT
+  have hW : f84Weight π = fun xa xb xc xd =>
+      prop2_f84Piece π A C xa xb xc xd + prop2_f84Piece π A T xa xb xc xd +
+        (prop2_f84Piece π G C xa xb xc xd + prop2_f84Piece π G T xa xb xc xd) :=
+    funext fun xa => funext fun xb => funext fun xc => funext fun xd =>
+      prop2_f84Weight_pieces π xa xb xc xd
+  have hW1 : toACBD (f84Weight π) = fun xa xb xc xd =>
+      toACBD (prop2_f84Piece π A C) xa xb xc xd + toACBD (prop2_f84Piece π A T) xa xb xc xd +
+        (toACBD (prop2_f84Piece π G C) xa xb xc xd + toACBD (prop2_f84Piece π G T) xa xb xc xd) :=
+    funext fun xa => funext fun xb => funext fun xc => funext fun xd =>
+      prop2_f84Weight_pieces π xa xc xb xd
+  have hW2 : toADBC (f84Weight π) = fun xa xb xc xd =>
+      toADBC (prop2_f84Piece π A C) xa xb xc xd + toADBC (prop2_f84Piece π A T) xa xb xc xd +
+        (toADBC (prop2_f84Piece π G C) xa xb xc xd + toADBC (prop2_f84Piece π G T) xa xb xc xd) :=
+    funext fun xa => funext fun xb => funext fun xc => funext fun xd =>
+      prop2_f84Weight_pieces π xa xd xb xc
+  rw [hW1, hW2, prop2_expected_add4, prop2_expected_add4, hW, prop2_expected_add4]
+  constructor <;> linarith [hAC.1, hAC.2.1, hAC.2.2, hAT.1, hAT.2.1, hAT.2.2, hGC.1, hGC.2.1,
+    hGC.2.2, hGT.1, hGT.2.1, hGT.2.2]
+
 /-! ### F84: the printed weights of Fig. 1D -/
 
 /-- The weights of Fig. 1D as printed: a purine weight with the constants of `φ_Y` and a
@@ -812,185 +1390,8 @@ private def prop2_πex : Nucleotide → ℝ
   | C => 1 / 5
   | T => 3 / 10
 
-/-! ### JC69 -/
-
-/-- **Proposition 2 under JC69** (`prop2`, eq. S21 with eq. S30 corrected): on the gene tree `ab|cd`, the
-expected JC69 weight of `ab|cd` exceeds those of `ac|bd` and `ad|bc` by
-`3/4 e^{-4/3 (ℓa + ℓb + ℓc + ℓd)} (1 - e^{-4/3 ℓx})`. -/
-theorem prop2_jc69 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
-    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
-        3 / 4 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) =
-      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) ∧
-    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
-      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toADBC jcWeight) := by
-  have hE := fun w => prop2_E_of (π := uniformFreq) (fun ℓ x y => prop2_transition_jc69 ℓ x y)
-    ℓa ℓb ℓc ℓd ℓx w
-  rw [hE, hE, hE]
-  obtain ⟨h1, h2⟩ := prop2_jc_gap (4 / 3 * ℓa) (4 / 3 * ℓb) (4 / 3 * ℓc) (4 / 3 * ℓd) (4 / 3 * ℓx)
-  refine ⟨?_, h2⟩
-  rw [← h1, show -((1 + 0) * (4 / 3 * ℓa + 4 / 3 * ℓb + 4 / 3 * ℓc + 4 / 3 * ℓd)) =
-      -(4 / 3) * (ℓa + ℓb + ℓc + ℓd) by ring,
-    show -(4 / 3 * ℓx) = -(4 / 3) * ℓx by ring]
-
-/-- The transition matrix of JC69 (`eq:S22`): `1/4 + 3/4 e^{-4t/3}` on the diagonal and
-`1/4 - 1/4 e^{-4t/3}` off it. -/
-theorem eq_S22 (t : ℝ) (x y : Nucleotide) :
-    transition jc69Rate t x y =
-      if x = y then 1 / 4 + 3 / 4 * Real.exp (-(4 / 3) * t) else 1 / 4 - 1 / 4 * Real.exp (-(4 / 3) * t) := by
-  rw [prop2_transition_jc69, prop2_f84P_zero, show -(4 / 3 * t) = -(4 / 3) * t by ring]
-  split_ifs <;> simp only [uniformFreq] <;> ring
-
-/-- The representative patterns of eq. S28 for `ab|cd`: `+1` for `aa|cc` and `cc|aa`, `-1` for
-`aa|cg`, `aa|gc`, `cg|aa`, `gc|aa` (the table of p. S35). -/
-def jcRepWeight (xa xb xc xd : Nucleotide) : ℝ :=
-  (if (xa, xb, xc, xd) = (A, A, C, C) ∨ (xa, xb, xc, xd) = (C, C, A, A) then 1 else 0) -
-    (if (xa, xb, xc, xd) = (A, A, C, G) ∨ (xa, xb, xc, xd) = (A, A, G, C) ∨
-        (xa, xb, xc, xd) = (C, G, A, A) ∨ (xa, xb, xc, xd) = (G, C, A, A) then 1 else 0)
-
-/-- The first factor of the representative weights of eq. S28: `[x = y = A]`. -/
-private def prop2_repF (x y : Nucleotide) : ℝ := if x = A ∧ y = A then 1 else 0
-
-/-- The second factor of the representative weights of eq. S28: `[xy = CC] - [xy = CG] -
-[xy = GC]`. -/
-private def prop2_repG (x y : Nucleotide) : ℝ :=
-  (if x = C ∧ y = C then 1 else 0) - (if x = C ∧ y = G then 1 else 0) -
-    (if x = G ∧ y = C then 1 else 0)
-
-/-- The representative weights of eq. S28 in product form. -/
-private theorem prop2_jcRepWeight_eq : jcRepWeight = fun xa xb xc xd =>
-    prop2_repF xa xb * prop2_repG xc xd + prop2_repG xa xb * prop2_repF xc xd := by
-  funext xa xb xc xd
-  cases xa <;> cases xb <;> cases xc <;> cases xd <;>
-    norm_num [jcRepWeight, prop2_repF, prop2_repG]
-
-/-- A sum against the first factor. -/
-private theorem prop2_sum_repF (P₁ P₂ : Nucleotide → Nucleotide → ℝ) (u v : Nucleotide) :
-    ∑ x, ∑ y, P₁ u x * P₂ v y * prop2_repF x y = P₁ u A * P₂ v A := by
-  simp [prop2_sum4, prop2_repF]
-
-/-- A sum against the second factor. -/
-private theorem prop2_sum_repG (P₁ P₂ : Nucleotide → Nucleotide → ℝ) (u v : Nucleotide) :
-    ∑ x, ∑ y, P₁ u x * P₂ v y * prop2_repG x y =
-      P₁ u C * P₂ v C - P₁ u C * P₂ v G - P₁ u G * P₂ v C := by
-  simp [prop2_sum4, prop2_repG]
-  ring
-
-/-- **Eq. S30, as printed, holds for the representative patterns** (`eq:S30`): their gap is
-`1/8 e^{-4/3 Σℓ}(1 - e^{-4/3 ℓx})`; the gap of the full weights is six times larger
-(`prop2_jc69`), so eq. S30 understates the constant `γ` of Proposition 2 (E2). -/
-theorem eq_S30 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
-    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
-        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight) =
-      1 / 8 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) ∧
-    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcWeight -
-        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcWeight) =
-      6 * (expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
-        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight)) := by
-  have hE := fun w => prop2_E_of (π := uniformFreq) (fun ℓ x y => prop2_transition_jc69 ℓ x y)
-    ℓa ℓb ℓc ℓd ℓx w
-  have h1 : expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx jcRepWeight -
-      expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight) =
-      1 / 8 * Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-(4 / 3) * ℓx)) := by
-    rw [hE, hE, prop2_jcRepWeight_eq]
-    unfold toACBD
-    beta_reduce
-    rw [prop2_E_add, prop2_E_add, prop2_E_mul_ab, prop2_E_mul_ab, prop2_E_mul_ac, prop2_E_mul_ac]
-    simp only [prop2_sum_repF, prop2_sum_repG]
-    simp only [prop2_sum4, prop2_jcP, uniformFreq, reduceCtorEq, ↓reduceIte, mul_one, mul_zero]
-    rw [show Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) = Real.exp (-(4 / 3 * ℓa)) *
-        Real.exp (-(4 / 3 * ℓb)) * Real.exp (-(4 / 3 * ℓc)) * Real.exp (-(4 / 3 * ℓd)) by
-          rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf,
-      show -(4 / 3) * ℓx = -(4 / 3 * ℓx) by ring]
-    generalize Real.exp (-(4 / 3 * ℓa)) = qa
-    generalize Real.exp (-(4 / 3 * ℓb)) = qb
-    generalize Real.exp (-(4 / 3 * ℓc)) = qc
-    generalize Real.exp (-(4 / 3 * ℓd)) = qd
-    generalize Real.exp (-(4 / 3 * ℓx)) = qx
-    ring
-  refine ⟨h1, ?_⟩
-  rw [h1]
-  linarith [(prop2_jc69 ℓa ℓb ℓc ℓd ℓx).1]
-
-/-! ### F84 -/
-
-set_option linter.unusedVariables false in
-/-- **Proposition 2 under F84** (`prop2`, eq. S21 with eq. S33 corrected): on the gene tree `ab|cd`, for
-positive frequencies and `κ ≥ 0`, the expected weight of `ab|cd` exceeds those of `ac|bd` and
-`ad|bc` by `8 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-λ ℓx})`, with `λ` of
-eq. S35. -/
-theorem prop2_f84 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ} (hκ : 0 ≤ κ)
-    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
-    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84Weight π) -
-        8 * π A * π C * π G * π T * piR π * piY π *
-          Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) *
-          (1 - Real.exp (-f84Lambda π κ * ℓx)) =
-      expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84Weight π)) ∧
-    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84Weight π)) =
-      expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toADBC (f84Weight π)) := by
-  have hE := fun w => prop2_E_of (π := π) (fun ℓ x y => prop2_transition_f84 hπ κ ℓ x y)
-    ℓa ℓb ℓc ℓd ℓx w
-  obtain ⟨h0, h1, h2⟩ := prop2_f84_phi π κ (f84Lambda π κ * ℓa) (f84Lambda π κ * ℓb)
-    (f84Lambda π κ * ℓc) (f84Lambda π κ * ℓd) (f84Lambda π κ * ℓx)
-  rw [hE, hE, hE, h0, h1, h2]
-  refine ⟨?_, rfl⟩
-  rw [show -((1 + κ) * (f84Lambda π κ * ℓa + f84Lambda π κ * ℓb + f84Lambda π κ * ℓc +
-      f84Lambda π κ * ℓd)) = -(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd) by ring,
-    show -(f84Lambda π κ * ℓx) = -f84Lambda π κ * ℓx by ring]
-  ring
-
-/-- The representative F84 weights of the table of p. S37 (`χ = A`, `ψ = C`): the summand of
-eq. S31 for `χ = A`, `ψ = C`. -/
-def f84RepWeight (π : Nucleotide → ℝ) (xa xb xc xd : Nucleotide) : ℝ :=
-  piR π ^ 2 * piY π ^ 2 *
-      ((if xa = A ∧ xb = A ∧ xc = C ∧ xd = C then 1 else 0) +
-        (if xa = C ∧ xb = C ∧ xc = A ∧ xd = A then 1 else 0)) -
-    π A ^ 2 * piY π ^ 2 *
-      ((if isR xa ∧ isR xb ∧ xc = C ∧ xd = C then 1 else 0) +
-        (if xa = C ∧ xb = C ∧ isR xc ∧ isR xd then 1 else 0)) -
-    piR π ^ 2 * π C ^ 2 *
-      ((if xa = A ∧ xb = A ∧ isY xc ∧ isY xd then 1 else 0) +
-        (if isY xa ∧ isY xb ∧ xc = A ∧ xd = A then 1 else 0)) +
-    π A ^ 2 * π C ^ 2 *
-      ((if isR xa ∧ isR xb ∧ isY xc ∧ isY xd then 1 else 0) +
-        (if isY xa ∧ isY xb ∧ isR xc ∧ isR xd then 1 else 0))
-
-set_option linter.unusedVariables false in
-/-- **Eq. S33, as printed, holds for the representative weights** (`eq:S33`): their gap is
-`2 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)Σℓ}(1 - e^{-λ ℓx})`, a quarter of the gap of the full
-weights (E3). -/
-theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ} (hκ : 0 ≤ κ)
-    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
-    expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84RepWeight π) -
-        expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84RepWeight π)) =
-      2 * π A * π C * π G * π T * piR π * piY π *
-        Real.exp (-(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-f84Lambda π κ * ℓx)) :=
-  by
-  have hE := fun w => prop2_E_of (π := π) (fun ℓ x y => prop2_transition_f84 hπ κ ℓ x y)
-    ℓa ℓb ℓc ℓd ℓx w
-  have hmR : π A * π A * (piR π ^ 2 - π A ^ 2) + π A * π G * (-π A ^ 2) +
-      π G * π A * (-π A ^ 2) + π G * π G * (-π A ^ 2) = 0 := by unfold piR; ring
-  have hmY : π C * π C * (piY π ^ 2 - π C ^ 2) + π C * π T * (-π C ^ 2) +
-      π T * π C * (-π C ^ 2) + π T * π T * (-π C ^ 2) = 0 := by unfold piY; ring
-  have hW : f84RepWeight π = fun xa xb xc xd =>
-      prop2_wR (piR π ^ 2 - π A ^ 2) (-π A ^ 2) (-π A ^ 2) (-π A ^ 2) xa xb *
-          prop2_wY (piY π ^ 2 - π C ^ 2) (-π C ^ 2) (-π C ^ 2) (-π C ^ 2) xc xd +
-        prop2_wY (piY π ^ 2 - π C ^ 2) (-π C ^ 2) (-π C ^ 2) (-π C ^ 2) xa xb *
-          prop2_wR (piR π ^ 2 - π A ^ 2) (-π A ^ 2) (-π A ^ 2) (-π A ^ 2) xc xd := by
-    funext xa xb xc xd
-    simp only [f84RepWeight, prop2_ite_and4, prop2_rhoR_eq, prop2_rhoY_eq]
-    ring
-  rw [hE, hE, hW]
-  unfold toACBD
-  beta_reduce
-  rw [prop2_f84_true π κ _ _ _ _ _ _ _ _ hmR hmY,
-    (prop2_f84_alt π κ _ _ _ _ _ _ _ _ hmR hmY _ _ _ _ _).1,
-    show -((1 + κ) * (f84Lambda π κ * ℓa + f84Lambda π κ * ℓb + f84Lambda π κ * ℓc +
-      f84Lambda π κ * ℓd)) = -(f84Lambda π κ * (1 + κ)) * (ℓa + ℓb + ℓc + ℓd) by ring,
-    show -(f84Lambda π κ * ℓx) = -f84Lambda π κ * ℓx by ring]
-  unfold piR piY
-  ring
-
-/-- **Eq. S35** (`eq:S35`): `λ` makes the expected number of substitutions per unit length of F84 one. -/
+/-- **Eq. S35** (`eq:S35`): `λ` makes the expected number of substitutions per unit length of F84
+one. -/
 theorem eq_S35 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ} (hκ : 0 ≤ κ) :
     expectedRate π (f84Rate π κ) = 1 := by
   have hR := (prop2_piR_pos hπ).ne'
@@ -1431,26 +1832,6 @@ private theorem prop2_fib_RY (π : Nucleotide → ℝ) (c : Bool) :
   rw [Finset.sum_filter, prop2_sum4]
   cases c <;> simp [classRY, IsPurine, lumpedFreq, piR, piY]
 
-/-- The classes `W`, `S` of LM2 have the frequencies `Π*` of `π ∘ swapGT`. -/
-private theorem prop2_fib_WS (π : Nucleotide → ℝ) (c : Bool) :
-    ∑ x ∈ univ.filter (classWS · = c), π x = lumpedFreq (π ∘ swapGT) c := by
-  rw [Finset.sum_filter, prop2_sum4]
-  cases c
-  all_goals simp [classWS, swapGT, IsPurine, lumpedFreq, piR, piY]
-  ring
-
-/-- The classes `M`, `K` of LM3 have the frequencies `Π*` of `π ∘ swapGC`. -/
-private theorem prop2_fib_MK (π : Nucleotide → ℝ) (c : Bool) :
-    ∑ x ∈ univ.filter (classMK · = c), π x = lumpedFreq (π ∘ swapGC) c := by
-  rw [Finset.sum_filter, prop2_sum4]
-  cases c <;> simp [classMK, swapGC, IsPurine, lumpedFreq, piR, piY]
-
-/-- Relabelling by an involution keeps a positive distribution. -/
-private theorem prop2_pos_of_comp {π : Nucleotide → ℝ} {σ : Nucleotide → Nucleotide}
-    (hσ : ∀ x, σ (σ x) = x) (hsum : ∑ x, (π ∘ σ) x = ∑ x, π x)
-    (h : IsPosDistribution (π ∘ σ)) : IsPosDistribution π :=
-  ⟨fun x => by simpa [hσ x] using h.1 (σ x), hsum ▸ h.2⟩
-
 /-- The total rate `λ` of the lumped chain of LM1 is positive: `λ π_Y` is the rate from `A` into
 `Y`, a sum of two positive rates of eq. S1. -/
 private theorem prop2_lm1LumpedRate_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ}
@@ -1483,15 +1864,17 @@ theorem eq_S45 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π 
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm1Weight π)) =
         8 * piR π ^ 2 * piY π ^ 2 *
-          Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx)) - 8 * piR π ^ 2 * piY π ^ 2 ∧
+          Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx)) -
+          8 * piR π ^ 2 * piY π ^ 2 ∧
     expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toADBC (lm1Weight π)) =
         8 * piR π ^ 2 * piY π ^ 2 *
-          Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx)) - 8 * piR π ^ 2 * piY π ^ 2 :=
+          Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx)) -
+          8 * piR π ^ 2 * piY π ^ 2 :=
   (prop2_lm h.1 (lemma1 (α := α) (β := β) (γ := γ) (δ := δ) h.1).2.2.2.2.1 (prop2_fib_RY π)
     ℓa ℓb ℓc ℓd ℓx).2
 
-/-- **Proposition 2 under LM1** (`prop2`, eq. S46), by lumping (Lemma 1) and the independence of the two
-sites. -/
+/-- **Proposition 2 under LM1** (`prop2`, eq. S46), by lumping (Lemma 1) and the independence of the
+two sites. -/
 theorem prop2_lm1 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (lm1Weight π) -
@@ -1563,8 +1946,8 @@ private theorem prop2_coupled_law {π : Nucleotide → ℝ} (hπ : IsPosDistribu
     Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
   ring
 
-/-- **The alternative proof of Proposition 2 under LM1** (`eq:S48`, eq. S47-S48): the lumped pair follows the
-chain of eq. S47 (`lumpedPair_eq_coupled`), and computing with it gives the same gap. -/
+/-- **The alternative proof of Proposition 2 under LM1** (`eq:S48`, eq. S47-S48): the lumped pair
+follows the chain of eq. S47 (`lumpedPair_eq_coupled`), and computing with it gives the same gap. -/
 theorem prop2_lm1_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     (∑ xa, ∑ xb, ∑ xc, ∑ xd,
@@ -1580,8 +1963,8 @@ theorem prop2_lm1_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsL
     Real.exp_add]
   ring
 
-/-- The lumped pair of LM1 is the chain of eq. S47 (`eq:S47`): the law of the classes of a pair of sites on
-the quartet tree is the pattern law of the coupled chain. -/
+/-- The lumped pair of LM1 is the chain of eq. S47 (`eq:S47`): the law of the classes of a pair of
+sites on the quartet tree is the pattern law of the coupled chain. -/
 theorem lumpedPair_eq_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) (ya yb yc yd : Bool × Bool) :
     (∑ xa ∈ univ.filter (fun x : Nucleotide × Nucleotide => (classRY x.1, classRY x.2) = ya),
@@ -1595,7 +1978,59 @@ theorem lumpedPair_eq_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h :
       (prop2_fib_RY π),
     prop2_coupled_law h.1, prop2_L_eq h.1, prop2_L_eq h.1]
 
-/-- **Proposition 2 under LM2** (`prop2`), by relabelling. -/
+/-! ### LM2 and LM3: relabelling the bases -/
+
+/-- **Relabelling the states of a rate matrix relabels its transition matrices**: if
+`Q' i j = Q (σ i) (σ j)`, the permutation matrix of `σ` intertwines `Q'` and `Q`, so
+`exp (t Q') i j = exp (t Q) (σ i) (σ j)`. -/
+private theorem prop2_transition_relabel {n : Type*} [Fintype n] [DecidableEq n]
+    (σ : Equiv.Perm n) {Q Q' : Matrix n n ℝ} (hQ : ∀ i j, Q' i j = Q (σ i) (σ j)) (t : ℝ)
+    (x y : n) : transition Q' t x y = transition Q t (σ x) (σ y) := by
+  let V : Matrix n n ℝ := Matrix.of fun i j => if σ i = j then 1 else 0
+  have hV : Q' * V = V * Q := by
+    ext i j
+    rw [Matrix.mul_apply, Matrix.mul_apply,
+      Fintype.sum_equiv σ _ (fun m => Q (σ i) m * if m = j then 1 else 0)
+        (fun k => by simp only [V, Matrix.of_apply, hQ])]
+    simp [V]
+  have h := congrFun (congrFun (Matrix.exp_smul_mul_eq_mul_exp_smul hV t) x) (σ y)
+  simp only [V, Matrix.mul_apply, Matrix.of_apply, σ.injective.eq_iff, mul_ite, mul_one,
+    mul_zero, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.sum_ite_eq,
+    Finset.mem_univ, ↓reduceIte] at h
+  exact h
+
+/-- Relabelling the bases of the pattern law by an involution `σ`: the rate matrix `Q'` with
+`Q' i j = Q (σ i) (σ j)` and the frequencies `π` give the pattern law of `Q` and `π ∘ σ` at the
+relabelled bases. -/
+private theorem prop2_pattern_relabel {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x)
+    {π : Nucleotide → ℝ} {Q Q' : Matrix Nucleotide Nucleotide ℝ}
+    (hQ : ∀ i j, Q' i j = Q (σ i) (σ j)) (ℓa ℓb ℓc ℓd ℓx : ℝ) (xa xb xc xd : Nucleotide) :
+    quartetPatternProb π Q' ℓa ℓb ℓc ℓd ℓx xa xb xc xd =
+      quartetPatternProb (π ∘ σ) Q ℓa ℓb ℓc ℓd ℓx (σ xa) (σ xb) (σ xc) (σ xd) := by
+  unfold quartetPatternProb
+  refine Fintype.sum_equiv σ _ _ fun u => Fintype.sum_equiv σ _ _ fun v => ?_
+  simp only [prop2_transition_relabel σ hQ, Function.comp_apply, hσ]
+
+/-- **The pattern law and the weights relabel together**: the expected weight of a pair of sites
+is unchanged when the rate matrix, the frequencies and the weights are relabelled by `σ`. -/
+private theorem prop2_pair_relabel {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x)
+    {π : Nucleotide → ℝ} {Q Q' : Matrix Nucleotide Nucleotide ℝ}
+    (hQ : ∀ i j, Q' i j = Q (σ i) (σ j)) (ℓa ℓb ℓc ℓd ℓx : ℝ)
+    (w w' : Nucleotide × Nucleotide → Nucleotide × Nucleotide → Nucleotide × Nucleotide →
+      Nucleotide × Nucleotide → ℝ)
+    (hw : ∀ xa xb xc xd, w xa xb xc xd = w' (σ xa.1, σ xa.2) (σ xb.1, σ xb.2) (σ xc.1, σ xc.2)
+      (σ xd.1, σ xd.2)) :
+    expectedPairWeight π Q' ℓa ℓb ℓc ℓd ℓx w = expectedPairWeight (π ∘ σ) Q ℓa ℓb ℓc ℓd ℓx w' := by
+  unfold expectedPairWeight
+  exact Fintype.sum_equiv (σ.prodCongr σ) _ _ fun xa => Fintype.sum_equiv (σ.prodCongr σ) _ _
+    fun xb => Fintype.sum_equiv (σ.prodCongr σ) _ _ fun xc =>
+      Fintype.sum_equiv (σ.prodCongr σ) _ _ fun xd => by
+        rw [hw]
+        simp only [quartetPairProb, prop2_pattern_relabel hσ hQ]
+        rfl
+
+/-- **Proposition 2 under LM2** (`prop2`), by relabelling: LM2 is LM1 at the frequencies
+`π ∘ swapGT` with `G` and `T` exchanged, and the pattern law and the weights relabel together. -/
 theorem prop2_lm2 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param (π ∘ swapGT) α β γ δ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedPairWeight π (lm2Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (lm2Weight π) -
@@ -1605,23 +2040,17 @@ theorem prop2_lm2 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param 
       expectedPairWeight π (lm2Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm2Weight π)) ∧
     expectedPairWeight π (lm2Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm2Weight π)) =
       expectedPairWeight π (lm2Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toADBC (lm2Weight π)) := by
-  have hπ : IsPosDistribution π := prop2_pos_of_comp (σ := swapGT) (fun x => by cases x <;> rfl)
-    (by simp only [prop2_sum4, Function.comp, swapGT]; ring) h.1
-  obtain ⟨e1, e2, e3⟩ := prop2_lm h.1
-    (fun t => (lm23_lumpable (α := α) (β := β) (γ := γ) (δ := δ) hπ t).2.2.1) (prop2_fib_WS π)
-    ℓa ℓb ℓc ℓd ℓx
-  have hR : piR (π ∘ swapGT) = π A + π T := rfl
-  have hY : piY (π ∘ swapGT) = π C + π G := rfl
-  rw [hR, hY] at e1 e2 e3
-  rw [show lm2Weight π = lmWeight classWS ((π A + π T) * (π C + π G)) from rfl, e1, e2, e3]
-  refine ⟨?_, rfl⟩
-  rw [show -lm1LumpedRate (π ∘ swapGT) α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx) =
-      -lm1LumpedRate (π ∘ swapGT) α β * (ℓa + ℓb + ℓc + ℓd) +
-        -(2 * lm1LumpedRate (π ∘ swapGT) α β) * ℓx by ring,
-    Real.exp_add]
-  ring
+  have hσ : Function.Involutive swapGT := fun x => by cases x <;> rfl
+  have e := fun w w' hw => prop2_pair_relabel (σ := hσ.toPerm swapGT) hσ (π := π)
+    (Q := lm1Rate (π ∘ swapGT) α β γ δ) (Q' := lm2Rate π α β γ δ) (fun _ _ => rfl)
+    ℓa ℓb ℓc ℓd ℓx w w' hw
+  rw [e (lm2Weight π) (lm1Weight (π ∘ swapGT)) (fun _ _ _ _ => rfl),
+    e (toACBD (lm2Weight π)) (toACBD (lm1Weight (π ∘ swapGT))) (fun _ _ _ _ => rfl),
+    e (toADBC (lm2Weight π)) (toADBC (lm1Weight (π ∘ swapGT))) (fun _ _ _ _ => rfl)]
+  exact prop2_lm1 h ℓa ℓb ℓc ℓd ℓx
 
-/-- **Proposition 2 under LM3** (`prop2`), by relabelling. -/
+/-- **Proposition 2 under LM3** (`prop2`), by relabelling: LM3 is LM1 at the frequencies
+`π ∘ swapGC` with `G` and `C` exchanged, and the pattern law and the weights relabel together. -/
 theorem prop2_lm3 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param (π ∘ swapGC) α β γ δ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedPairWeight π (lm3Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (lm3Weight π) -
@@ -1631,21 +2060,14 @@ theorem prop2_lm3 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param 
       expectedPairWeight π (lm3Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm3Weight π)) ∧
     expectedPairWeight π (lm3Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm3Weight π)) =
       expectedPairWeight π (lm3Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toADBC (lm3Weight π)) := by
-  have hπ : IsPosDistribution π := prop2_pos_of_comp (σ := swapGC) (fun x => by cases x <;> rfl)
-    (by simp only [prop2_sum4, Function.comp, swapGC]; ring) h.1
-  obtain ⟨e1, e2, e3⟩ := prop2_lm h.1
-    (fun t => (lm23_lumpable (α := α) (β := β) (γ := γ) (δ := δ) hπ t).2.2.2) (prop2_fib_MK π)
-    ℓa ℓb ℓc ℓd ℓx
-  have hR : piR (π ∘ swapGC) = π A + π C := rfl
-  have hY : piY (π ∘ swapGC) = π G + π T := rfl
-  rw [hR, hY] at e1 e2 e3
-  rw [show lm3Weight π = lmWeight classMK ((π A + π C) * (π G + π T)) from rfl, e1, e2, e3]
-  refine ⟨?_, rfl⟩
-  rw [show -lm1LumpedRate (π ∘ swapGC) α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx) =
-      -lm1LumpedRate (π ∘ swapGC) α β * (ℓa + ℓb + ℓc + ℓd) +
-        -(2 * lm1LumpedRate (π ∘ swapGC) α β) * ℓx by ring,
-    Real.exp_add]
-  ring
+  have hσ : Function.Involutive swapGC := fun x => by cases x <;> rfl
+  have e := fun w w' hw => prop2_pair_relabel (σ := hσ.toPerm swapGC) hσ (π := π)
+    (Q := lm1Rate (π ∘ swapGC) α β γ δ) (Q' := lm3Rate π α β γ δ) (fun _ _ => rfl)
+    ℓa ℓb ℓc ℓd ℓx w w' hw
+  rw [e (lm3Weight π) (lm1Weight (π ∘ swapGC)) (fun _ _ _ _ => rfl),
+    e (toACBD (lm3Weight π)) (toACBD (lm1Weight (π ∘ swapGC))) (fun _ _ _ _ => rfl),
+    e (toADBC (lm3Weight π)) (toADBC (lm1Weight (π ∘ swapGC))) (fun _ _ _ _ => rfl)]
+  exact prop2_lm1 h ℓa ℓb ℓc ℓd ℓx
 
 /-- **Proposition 2** (`prop2`, eq. S21 and the form of eq. S17), for single sites: for JC69 and
 F84 with their weights, there are `α, β, γ > 0` such that on every gene tree `ab|cd` the expected
@@ -1669,7 +2091,7 @@ theorem prop2_site {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide �
     have := hπ.1 C
     have := hπ.1 T
     refine ⟨f84Lambda π κ * (1 + κ), f84Lambda π κ, 8 * π A * π C * π G * π T * piR π * piY π,
-      by positivity, hlam, by unfold piR piY; positivity, prop2_f84 hπ hκ⟩
+      by positivity, hlam, by unfold piR piY; positivity, prop2_f84 hπ⟩
 
 /-- **Proposition 2** (`prop2`, eq. S21, S17), for pairs of sites under the LM models. -/
 theorem prop2_pair {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
@@ -1706,9 +2128,9 @@ theorem prop2_pair {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide �
     exact ⟨lm1LumpedRate (π ∘ swapGC) α β, 2 * lm1LumpedRate (π ∘ swapGC) α β,
       8 * (π A + π C) ^ 2 * (π G + π T) ^ 2, hl, by positivity, by positivity, prop2_lm3 h⟩
 
-/-- **Premise 2 of Theorem 1** (`thm1:premises`): the weights are bounded, `|w| ≤ 2` for every CASTER scheme with
-frequencies summing to one (JC69: `1`; F84: `|φ_R φ_Y + φ_Y φ_R| ≤ 2`; LM: `|δδ' + δ'δ - 4p(δ + δ')|
-≤ 2`, `p ≤ 1/4`). -/
+/-- **Premise 2 of Theorem 1** (`thm1:premises`): the weights are bounded, `|w| ≤ 2` for every
+CASTER scheme with frequencies summing to one (JC69: `1`; F84: `|φ_R φ_Y + φ_Y φ_R| ≤ 2`;
+LM: `|δδ' + δ'δ - 4p(δ + δ')| ≤ 2`, `p ≤ 1/4`). -/
 theorem weights_bounded {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) :
     (∀ xa xb xc xd, |jcWeight xa xb xc xd| ≤ 2) ∧ (∀ xa xb xc xd, |f84Weight π xa xb xc xd| ≤ 2) ∧
       (∀ xa xb xc xd, |lm1Weight π xa xb xc xd| ≤ 2) ∧
