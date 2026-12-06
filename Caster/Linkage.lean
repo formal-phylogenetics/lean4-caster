@@ -21,11 +21,18 @@ and sites far apart are at linkage equilibrium (the joint law of two sites tends
 their laws as their distance grows). This file proves the reduction: under these two properties,
 the score is consistent.
 
-* `IsLinked`: a genome of `k` sites, for each `k`, whose sites have the law of one gene and whose
+* `IsLinked`: a genome of `k` sites, for each `k`, whose sites have the law of one site and whose
   pairs of sites at distance `d` are within `δ d` of independence, `δ d → 0`.
-* `consistent_of_linked` (`supp:hudson`): then the probability that the species tree is the only
-  binary tree of largest score tends to one. The proof is a second-moment argument on all the sites
-  (Chebyshev's inequality) in place of the paper's bins.
+* `consistent_of_linked_weights` (`supp:hudson`): for site data in any measurable space, with a
+  bounded measurable weight for each quartet tree and premise 3 of Theorem 1 under the law of one
+  site, the probability that the species tree is the only binary tree of largest score tends to
+  one. The proof is a second-moment argument on all the sites (Chebyshev's inequality) in place of
+  the paper's bins.
+* `consistent_of_linked`: the same for the data of one gene of Theorem 1 (CASTER-site), with
+  premise 3 from `premise3_site`.
+* `abs_integral_sub_le_of_abs_measureReal_sub_le`: under two probability measures within `ε` of
+  each other on every measurable set, the expectations of a measurable function bounded by `M`
+  differ by at most `2 M ε`.
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +61,8 @@ structure IsLinked {E : Type*} [MeasurableSpace E] (μ : Measure E)
 on every measurable set, the expectations of a measurable function bounded by `M` differ by at most
 `2 M ε`: by the layer-cake formula, the expectation of `h + M`, which lies in `[0, 2M]`, is the
 integral over `t ∈ (0, 2M]` of the measure of `{t ≤ h + M}`. -/
-private theorem linkage_abs_integral_sub_le {Y : Type*} [MeasurableSpace Y] {P Q : Measure Y}
-    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {ε : ℝ}
+theorem abs_integral_sub_le_of_abs_measureReal_sub_le {Y : Type*} [MeasurableSpace Y]
+    {P Q : Measure Y} [IsProbabilityMeasure P] [IsProbabilityMeasure Q] {ε : ℝ}
     (hPQ : ∀ s, MeasurableSet s → |P.real s - Q.real s| ≤ ε) {h : Y → ℝ} (hh : Measurable h)
     {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |h y| ≤ M) :
     |∫ y, h y ∂P - ∫ y, h y ∂Q| ≤ 2 * M * ε := by
@@ -195,8 +202,8 @@ private theorem linkage_tendsto_measure_sum_nonpos {E : Type*} [MeasurableSpace 
           (integral_map hpair.aemeasurable hHm.aestronglyMeasurable).symm
         have h2 : ∫ z, h₀ z.1 * h₀ z.2 ∂(μ.prod μ) = 0 := by
           rw [integral_prod_mul (f := h₀) (g := h₀), hh₀int, mul_zero]
-        have h3 := linkage_abs_integral_sub_le (P := (G k).map fun g => (g i, g j))
-          (Q := μ.prod μ) (ε := δ (Nat.dist i j))
+        have h3 := abs_integral_sub_le_of_abs_measureReal_sub_le
+          (P := (G k).map fun g => (g i, g j)) (Q := μ.prod μ) (ε := δ (Nat.dist i j))
           (fun s hs => by simpa only [measureReal_def] using hG.equilibrium k i j hij s hs)
           hHm (sq_nonneg M₃) hHM
         rw [h2, sub_zero, ← h1] at h3
@@ -277,10 +284,13 @@ private theorem linkage_tendsto_measure_sum_nonpos {E : Type*} [MeasurableSpace 
   refine this.congr fun k => ?_
   rw [measureReal_def, ENNReal.ofReal_toReal (hfin k _)]
 
-/-- **Consistency with linked sites** (`supp:hudson`): if the sites of a genome of `k` sites have
-the law of one gene of Theorem 1 (CASTER-site) and are at linkage equilibrium at large distances,
-the probability that the species tree is the only binary tree that maximizes the score over all the
-sites tends to one as `k` grows.
+/-- **Consistency with linked sites** (`supp:hudson`): let the data of a site lie in a measurable
+space `E`, with a bounded measurable weight `F q` for each quartet tree `q`, and let the sites of a
+genome of `k` sites have the law `μ` of one site and be at linkage equilibrium at large distances
+(`IsLinked`). If, under `μ`, each quartet tree displayed by the unrooted species tree has a larger
+expected weight than each of its alternatives (premise 3 of Theorem 1), the probability that the
+species tree is the only binary tree that maximizes the score over all the sites (the sum over the
+sites of the quartet supports of the weights) tends to one as `k` grows.
 
 Departure from the paper: the paper divides the `k` sites into `⌊√k⌋` bins in a round-robin manner,
 takes the sites of each bin to follow the model of independent sites, and concludes from the
@@ -290,37 +300,30 @@ one bin does not give; the round-robin bins hold only `⌊√k⌋²` of the site
 are only asymptotically independent. The proof replaces the bins by a second-moment argument on all
 the sites. For each quartet tree `q` of the species tree and each alternative `r`, the difference
 `X_j` of the weights of `q` and `r` at site `j` is bounded (premise 2), its expectation under the
-law of one gene is positive (premise 3), and the covariance of `X_i` and `X_j` is at most a constant
+law of one site is positive (premise 3), and the covariance of `X_i` and `X_j` is at most a constant
 times `δ |i - j|`, since a bounded function has expectations within `2 ‖f‖ δ` under two laws within
 `δ` of each other on every measurable set. The variance of `∑ X_j` is then `o(k²)` (Cesàro's
 lemma), so by Chebyshev's inequality `∑ X_j > 0` with probability tending to one. On the
 intersection of these finitely many events every quartet tree of the species tree has a larger
 total weight than its alternatives, and the species tree is the unique maximum, as in the proof of
 Theorem 1. -/
-theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
-    [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme}
-    (hρ : IsRateLaw ν ρ) (hs : IsSiteSchemeLaw s)
-    {G : ∀ k : ℕ, Measure (Fin k → (MSCSources X × Ω') × (X → Nucleotide))} {δ : ℕ → ℝ}
-    (hG : IsLinked (siteGeneLaw σ ν ρ s) G δ) :
+theorem consistent_of_linked_weights {σ : SpeciesTree X} (hσ : σ.IsBinary) {E : Type*}
+    [MeasurableSpace E] {μ : Measure E} {F : QuartetTree X → E → ℝ} (hFm : ∀ q, Measurable (F q))
+    {B : ℝ} (hFB : ∀ q e, |F q e| ≤ B)
+    (hμ : ∀ q r : QuartetTree X, Displays (unroot σ.clusters) q → r ∈ q.alternatives →
+      ∫ e, F r e ∂μ < ∫ e, F q e ∂μ)
+    {G : ∀ k : ℕ, Measure (Fin k → E)} {δ : ℕ → ℝ} (hG : IsLinked μ G δ) :
     Tendsto (fun k => G k {g | IsUniqueMax (fun T => ∑ i : Fin k,
-        quartetSupport (fun q => quartetWeight (s (g i).1.2).w q (g i).2) T) (unroot σ.clusters)})
-      atTop (𝓝 1) := by
-  have : IsProbabilityMeasure (siteGeneLaw σ ν ρ s) := by
+        quartetSupport (fun q => F q (g i)) T) (unroot σ.clusters)}) atTop (𝓝 1) := by
+  have : IsProbabilityMeasure μ := by
     have := hG.probability 1
     rw [← hG.marginal 1 0]
     infer_instance
-  set F : QuartetTree X → (MSCSources X × Ω') × (X → Nucleotide) → ℝ :=
-    fun q e => quartetWeight (s e.1.2).w q e.2 with hF
-  have hFm : ∀ q, Measurable (F q) := fun q => measurable_quartetWeight hs.measurable_w q
-  set B : ℝ := Fintype.card (X × X × X × X) * 2
-  have hFB : ∀ q e, |F q e| ≤ B := fun q e =>
-    abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster _)) q _
-  have hFint : ∀ q, Integrable (F q) (siteGeneLaw σ ν ρ s) := fun q =>
+  have hFint : ∀ q, Integrable (F q) μ := fun q =>
     Integrable.of_bound (hFm q).aestronglyMeasurable B (ae_of_all _ (hFB q))
   set pairs := (univ : Finset (QuartetTree X × QuartetTree X)).filter
     fun p => Displays (unroot σ.clusters) p.1 ∧ p.2 ∈ p.1.alternatives with hpairs
-  set bad : ∀ k : ℕ, QuartetTree X × QuartetTree X →
-      Set (Fin k → (MSCSources X × Ω') × (X → Nucleotide)) :=
+  set bad : ∀ k : ℕ, QuartetTree X × QuartetTree X → Set (Fin k → E) :=
     fun k p => {g | ∑ i, (F p.1 (g i) - F p.2 (g i)) ≤ 0} with hbad_def
   have hbad : ∀ p ∈ pairs, Tendsto (fun k => G k (bad k p)) atTop (𝓝 0) := fun p hp =>
     linkage_tendsto_measure_sum_nonpos hG ((hFm p.1).sub (hFm p.2)) (M := 2 * B)
@@ -328,10 +331,10 @@ theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Typ
       (by
         simp only [Pi.sub_apply]
         rw [integral_sub (hFint _) (hFint _), sub_pos]
-        exact premise3_site hσ hρ hs (mem_filter.1 hp).2.1 (mem_filter.1 hp).2.2)
-  have hsub : ∀ k, (⋃ p ∈ pairs, bad k p)ᶜ ⊆ {g | IsUniqueMax (fun T => ∑ i : Fin k,
-      quartetSupport (fun q => quartetWeight (s (g i).1.2).w q (g i).2) T)
-        (unroot σ.clusters)} := by
+        exact hμ _ _ (mem_filter.1 hp).2.1 (mem_filter.1 hp).2.2)
+  set good : ∀ k : ℕ, Set (Fin k → E) := fun k => {g | IsUniqueMax (fun T => ∑ i : Fin k,
+    quartetSupport (fun q => F q (g i)) T) (unroot σ.clusters)} with hgood
+  have hsub : ∀ k, (⋃ p ∈ pairs, bad k p)ᶜ ⊆ good k := by
     intro k g hg
     simp only [Set.mem_compl_iff, Set.mem_iUnion, not_exists, hbad_def, Set.mem_ofPred_eq,
       not_le] at hg
@@ -344,16 +347,12 @@ theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Typ
     have := hg (q, r) (mem_filter.2 ⟨mem_univ _, hq, hr⟩)
     rw [sum_sub_distrib] at this
     linarith
-  have hlower : ∀ k, 1 - ∑ p ∈ pairs, G k (bad k p) ≤ G k {g | IsUniqueMax (fun T => ∑ i : Fin k,
-      quartetSupport (fun q => quartetWeight (s (g i).1.2).w q (g i).2) T)
-        (unroot σ.clusters)} := by
+  have hlower : ∀ k, 1 - ∑ p ∈ pairs, G k (bad k p) ≤ G k (good k) := by
     intro k
     have := hG.probability k
     rw [tsub_le_iff_right]
     calc (1 : ℝ≥0∞) = G k Set.univ := measure_univ.symm
-      _ ≤ G k ({g | IsUniqueMax (fun T => ∑ i : Fin k,
-            quartetSupport (fun q => quartetWeight (s (g i).1.2).w q (g i).2) T)
-              (unroot σ.clusters)} ∪ ⋃ p ∈ pairs, bad k p) := by
+      _ ≤ G k (good k ∪ ⋃ p ∈ pairs, bad k p) := by
           refine measure_mono fun g _ => ?_
           by_cases h : g ∈ ⋃ p ∈ pairs, bad k p
           · exact Or.inr h
@@ -365,5 +364,29 @@ theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Typ
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlim tendsto_const_nhds hlower fun k => ?_
   have := hG.probability k
   exact prob_le_one
+
+/-- **Consistency with linked sites for the data of one gene of Theorem 1** (CASTER-site): if the
+sites of a genome of `k` sites have the law of one gene of Theorem 1 (`siteGeneLaw`) and are at
+linkage equilibrium at large distances, the probability that the species tree is the only binary
+tree that maximizes the score over all the sites tends to one as `k` grows. This is
+`consistent_of_linked_weights` with CASTER-site's weights, bounded by premise 2, and premise 3 from
+`premise3_site`. -/
+theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
+    [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme}
+    (hρ : IsRateLaw ν ρ) (hs : IsSiteSchemeLaw s)
+    {G : ∀ k : ℕ, Measure (Fin k → (MSCSources X × Ω') × (X → Nucleotide))} {δ : ℕ → ℝ}
+    (hG : IsLinked (siteGeneLaw σ ν ρ s) G δ) :
+    Tendsto (fun k => G k {g | IsUniqueMax (fun T => ∑ i : Fin k,
+        quartetSupport (fun q => quartetWeight (s (g i).1.2).w q (g i).2) T) (unroot σ.clusters)})
+      atTop (𝓝 1) := by
+  set F : QuartetTree X → (MSCSources X × Ω') × (X → Nucleotide) → ℝ :=
+    fun q e => quartetWeight (s e.1.2).w q e.2 with hF
+  have hFm : ∀ q, Measurable (F q) := fun q => measurable_quartetWeight hs.measurable_w q
+  have hFB : ∀ q e, |F q e| ≤ Fintype.card (X × X × X × X) * 2 := fun q e =>
+    abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster _)) q _
+  have hμ : ∀ q r : QuartetTree X, Displays (unroot σ.clusters) q → r ∈ q.alternatives →
+      ∫ e, F r e ∂(siteGeneLaw σ ν ρ s) < ∫ e, F q e ∂(siteGeneLaw σ ν ρ s) :=
+    fun _ _ hq hr => premise3_site hσ hρ hs hq hr
+  exact consistent_of_linked_weights hσ hFm hFB hμ hG
 
 end Caster
