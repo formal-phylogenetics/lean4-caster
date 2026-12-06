@@ -59,3 +59,4 @@ eq:S48	equation	1	eq:S47
 # Theorem 1.
 thm2	theorem	1	thm1,supp:alg1
 main:pair-sum	claim	0	prop2
+supp:switch	claim	0
