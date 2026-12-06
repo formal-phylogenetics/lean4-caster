@@ -54,23 +54,22 @@ theorem lintegral_hudsonLaw_update (C : Finset X)
     _ = _ := by simp only [W, hdep]
 
 /-- **Peeling a population**: integrating out the source of the population of `C`, its killed
-functional becomes the transfer `Tr` of the chain from the configuration entering it, when `Tr` is
-its killed functional from every valid state covering `C`. -/
+functional becomes the transfer `Tr` of the chain from the configuration entering it, when `Tr z` is
+its killed functional, for the function `g · z` at the top, from every valid state covering `C`. -/
 theorem lintegral_peel [Nonempty X] (σ : SpeciesTree X) (sp : Fin 4 → X) {R : ℝ} (hR : 0 ≤ R)
     {C : Finset X} (hC : C ∈ σ.clusters) (hCu : C ≠ univ) (A : Finset (Fin 4)) {ρ' : ℝ → ℝ}
     (hρ' : ∀ a b, IntervalIntegrable ρ' volume a b) (lam : ℝ) {ζ : Type*} [MeasurableSpace ζ]
     {g : Cfg → ζ → ℝ} (hg : ∀ c, Measurable (g c)) {P : (Finset X → ℕ → ℝ × ℝ) → ℝ≥0∞}
     (hP : Measurable P) (hPdep : ∀ η ω, P (Function.update η C ω) = P η)
     {Z : (Finset X → ℕ → ℝ × ℝ) → ζ} (hZ : Measurable Z)
-    (hZdep : ∀ η ω, Z (Function.update η C ω) = Z η) {Tr : (Cfg → ℝ) → Cfg → ℝ}
-    (hTr : ∀ f : Cfg → ℝ, (∀ b, 0 ≤ f b ∧ f b ≤ 1) → ∀ s : State X 2, s.Valid → s.Covers C →
-      hudsonKill sp R lam (speciesHeight σ C + σ.length C) A ρ' f (s, speciesHeight σ C) =
-        ENNReal.ofReal (Tr f (s.cfg sp)))
-    (hg01 : ∀ c z, 0 ≤ g c z ∧ g c z ≤ 1) :
+    (hZdep : ∀ η ω, Z (Function.update η C ω) = Z η) {Tr : ζ → Cfg → ℝ}
+    (hTr : ∀ (z : ζ) (s : State X 2), s.Valid → s.Covers C →
+      hudsonKill sp R lam (speciesHeight σ C + σ.length C) A ρ' (fun c => g c z)
+        (s, speciesHeight σ C) = ENNReal.ofReal (Tr z (s.cfg sp))) :
     ∫⁻ η, P η * killG sp A ρ' lam (speciesHeight σ C + σ.length C) (fun c => g c (Z η))
         ((enteringState (k := 2) σ (fun _ => R) η C).cfg sp) (speciesHeight σ C)
         (pairView 0 1 (leavingState (k := 2) σ (fun _ => R) η C)) ∂hudsonLaw X =
-      ∫⁻ η, P η * ENNReal.ofReal (Tr (fun c => g c (Z η))
+      ∫⁻ η, P η * ENNReal.ofReal (Tr (Z η)
         ((enteringState (k := 2) σ (fun _ => R) η C).cfg sp)) ∂hudsonLaw X := by
   obtain ⟨x⟩ := ‹Nonempty X›
   set T := speciesHeight σ C + σ.length C
@@ -136,8 +135,7 @@ theorem lintegral_peel [Nonempty X] (σ : SpeciesTree X) (sp : Fin 4 → X) {R :
               (measurable_const (a := (0 : ℝ)))).measurable_pairView 0 1)
         rw [hGdef]
         simp only
-        rw [lintegral_const_mul _ hmo, ← hTr (fun c => g c (Z η)) (fun c => hg01 c (Z η)) (E η)
-          hs.1.1 hs.1.2]
+        rw [lintegral_const_mul _ hmo, ← hTr (Z η) (E η) hs.1.1 hs.1.2]
         congr 1
         refine lintegral_congr_ae ?_
         filter_upwards [ae_outPopD_eq (fun _ => hR) T (st := (E η, t)) hs.1.1] with ω hω
@@ -145,7 +143,7 @@ theorem lintegral_peel [Nonempty X] (σ : SpeciesTree X) (sp : Fin 4 → X) {R :
 
 /-! ### The configuration entering a population -/
 
-theorem lins_foldr_append {k : ℕ} (L : List (State X k)) :
+private theorem lins_foldr_append {k : ℕ} (L : List (State X k)) :
     (L.foldr State.append State.empty).lins = L.flatMap State.lins := by
   induction L with
   | nil => rfl

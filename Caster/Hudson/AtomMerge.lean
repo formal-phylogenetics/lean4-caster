@@ -48,7 +48,8 @@ structure ForestGood (F : ForestObs X) : Prop where
   ne : ∀ c ∈ F.1.1, c.Nonempty
 
 /-- The forest of a valid list of trees is good. -/
-theorem forestObs_good {L : List (TimedTree X)} (hL : ValidForest L) : ForestGood (forestObs L) where
+private theorem forestObs_good {L : List (TimedTree X)} (hL : ValidForest L) :
+    ForestGood (forestObs L) where
   disj := by
     intro c hc c' hc' hcc'
     simp only [forestObs, List.mem_toFinset, List.mem_map] at hc hc'
@@ -92,7 +93,7 @@ variable {F : ForestObs X} (hF : ForestGood F)
 include hF
 
 /-- In a good forest, the clusters holding two species together lie in their common tree. -/
-theorem sub_root {c : Finset X} (hc : c ∈ F.1.1) {C : Finset X} (hC : C ∈ F.1.2) {x : X}
+private theorem sub_root {c : Finset X} (hc : c ∈ F.1.1) {C : Finset X} (hC : C ∈ F.1.2) {x : X}
     (hxc : x ∈ c) (hxC : x ∈ C) : C ⊆ c := by
   obtain ⟨c', hc', hCc'⟩ := hF.sub C hC
   by_cases h : c = c'
@@ -100,13 +101,13 @@ theorem sub_root {c : Finset X} (hc : c ∈ F.1.1) {C : Finset X} (hC : C ∈ F.
   · exact absurd (hCc' hxC) (Finset.disjoint_left.1 (hF.disj c hc c' hc' h) hxc)
 
 /-- The smallest cluster holding two species of one tree is in the tree. -/
-theorem mrcaClus_subset {c : Finset X} (hc : c ∈ F.1.1) {x y : X} (hx : x ∈ c) (hy : y ∈ c) :
+private theorem mrcaClus_subset {c : Finset X} (hc : c ∈ F.1.1) {x y : X} (hx : x ∈ c) (hy : y ∈ c) :
     mrcaClus F {x, y} ⊆ c :=
   Finset.inf_le (f := id) (mem_filter.2 ⟨hF.root c hc, insert_subset hx (by simpa using hy)⟩)
 
 /-- **A coalescence in a good forest**: the merge heights after the trees `c₁ ≠ c₂` coalesce at
 height `t`. -/
-theorem mergeHt_merge {c₁ c₂ : Finset X} (h₁ : c₁ ∈ F.1.1) (h₂ : c₂ ∈ F.1.1) (h12 : c₁ ≠ c₂)
+private theorem mergeHt_merge {c₁ c₂ : Finset X} (h₁ : c₁ ∈ F.1.1) (h₂ : c₂ ∈ F.1.1) (h12 : c₁ ≠ c₂)
     (t : ℝ) (x y : X) :
     mergeHt (F.merge {c₁, c₂} t) x y =
       if TogetherF F x y then mergeHt F x y
@@ -308,7 +309,7 @@ theorem State.mergeHt_apply_settle {s : State X k} (hs : s.Valid) {e : Event} (h
 
 /-- The species together after a coalescence of two trees: those together before, and those split
 across the two trees. -/
-theorem ForestGood.togetherF_merge {F : ForestObs X} (hF : ForestGood F) {c₁ c₂ : Finset X}
+private theorem ForestGood.togetherF_merge {F : ForestObs X} (hF : ForestGood F) {c₁ c₂ : Finset X}
     (h₁ : c₁ ∈ F.1.1) (h₂ : c₂ ∈ F.1.1) (h12 : c₁ ≠ c₂) (t : ℝ) (x y : X) :
     TogetherF (F.merge {c₁, c₂} t) x y ↔
       TogetherF F x y ∨ (x ∈ c₁ ∧ y ∈ c₂) ∨ (x ∈ c₂ ∧ y ∈ c₁) := by

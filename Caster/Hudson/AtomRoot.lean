@@ -54,7 +54,7 @@ def Lumpable (Q : Cfg → ℝ) : Prop :=
 
 /-- A merge of the chain merges the lineages of two atoms apart exactly when it is their pair of
 labels. -/
-theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ mergePairs univ b) (a a' : Fin 4) :
+private theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ mergePairs univ b) (a a' : Fin 4) :
     mergeCfg b p a = mergeCfg b p a' ↔
       b a = b a' ∨ p = (min (b a) (b a'), max (b a) (b a')) := by
   obtain ⟨hlt, -, -, -, -⟩ := mem_mergePairs.1 hp
@@ -109,7 +109,7 @@ theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ mergePairs un
           exact h1 h.2.symm
 
 /-- A split of the chain changes neither status of the pairs, for a canonical configuration. -/
-theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4} (hl : l ∈ splitLabels univ b) :
+private theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4} (hl : l ∈ splitLabels univ b) :
     (splitCfg b l 0 = splitCfg b l 1 ↔ b 0 = b 1) ∧
       (splitCfg b l 2 = splitCfg b l 3 ↔ b 2 = b 3) := by
   obtain ⟨hl2, -, -, -⟩ := mem_splitLabels.1 hl
@@ -147,14 +147,14 @@ theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4} (hl : l ∈ spl
 
 /-! ### The events of the root population that merge a pair -/
 
-theorem mem_lineagePairs_iff {n : ℕ} {p : ℕ × ℕ} : p ∈ lineagePairs n ↔ p.1 < p.2 ∧ p.2 < n := by
+private theorem mem_lineagePairs_iff {n : ℕ} {p : ℕ × ℕ} : p ∈ lineagePairs n ↔ p.1 < p.2 ∧ p.2 < n := by
   constructor
   · exact mem_lineagePairs
   · rintro ⟨h1, h2⟩
     simp only [lineagePairs, List.mem_flatMap, List.mem_range, List.mem_map]
     exact ⟨p.2, h2, p.1, h1, rfl⟩
 
-theorem nodup_lineagePairs (n : ℕ) : (lineagePairs n).Nodup := by
+private theorem nodup_lineagePairs (n : ℕ) : (lineagePairs n).Nodup := by
   unfold lineagePairs
   rw [List.nodup_flatMap]
   refine ⟨fun j _ => (List.nodup_range).map fun i i' h => by simpa using h, ?_⟩
@@ -169,7 +169,7 @@ theorem nodup_lineagePairs (n : ℕ) : (lineagePairs n).Nodup := by
   exact hjj' h.2.symm
 
 /-- A sum over a list without repeats of a function that vanishes away from one of its entries. -/
-theorem sum_map_ite_eq_of_mem {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup) {a : α}
+private theorem sum_map_ite_eq_of_mem {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup) {a : α}
     (ha : a ∈ l) (c : ℝ) : (l.map fun x => if x = a then c else 0).sum = c := by
   induction l with
   | nil => simp at ha
@@ -189,7 +189,7 @@ variable {s : State X 2}
 
 /-- In a valid state covering all the species, an atom apart from its partner is carried by a
 lineage, and its partner by another. -/
-theorem State.exists_pos_apart (hs : s.Valid) (hcov : s.Covers univ) {a : Fin 4}
+private theorem State.exists_pos_apart (hs : s.Valid) (hcov : s.Covers univ) {a : Fin 4}
     (ha : s.cfg sp a ≠ s.cfg sp (partner a)) :
     s.found (atomSite a) = none ∧
     ∃ pa pb : ℕ, ∃ (hpa : pa < s.lins.length) (hpb : pb < s.lins.length),
@@ -225,7 +225,7 @@ theorem State.exists_pos_apart (hs : s.Valid) (hcov : s.Covers univ) {a : Fin 4}
 
 /-- The coalescence of `p < q` brings an atom and its partner together exactly when it is the
 pair of their positions. -/
-theorem State.together_coalesce_iff (hs : s.Valid) {a : Fin 4}
+private theorem State.together_coalesce_iff (hs : s.Valid) {a : Fin 4}
     (hT : ¬ TogetherF (forestObs (s.forest (atomSite a))) (sp a) (sp (partner a)))
     {pa pb : ℕ} (hpa : pa < s.lins.length) (hpb : pb < s.lins.length)
     (haa : s.lins[pa].HasAtom sp a) (hbb : s.lins[pb].HasAtom sp (partner a))
@@ -257,7 +257,7 @@ theorem State.together_coalesce_iff (hs : s.Valid) {a : Fin 4}
 
 /-- **The events of a state that merge an atom with its partner** have total rate one: the
 coalescence of their two lineages. -/
-theorem State.sum_events_merge {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
+private theorem State.sum_events_merge {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
     {a : Fin 4} (ha : s.cfg sp a ≠ s.cfg sp (partner a)) (t x y : ℝ) :
     ((events (fun _ => R) s).map fun p => p.2 *
       (if TogetherF (forestObs (((s.apply p.1 t).settle).forest (atomSite a))) (sp a)
@@ -311,12 +311,12 @@ theorem State.sum_events_merge {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
 
 /-! ### The push-forward at the root -/
 
-theorem canonical_m0123 : Canonical m0123 := by
+private theorem canonical_m0123 : Canonical m0123 := by
   unfold Canonical m0123
   decide
 
 /-- The chain merges an atom apart from its partner with it once, among its merges. -/
-theorem sum_mergePairs_merge {b : Cfg} (hb : Canonical b) {a a' : Fin 4} (ha : b a ≠ b a')
+private theorem sum_mergePairs_merge {b : Cfg} (hb : Canonical b) {a a' : Fin 4} (ha : b a ≠ b a')
     (x y : ℝ) :
     ∑ p ∈ mergePairs univ b, (if mergeCfg b p a = mergeCfg b p a' then y else x) =
       (mergePairs univ b).card * x + (y - x) := by
@@ -347,7 +347,7 @@ theorem sum_mergePairs_merge {b : Cfg} (hb : Canonical b) {a a' : Fin 4} (ha : b
 lumping**: for a lumpable function, the events of a valid state covering all the species, read
 through the configuration after settling, add up as the moves of the chain with all the atoms
 active. -/
-theorem State.sum_events_cfg_root {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
+private theorem State.sum_events_cfg_root {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
     (t : ℝ) {Q : Cfg → ℝ} (hQ : Lumpable Q) :
     ((events (fun _ => R) s).map fun p => p.2 * Q (((s.apply p.1 t).settle).cfg sp)).sum =
       jumps univ R Q (s.cfg sp) + (rate (fun _ => R) s - evRate univ R (s.cfg sp)) *
@@ -525,7 +525,7 @@ end Root
 
 /-- **In a population with no top, the eventual forest of a site is one tree**, almost surely, from
 a valid state carrying the site. -/
-theorem ae_evObs_single [Nonempty X] {k : ℕ} {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (j : Fin k)
+private theorem ae_evObs_single [Nonempty X] {k : ℕ} {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (j : Fin k)
     {st : State X k × ℝ} (hst : st.1.Valid) (hne : st.1.forest j ≠ []) :
     ∀ᵐ ω ∂popSourceLaw, (evObs r ⊤ j st ω).1.1.card = 1 := by
   obtain ⟨x⟩ := ‹Nonempty X›
@@ -583,7 +583,7 @@ def rootKill (A : Finset (Fin 4)) (ρ' : ℝ → ℝ) (b : Cfg) (t : ℝ) (F : F
 
 /-- **The killing over a first step at the root**: as `killSum_shift`, the atoms apart having merged
 by the end. -/
-theorem rootKill_shift {A : Finset (Fin 4)} {ρ' : ℝ → ℝ}
+private theorem rootKill_shift {A : Finset (Fin 4)} {ρ' : ℝ → ℝ}
     (hρ' : ∀ a b, IntervalIntegrable ρ' volume a b) {b b₁ : Cfg} {t t₁ : ℝ} (htt : t ≤ t₁)
     {F : ForestObs X × ForestObs X}
     (hi : ∀ a ∈ A, b a ≠ b (partner a) → b₁ a = b₁ (partner a) →
@@ -652,7 +652,8 @@ theorem measurable_rootKill (A : Finset (Fin 4)) {ρ' : ℝ → ℝ}
           mrcaClus (d.1, (0 : Finset X → ℝ)) {sp a, sp (partner a)} := fun F => rfl
       simp only [hT', ite_true, hm, capR]
       exact (measurable_pi_apply _).comp (measurable_snd.comp measurable_fst)
-    · have hT' : ∀ F : ForestObs X × ForestObs X, ¬ TogetherF (d.1, F.1.2) (sp a) (sp (partner a)) :=
+    · have hT' : ∀ F : ForestObs X × ForestObs X,
+          ¬ TogetherF (d.1, F.1.2) (sp a) (sp (partner a)) :=
         fun F => hT
       simp only [hT', ite_false, capR]
       exact measurable_const
@@ -664,7 +665,8 @@ theorem measurable_rootKill (A : Finset (Fin 4)) {ρ' : ℝ → ℝ}
           mrcaClus (d.2, (0 : Finset X → ℝ)) {sp a, sp (partner a)} := fun F => rfl
       simp only [hT', ite_true, hm, capR]
       exact (measurable_pi_apply _).comp (measurable_snd.comp measurable_snd)
-    · have hT' : ∀ F : ForestObs X × ForestObs X, ¬ TogetherF (d.2, F.2.2) (sp a) (sp (partner a)) :=
+    · have hT' : ∀ F : ForestObs X × ForestObs X,
+          ¬ TogetherF (d.2, F.2.2) (sp a) (sp (partner a)) :=
         fun F => hT
       simp only [hT', ite_false, capR]
       exact measurable_const
@@ -682,7 +684,7 @@ theorem pairForest_evPair {R : ℝ} (st : State X 2 × ℝ) (ω : ℕ → ℝ ×
 
 /-- **In the root population all the species eventually come together**: from a valid state
 covering all the species, the eventual forests are single trees, almost surely. -/
-theorem ae_evPair_together [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
+private theorem ae_evPair_together [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
     (hcov : s.Covers univ) (t : ℝ) :
     ∀ᵐ ω ∂popSourceLaw, ∀ (j : Fin 2) (x y : X),
       TogetherF (pairForest (evPair (fun _ => R) ⊤ 0 1 (s, t) ω) j) x y := by
@@ -719,7 +721,7 @@ theorem ae_evPair_together [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {s : State X 2}
   exact ⟨c, hc, hxc, this ▸ hyc⟩
 
 /-- **The killing at the root from a later state**, as `lintegral_killG_shift`. -/
-theorem lintegral_rootKill_shift [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin 4)}
+private theorem lintegral_rootKill_shift [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin 4)}
     {ρ' : ℝ → ℝ} (hρ' : ∀ a b, IntervalIntegrable ρ' volume a b) (lam : ℝ) {s s₁ : State X 2}
     (hs : s.Valid) (hs₁ : s₁.Valid) (hcov₁ : s₁.Covers univ) {t t₁ : ℝ} (htt : t ≤ t₁)
     (hpersist : ∀ a, TogetherF (forestObs (s.forest (atomSite a))) (sp a) (sp (partner a)) →
@@ -729,8 +731,9 @@ theorem lintegral_rootKill_shift [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Fins
       mergeHt (forestObs (s₁.forest (atomSite a))) (sp a) (sp (partner a)) = t₁) :
     ∫⁻ ω, ENNReal.ofReal (Real.exp (-(lam * rootKill sp A ρ' (s.cfg sp) t
         (evPair (fun _ => R) ⊤ 0 1 (s₁, t₁) ω)))) ∂popSourceLaw =
-      ENNReal.ofReal (Real.exp (-(lam * ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
-        ∫ h in t..t₁, ρ' h)))) * hudsonRoot sp R lam A ρ' (s₁, t₁) := by
+      ENNReal.ofReal (Real.exp (-(lam *
+        ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
+          ∫ h in t..t₁, ρ' h)))) * hudsonRoot sp R lam A ρ' (s₁, t₁) := by
   rw [hudsonRoot, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_congr_ae ?_
   filter_upwards [ae_goodSrc, ae_evPair_together hR hs₁ hcov₁ t₁] with ω hω htog
@@ -765,12 +768,13 @@ theorem lintegral_rootKill_shift [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Fins
 
 /-- **The first step of the killed functional of the root population** against a clock `Λ` at
 least the total rate. -/
-theorem hudsonRoot_firstStep [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin 4)}
+private theorem hudsonRoot_firstStep [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin 4)}
     {ρ' : ℝ → ℝ} (hρ' : ∀ a b, IntervalIntegrable ρ' volume a b) (lam : ℝ) {s : State X 2}
     (hs : s.Valid) (hcov : s.Covers univ) {Λ : ℝ} (hΛ : 0 < Λ)
     (hsΛ : rate (fun _ => R) s ≤ Λ) (t : ℝ) :
     hudsonRoot sp R lam A ρ' (s, t) = ∫⁻ w,
-      ENNReal.ofReal (Real.exp (-(lam * ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
+      ENNReal.ofReal (Real.exp (-(lam *
+        ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
           ∫ h in t..t + w, ρ' h)))) *
         ((((events (fun _ => R) s).map fun p => ENNReal.ofReal p.2 *
             hudsonRoot sp R lam A ρ' ((s.apply p.1 (t + w)).settle, t + w)).sum +
@@ -821,7 +825,7 @@ theorem hudsonRoot_firstStep [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {A : Finset (
 
 /-- The jumps of the chain against a clock `Λ` at the root, through the events of the state, for a
 lumpable function. -/
-theorem State.ofReal_jumpAvg_root {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
+private theorem State.ofReal_jumpAvg_root {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
     (hcov : s.Covers univ) {Λ : ℝ} (hΛ : 0 < Λ) (hsΛ : rate (fun _ => R) s ≤ Λ) (t : ℝ)
     {Q : Cfg → ℝ} (hQ : ∀ b, 0 ≤ Q b) (hQl : Lumpable Q) :
     ENNReal.ofReal (jumpAvg univ R Λ Q (s.cfg sp)) =
@@ -854,7 +858,7 @@ theorem State.ofReal_jumpAvg_root {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs :
 
 /-- One step of a comparison against a clock: termwise bounds `B ≤ B' + D` give the bound
 `E D` on the mixtures. -/
-theorem firstStep_cmp {R : ℝ} (hR : 0 ≤ R) (x : State X 2) {Λ : ℝ} (hΛ : 0 < Λ)
+private theorem firstStep_cmp {R : ℝ} (hR : 0 ≤ R) (x : State X 2) {Λ : ℝ} (hΛ : 0 < Λ)
     (hxΛ : rate (fun _ => R) x ≤ Λ) (u : ℝ) (E D : ℝ≥0∞) (B B' : State X 2 → ℝ≥0∞)
     (hB : ∀ p ∈ events (fun _ => R) x, B ((x.apply p.1 u).settle) ≤ B' ((x.apply p.1 u).settle) + D)
     (hB0 : B x ≤ B' x + D) :

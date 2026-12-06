@@ -19,7 +19,7 @@ project:
     several sites per gene; tripartition scoring (eq. S5-S10), Algorithms 1 and 2 and Theorem 2;
     the running time and memory of the search; the claims of fig. S1; the multispecies coalescent
     with recombination on a species tree, its one-site marginal, the linkage equilibrium of two
-    sites, and the consistency of CASTER-site under it. Several printed statements are false: the
+    sites and of two pairs, and the consistency of CASTER-site and of CASTER-pair under it. Several printed statements are false: the
     F84 weights of Fig. 1D, the memory bounds of Algorithm 1 as its line 17 orders the recursion,
     the consistency of CASTER-pair's switching of weights, the unconditional running time of the
     two-step search, and the uniqueness claim of fig. S1. Each is proved in corrected form beside a
@@ -92,13 +92,12 @@ related_formalizations:
 
 status:
   scope: >-
-    Every mathematical claim of the paper and of its Supplementary Materials is formalized, but
-    one: consistency under the coalescent with recombination is proved for CASTER-site, and for
-    CASTER-pair it is proved up to one identity in progress (hudson_laplace, the only sorry, which
-    links Hudson's model to the chain of a pair on a quartet). The simulations and empirical analyses are not
+    Every mathematical claim of the paper and of its Supplementary Materials is formalized,
+    including consistency under the coalescent with recombination, for CASTER-site and for
+    CASTER-pair (pairs whose two sites share their substitution process). The simulations and empirical analyses are not
     mathematical claims and are not formalized. Running times are counts of the operations that the
     paper charges, with no machine model.
-  sorry_count: 1
+  sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 

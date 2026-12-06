@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/formal-phylogenetics/lean4-caster/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-caster/actions/workflows/lean_action_ci.yml)
 
-This repository is a Lean 4 formalization, in progress, of Chao Zhang, Rasmus Nielsen and Siavash
+This repository is a Lean 4 formalization of Chao Zhang, Rasmus Nielsen and Siavash
 Mirarab (2025), "CASTER: Direct species tree inference from whole-genome alignments", Science
 387(6737), eadk9688, [doi:10.1126/science.adk9688](https://doi.org/10.1126/science.adk9688), with
 its Supplementary Materials. CASTER estimates a species tree directly from a whole-genome alignment:
@@ -16,9 +16,10 @@ its greedy search with a dynamic program over tripartitions finds the species tr
 data (Theorem 2); and it bounds the running time of the search and claims consistency under the
 coalescent with recombination.
 
-Every mathematical claim of the paper and of its supplement is formalized and proved, but one:
-consistency under the coalescent with recombination is proved for CASTER-site, and CASTER-pair
-under recombination is under study. <!-- PENDING: CASTER-pair under recombination --> Several
+Every mathematical claim of the paper and of its supplement is formalized and proved, including
+consistency under the coalescent with recombination, which the paper only sketches: for
+CASTER-site, and for CASTER-pair when the two sites of a pair share their substitution process.
+Several
 statements are false as printed (the F84 weights of Fig. 1D, the memory bounds of the search as its
 pseudocode orders the recursion, the consistency of CASTER-pair's switching of weights, the
 unconditional running time of the two-step search, and the uniqueness claim of fig. S1): each is
@@ -39,7 +40,7 @@ the collection rooted at
 | Proposition 1, Theorem 1 for CASTER-site and CASTER-pair | Proved, with independent, identically distributed genes (Remark 2; E3) |
 | Several sites per gene; the summed pair weights under F81 and K81 | Proved |
 | CASTER-pair's switching rule (supplement pp. S11-S12) | Refuted, with and without the grouping of sites (E6) |
-| Consistency under the Hudson coalescent | Proved for CASTER-site; CASTER-pair not formalized (E5) <!-- PENDING: CASTER-pair under recombination --> |
+| Consistency under the Hudson coalescent | Proved for CASTER-site and for CASTER-pair (pairs sharing their substitution process), by arguments of the formalization's own (E5) |
 | Tripartition scoring (eq. S5-S10), Algorithms 1 and 2, Theorem 2 | Proved |
 | Running time and memory | `O(n² k)` proved; the stack and the memory-saving variant refuted with the height order of Algorithm 1's line 17 and proved with the order by size (E4); the two-step bound proved under weighted ASTRAL's condition (6) and refuted without it (E7) |
 | Fig. S1 | Proved; the caption's uniqueness of `-1/2` refuted on `1 ≤ r < 12` and proved over `r ≥ 1` (E10) |
@@ -65,7 +66,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Running time | [`Caster.greedyCost_le`](Caster/Cost.lean#L782), [`Caster.wrHeld_not_log`](Caster/Cost.lean#L909), [`Caster.lowMemCost_not_nlogn`](Caster/Cost.lean#L985), [`Caster.sizeOrder_held_le`](Caster/Cost.lean#L1114) | Algorithm 1 takes `O(n² k)` operations; with the height order of line 17 the stack holds `Θ(√n)` matrices and the memory-saving variant takes `Θ(n^{3/2} k)` per placement; with the order by size, `O(log n)` and `O(nk log n)`. |
 | Two-step search | [`Caster.dac_cost`](Caster/DAC.lean#L841), [`Caster.dac_cost_unconditional_false`](Caster/DAC.lean#L982) | Under condition (6), `O(n^{1.5+ε} k)` operations with high probability; without it, `Θ(n² k)` can occur. |
 | Several sites per gene | [`Caster.theorem_multiSite`](Caster/MultiSite.lean#L789) | Consistency holds with a random number of sites per gene, independent of its gene tree. |
-| Hudson coalescent | [`Caster.Hudson.caster_consistent_hudson`](Caster/Hudson/Consistency.lean#L61), [`Caster.Hudson.hudson_equilibrium`](Caster/Hudson/Equilibrium.lean#L62) | Under the multispecies coalescent with recombination, two sites are within `C/R` of independence, and CASTER-site is consistent over the sites of a genome. |
+| Hudson coalescent | [`Caster.Hudson.caster_consistent_hudson`](Caster/Hudson/Consistency.lean#L61), [`Caster.Hudson.caster_pair_consistent_hudson_full`](Caster/Hudson/PairUnit/BridgeH3.lean#L1155), [`Caster.Hudson.hudson_equilibrium`](Caster/Hudson/Equilibrium.lean#L62) | Under the multispecies coalescent with recombination, two sites are within `C/R` of independence; CASTER-site is consistent over the sites of a genome, and CASTER-pair over its pairs, with any recombination inside a pair when its two sites share their substitution process. |
 | Fig. S1 ✓ | [`Caster.figS1_unique_false`](Caster/FigS1.lean#L263), [`Caster.figS1_unique`](Caster/FigS1.lean#L299) | A weight other than `-1/2` gives both zone trees positive gaps for every `1 ≤ r < 12`; over all `r ≥ 1`, `-1/2` is the only one. |
 
 ## What the audit found

@@ -26,7 +26,7 @@ namespace Caster.Hudson
 variable {X : Type*} [Fintype X] [DecidableEq X] {sp : Fin 4 → X}
 
 /-- In a valid state covering `C`, the atoms carried are those of the species of `C`. -/
-theorem State.active_eq_of_covers {s : State X 2} (hs : s.Valid) {C : Finset X} (hC : C ≠ univ)
+private theorem State.active_eq_of_covers {s : State X 2} (hs : s.Valid) {C : Finset X} (hC : C ≠ univ)
     (hcov : s.Covers C) : s.active sp = univ.filter fun a => sp a ∈ C := by
   have hnf := State.found_eq_none_of_covers hs hC hcov
   ext a
@@ -58,7 +58,7 @@ theorem ofReal_list_sum_map' {α : Type*} (l : List α) (g : α → ℝ) (hg : �
       ih fun b hb => hg b (List.mem_cons_of_mem _ hb)]
 
 /-- **The jumps of the chain against a clock `Λ`, through the events of the state.** -/
-theorem State.ofReal_jumpAvg {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
+private theorem State.ofReal_jumpAvg {R : ℝ} (hR : 0 ≤ R) {s : State X 2} (hs : s.Valid)
     {C : Finset X} (hC : C ≠ univ) (hcov : s.Covers C) {Λ : ℝ} (hΛ : 0 < Λ)
     (hsΛ : rate (fun _ => R) s ≤ Λ) (t : ℝ) {Q : Cfg → ℝ} (hQ : ∀ b, 0 ≤ Q b) :
     ENNReal.ofReal (jumpAvg (s.active sp) R Λ Q (s.cfg sp)) =
@@ -114,7 +114,7 @@ valid states closed under the events: a function `Gc` of the configuration and t
 values in `[0, 1]`, that has the first-step equation of the chain against the clock `Λ` at every
 height in `[t₀, T)`, and whose jumps are those of the events of the states of `Kc`, is the
 killed functional there. -/
-theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R) (A : Finset (Fin 4))
+private theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R) (A : Finset (Fin 4))
     {ρ' : ℝ → ℝ} (hρ' : ∀ a b, IntervalIntegrable ρ' volume a b)
     (hρ0 : ∀ h, 0 ≤ ρ' h) {lam : ℝ} (hlam : 0 ≤ lam) {T t₀ : ℝ} {f : Cfg → ℝ}
     (hf : ∀ b, 0 ≤ f b ∧ f b ≤ 1) {Gc : Cfg → ℝ → ℝ} (hG : ∀ b t, 0 ≤ Gc b t ∧ Gc b t ≤ 1)
@@ -180,13 +180,15 @@ theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R) (A : F
       (B' : State X 2 → ℝ → ℝ≥0∞),
       (∀ y u, K y u → B y u ≤ B' y u + D) →
       ∀ w, 0 ≤ w → ((t' + w : ℝ) : WithTop ℝ) < (T : WithTop ℝ) →
-        ENNReal.ofReal (Real.exp (-(lam * ((A.filter fun a => x.cfg sp a ≠ x.cfg sp (partner a)).card
-          * ∫ h in t'..t' + w, ρ' h)))) *
+        ENNReal.ofReal (Real.exp (-(lam *
+          ((A.filter fun a => x.cfg sp a ≠ x.cfg sp (partner a)).card *
+            ∫ h in t'..t' + w, ρ' h)))) *
           ((((events (fun _ => R) x).map fun p => ENNReal.ofReal p.2 *
             B ((x.apply p.1 (t' + w)).settle) (t' + w)).sum +
             ENNReal.ofReal (Λ - rate (fun _ => R) x) * B x (t' + w)) / ENNReal.ofReal Λ) ≤
-        ENNReal.ofReal (Real.exp (-(lam * ((A.filter fun a => x.cfg sp a ≠ x.cfg sp (partner a)).card
-          * ∫ h in t'..t' + w, ρ' h)))) *
+        ENNReal.ofReal (Real.exp (-(lam *
+          ((A.filter fun a => x.cfg sp a ≠ x.cfg sp (partner a)).card *
+            ∫ h in t'..t' + w, ρ' h)))) *
           ((((events (fun _ => R) x).map fun p => ENNReal.ofReal p.2 *
             B' ((x.apply p.1 (t' + w)).settle) (t' + w)).sum +
             ENNReal.ofReal (Λ - rate (fun _ => R) x) * B' x (t' + w)) / ENNReal.ofReal Λ) + D := by
@@ -209,7 +211,8 @@ theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R) (A : F
       have hrate := sum_ofReal_rates hR x
       have hsplit : ENNReal.ofReal Λ = ENNReal.ofReal (rate (fun _ => R) x) +
           ENNReal.ofReal (Λ - rate (fun _ => R) x) := by
-        rw [← ENNReal.ofReal_add (rate_nonneg_of (fun _ => hR) x) (sub_nonneg.2 (hΛs x (hKv x hk.1)))]
+        rw [← ENNReal.ofReal_add (rate_nonneg_of (fun _ => hR) x)
+          (sub_nonneg.2 (hΛs x (hKv x hk.1)))]
         ring_nf
       calc _ ≤ ((events (fun _ => R) x).map fun p => ENNReal.ofReal p.2 *
             B' ((x.apply p.1 (t' + w)).settle) (t' + w)).sum +

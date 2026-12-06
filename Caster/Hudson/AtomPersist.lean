@@ -36,7 +36,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 
 /-! ### Forests of a union -/
 
-theorem togetherF_union_iff (F F' : ForestObs X) (x y : X) :
+private theorem togetherF_union_iff (F F' : ForestObs X) (x y : X) :
     TogetherF (F.union F') x y ↔ TogetherF F x y ∨ TogetherF F' x y := by
   unfold TogetherF ForestObs.union
   simp only [mem_union]
@@ -48,7 +48,7 @@ theorem togetherF_union_iff (F F' : ForestObs X) (x y : X) :
     · exact ⟨c, Or.inl hc, hx, hy⟩
     · exact ⟨c, Or.inr hc, hx, hy⟩
 
-theorem mem_lineageTaxa_of_togetherF {L : List (TimedTree X)} {x y : X}
+private theorem mem_lineageTaxa_of_togetherF {L : List (TimedTree X)} {x y : X}
     (h : TogetherF (forestObs L) x y) : x ∈ lineageTaxa L := by
   obtain ⟨c, hc, hx, -⟩ := h
   simp only [forestObs, List.mem_toFinset, List.mem_map] at hc
@@ -56,7 +56,7 @@ theorem mem_lineageTaxa_of_togetherF {L : List (TimedTree X)} {x y : X}
   exact List.mem_flatMap.2 ⟨T, hT, GeneTree.mem_leafSet.1 hx⟩
 
 /-- A set holding a species that is not in a forest is not a cluster of it. -/
-theorem forestObs_clusters_of_notMem {L : List (TimedTree X)} {x : X} (hx : x ∉ lineageTaxa L)
+private theorem forestObs_clusters_of_notMem {L : List (TimedTree X)} {x : X} (hx : x ∉ lineageTaxa L)
     {C : Finset X} (hxC : x ∈ C) : C ∉ (forestObs L).1.2 ∧ (forestObs L).2 C = 0 := by
   have hT : ∀ T ∈ L, C ∉ T.tree.clusters := fun T hT hC =>
     hx (List.mem_flatMap.2 ⟨T, hT, GeneTree.mem_leafSet.1
@@ -70,20 +70,20 @@ theorem forestObs_clusters_of_notMem {L : List (TimedTree X)} {x : X} (hx : x �
     obtain ⟨T, hT', rfl⟩ := List.mem_map.1 ha
     exact ite_eq_right (hT T hT')
 
-theorem not_mem_lineageTaxa_right {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
+private theorem not_mem_lineageTaxa_right {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
     {x : X} (hx : x ∈ lineageTaxa L) : x ∉ lineageTaxa L' := by
   unfold ValidForest lineageTaxa at hv
   rw [List.flatMap_append, List.nodup_append] at hv
   exact fun h => hv.2.2 x hx x h rfl
 
-theorem togetherF_append_left_iff {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
+private theorem togetherF_append_left_iff {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
     {x y : X} (hx : x ∈ lineageTaxa L) :
     TogetherF (forestObs (L ++ L')) x y ↔ TogetherF (forestObs L) x y := by
   rw [forestObs_append, togetherF_union_iff]
   refine ⟨fun h => h.resolve_right fun h' => ?_, Or.inl⟩
   exact not_mem_lineageTaxa_right hv hx (mem_lineageTaxa_of_togetherF h')
 
-theorem mergeHt_append_left {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
+private theorem mergeHt_append_left {L L' : List (TimedTree X)} (hv : ValidForest (L ++ L'))
     {x y : X} (h : TogetherF (forestObs L) x y) :
     mergeHt (forestObs (L ++ L')) x y = mergeHt (forestObs L) x y := by
   have hx := mem_lineageTaxa_of_togetherF h
@@ -107,7 +107,7 @@ theorem mergeHt_append_left {L L' : List (TimedTree X)} (hv : ValidForest (L ++ 
 
 /-! ### The forest entering a population -/
 
-theorem exists_perm_enteringState (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ)
+private theorem exists_perm_enteringState (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ)
     {C B : Finset X} (hC : C ∈ σ.clusters) (hB : B ∈ childClusters σ.clusters C) (j : Fin k) :
     ∃ rest, ((enteringState (k := k) σ r η C).forest j).Perm
       ((leavingState (k := k) σ r η B).forest j ++ rest) := by
@@ -124,7 +124,7 @@ theorem exists_perm_enteringState (σ : SpeciesTree X) (r : ℕ → ℝ) (η : F
 /-- **The forest entering a population, on the species of a child**: two species, the first in the
 child `B`, are together entering the population exactly when they are together leaving `B`, with
 the same merge height. -/
-theorem togetherF_enteringState_child (σ : SpeciesTree X) (r : ℕ → ℝ)
+private theorem togetherF_enteringState_child (σ : SpeciesTree X) (r : ℕ → ℝ)
     (η : Finset X → ℕ → ℝ × ℝ) {C B : Finset X} (hC : C ∈ σ.clusters)
     (hB : B ∈ childClusters σ.clusters C) (j : Fin k) {x : X} (hx : x ∈ B) (y : X) :
     (TogetherF (forestObs ((enteringState (k := k) σ r η C).forest j)) x y ↔
@@ -198,7 +198,7 @@ theorem MergesLe.apply_settle {s : State X k} (hs : s.Valid) {T t : ℝ} (h : Me
   · exact h j x y h1
   · exact WithTop.coe_le_coe.2 ht
 
-theorem mergesLe_outPop {r : ℕ → ℝ} {T : ℝ} {st : State X k × ℝ} (hs : st.1.Valid)
+private theorem mergesLe_outPop {r : ℕ → ℝ} {T : ℝ} {st : State X k × ℝ} (hs : st.1.Valid)
     (h : MergesLe st.1 T) {ω : ℕ → ℝ × ℝ} (hω : GoodSrc ω) :
     MergesLe (outPop r (T : WithTop ℝ) st ω) T := by
   have hstep : ∀ (st st' : State X k × ℝ) (p : ℝ × ℝ), (st.1.Valid ∧ MergesLe st.1 T) →
@@ -219,7 +219,7 @@ theorem two_le_card_of_ne {σ : SpeciesTree X} {C : Finset X} (hC : C ∈ σ.clu
 
 /-- **The merge heights entering and leaving a population** are at most its bottom and its
 top. -/
-theorem mergesLe_tree (σ : SpeciesTree X) (r : ℕ → ℝ) {η : Finset X → ℕ → ℝ × ℝ}
+private theorem mergesLe_tree (σ : SpeciesTree X) (r : ℕ → ℝ) {η : Finset X → ℕ → ℝ × ℝ}
     (hη : AllGood η) : ∀ (n : ℕ) {C : Finset X}, C.card = n → C ∈ σ.clusters →
       MergesLe (enteringState (k := k) σ r η C) (speciesHeight σ C) ∧
       (C ≠ univ → MergesLe (leavingState (k := k) σ r η C) (speciesHeight σ C + σ.length C)) := by

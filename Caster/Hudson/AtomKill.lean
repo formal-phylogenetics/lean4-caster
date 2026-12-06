@@ -54,7 +54,7 @@ section Together
 variable {sp} {s : State X 2}
 
 /-- In a valid state, an atom is not both on a lineage and in the recorded tree of its site. -/
-theorem State.not_hasAtom_and_found (hs : s.Valid) {l : Lineage X 2} (hl : l ∈ s.lins)
+private theorem State.not_hasAtom_and_found (hs : s.Valid) {l : Lineage X 2} (hl : l ∈ s.lins)
     {a : Fin 4} (ha : l.HasAtom sp a) : ¬ s.FoundAtom sp a := by
   rintro ⟨T, hT, haT⟩
   have hmem : l.tree (atomSite a) ∈ s.forest (atomSite a) := State.tree_mem_forest hl ha.1
@@ -99,7 +99,7 @@ theorem State.Together.trans (hs : s.Valid) {a b c : Fin 4} (h1 : s.Together sp 
   · exact absurd hb (State.not_hasAtom_and_found hs hl' hb')
   · exact Or.inr ⟨hj.trans hj', ha, hc⟩
 
-theorem State.Together.refl_left {a b : Fin 4} (h : s.Together sp a b) : s.Together sp a a := by
+private theorem State.Together.refl_left {a b : Fin 4} (h : s.Together sp a b) : s.Together sp a a := by
   rcases h with ⟨l, hl, ha, -⟩ | ⟨-, ha, -⟩
   · exact Or.inl ⟨l, hl, ha, ha⟩
   · exact Or.inr ⟨rfl, ha, ha⟩
@@ -185,13 +185,13 @@ theorem ae_goodSrc : ∀ᵐ ω ∂popSourceLaw, GoodSrc ω := by
   rw [← hmap] at h1
   exact ae_of_ae_map (measurable_pi_apply n).aemeasurable h1
 
-theorem GoodSrc.shift {ω : ℕ → ℝ × ℝ} (h : GoodSrc ω) : GoodSrc fun m => ω (m + 1) :=
+private theorem GoodSrc.shift {ω : ℕ → ℝ × ℝ} (h : GoodSrc ω) : GoodSrc fun m => ω (m + 1) :=
   fun n => h (n + 1)
 
 variable {k : ℕ}
 
 /-- **An invariant of the steps with good sources** holds along the run. -/
-theorem runPop_good_inv {r : ℕ → ℝ} {top : WithTop ℝ} (P : State X k × ℝ → Prop)
+private theorem runPop_good_inv {r : ℕ → ℝ} {top : WithTop ℝ} (P : State X k × ℝ → Prop)
     (hstep : ∀ st st' p, P st → 0 ≤ p.1 → stepPop r top p st = some st' → P st') :
     ∀ (n : ℕ) (st : State X k × ℝ) (ω : ℕ → ℝ × ℝ), GoodSrc ω → P st →
       P (runPop r top n st ω)
@@ -302,14 +302,14 @@ theorem runPop_mergeHt {r : ℕ → ℝ} {top : WithTop ℝ} {s : State X k} (hs
 
 /-! ### The first step of an integral -/
 
-theorem lintegral_list_sum_measure {α β : Type*} [MeasurableSpace β] (L : List α)
+private theorem lintegral_list_sum_measure {α β : Type*} [MeasurableSpace β] (L : List α)
     (μ : α → Measure β) (g : β → ℝ≥0∞) :
     ∫⁻ x, g x ∂(L.map μ).sum = (L.map fun a => ∫⁻ x, g x ∂μ a).sum := by
   induction L with
   | nil => simp
   | cons a L ih => simp [lintegral_add_measure, ih]
 
-theorem list_sum_measure_apply {α β : Type*} [MeasurableSpace β] (L : List α)
+private theorem list_sum_measure_apply {α β : Type*} [MeasurableSpace β] (L : List α)
     (μ : α → Measure β) (B : Set β) :
     (L.map μ).sum B = (L.map fun a => μ a B).sum := by
   induction L with
@@ -489,7 +489,7 @@ theorem killSum_shift {A : Finset (Fin 4)} {ρ' : ℝ → ℝ}
   ring
 
 /-- **The killing when nothing happens before the top**: the atoms apart in `b` are apart in `v`. -/
-theorem killSum_stay {A : Finset (Fin 4)} {ρ' : ℝ → ℝ} {b : Cfg} {t T : ℝ} (ht : t ≤ T)
+private theorem killSum_stay {A : Finset (Fin 4)} {ρ' : ℝ → ℝ} {b : Cfg} {t T : ℝ} (ht : t ≤ T)
     {v : PairView X} (h : ∀ a ∈ A, b a ≠ b (partner a) → atomMerge sp v a = ⊤) :
     killSum sp A ρ' b t T v =
       (A.filter fun a => b a ≠ b (partner a)).card * ∫ h in t..T, ρ' h := by
@@ -507,7 +507,7 @@ def viewDisc (o : PairView X) :
       Finset (Finset X × Finset X) :=
   (o.1.1, o.2.1.1, o.2.2)
 
-theorem measurable_viewDisc : Measurable (viewDisc (X := X)) :=
+private theorem measurable_viewDisc : Measurable (viewDisc (X := X)) :=
   (measurable_fst.comp measurable_fst).prodMk
     ((measurable_fst.comp (measurable_fst.comp measurable_snd)).prodMk
       (measurable_snd.comp measurable_snd))
@@ -517,9 +517,9 @@ def viewWith (d : (Finset (Finset X) × Finset (Finset X)) × (Finset (Finset X)
     Finset (Finset X)) × Finset (Finset X × Finset X)) (o : PairView X) : PairView X :=
   ((d.1, o.1.2), (d.2.1, o.2.1.2), d.2.2)
 
-theorem viewWith_viewDisc (o : PairView X) : viewWith (viewDisc o) o = o := rfl
+private theorem viewWith_viewDisc (o : PairView X) : viewWith (viewDisc o) o = o := rfl
 
-theorem measurable_capTop_atomMerge (d : (Finset (Finset X) × Finset (Finset X)) ×
+private theorem measurable_capTop_atomMerge (d : (Finset (Finset X) × Finset (Finset X)) ×
     (Finset (Finset X) × Finset (Finset X)) × Finset (Finset X × Finset X)) (a : Fin 4)
     (T : ℝ) : Measurable fun o : PairView X => capTop (atomMerge sp (viewWith d o) a) T := by
   unfold atomMerge viewForest mergeHt
@@ -596,8 +596,9 @@ theorem lintegral_killG_shift {R : ℝ} (hR : 0 ≤ R) {A : Finset (Fin 4)} {ρ'
       mergeHt (forestObs (s₁.forest (atomSite a))) (sp a) (sp (partner a)) = t₁) :
     ∫⁻ ω, killG sp A ρ' lam T f (s.cfg sp) t
         (pairView 0 1 (outPopD (fun _ => R) T (s₁, t₁) ω)) ∂popSourceLaw =
-      ENNReal.ofReal (Real.exp (-(lam * ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
-        ∫ h in t..t₁, ρ' h)))) * hudsonKill sp R lam T A ρ' f (s₁, t₁) := by
+      ENNReal.ofReal (Real.exp (-(lam *
+        ((A.filter fun a => s.cfg sp a ≠ s.cfg sp (partner a)).card *
+          ∫ h in t..t₁, ρ' h)))) * hudsonKill sp R lam T A ρ' f (s₁, t₁) := by
   rw [hudsonKill, ← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_congr_ae ?_
   filter_upwards [ae_goodSrc, ae_outPopD_eq (fun _ => hR) T (st := (s₁, t₁)) hs₁] with ω hω hD

@@ -166,7 +166,7 @@ theorem State.eq_of_hasAtom {s : State X 2} (hs : s.Valid) {l l' : Lineage X 2}
 
 /-- The block of an atom carried by a lineage of a valid state with no recorded tree is the set of
 atoms of that lineage. -/
-theorem State.block_eq_atoms {s : State X 2} (hs : s.Valid) (hnf : ∀ j, s.found j = none)
+private theorem State.block_eq_atoms {s : State X 2} (hs : s.Valid) (hnf : ∀ j, s.found j = none)
     {l : Lineage X 2} (hl : l ∈ s.lins) {a : Fin 4} (ha : l.HasAtom sp a) :
     s.block sp a = l.atoms sp := by
   ext a'
@@ -180,7 +180,7 @@ theorem State.block_eq_atoms {s : State X 2} (hs : s.Valid) (hnf : ∀ j, s.foun
   · exact fun h => Or.inr ⟨l, hl, ha, h⟩
 
 /-- The block of an atom carried by no lineage of a state with no recorded tree is the atom. -/
-theorem State.block_eq_singleton {s : State X 2} (hnf : ∀ j, s.found j = none) {a : Fin 4}
+private theorem State.block_eq_singleton {s : State X 2} (hnf : ∀ j, s.found j = none) {a : Fin 4}
     (ha : ∀ l ∈ s.lins, ¬ l.HasAtom sp a) : s.block sp a = {a} := by
   ext a'
   simp only [State.block, mem_insert, mem_filter, mem_univ, true_and, State.Together,
@@ -199,7 +199,7 @@ theorem State.cfg_eq_min_atoms {s : State X 2} (hs : s.Valid) (hnf : ∀ j, s.fo
   congr 1
   exact State.block_eq_atoms hs hnf hl ha
 
-theorem State.cfg_eq_self {s : State X 2} (hnf : ∀ j, s.found j = none) {a : Fin 4}
+private theorem State.cfg_eq_self {s : State X 2} (hnf : ∀ j, s.found j = none) {a : Fin 4}
     (ha : ∀ l ∈ s.lins, ¬ l.HasAtom sp a) : s.cfg sp a = a := by
   unfold State.cfg
   simp only [State.block_eq_singleton hnf ha, min'_singleton]
@@ -237,7 +237,7 @@ end Valid
 def Lineage.label4 (l : Lineage X 2) : Fin 4 :=
   if h : (l.atoms sp).Nonempty then (l.atoms sp).min' h else 0
 
-theorem Lineage.hasAtom_coalesce (u v : Lineage X 2) (t : ℝ) (a : Fin 4) :
+private theorem Lineage.hasAtom_coalesce (u v : Lineage X 2) (t : ℝ) (a : Fin 4) :
     (u.coalesce v t).HasAtom sp a ↔ u.HasAtom sp a ∨ v.HasAtom sp a := by
   unfold Lineage.HasAtom Lineage.coalesce
   simp only [mem_union]
@@ -247,7 +247,7 @@ theorem Lineage.hasAtom_coalesce (u v : Lineage X 2) (t : ℝ) (a : Fin 4) :
   · simp [hu, hv]
   · simp [hu, hv]
 
-theorem Lineage.atoms_coalesce (u v : Lineage X 2) (t : ℝ) :
+private theorem Lineage.atoms_coalesce (u v : Lineage X 2) (t : ℝ) :
     (u.coalesce v t).atoms sp = u.atoms sp ∪ v.atoms sp := by
   ext a
   simp only [Lineage.atoms, mem_filter, mem_univ, true_and, mem_union,
@@ -272,7 +272,7 @@ theorem State.found_eq_none_of_covers (hs : s.Valid) (hC : C ≠ univ) (hcov : s
 
 /-- **After a coalescence away from the root**: the state is settled already, valid, and with no
 recorded tree. -/
-theorem State.coalesce_facts (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p q : ℕ}
+private theorem State.coalesce_facts (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p q : ℕ}
     (hpq : p < q) (hq : q < s.lins.length) (t : ℝ) :
     (s.coalesce p q t).settle = s.coalesce p q t ∧ (s.coalesce p q t).Valid ∧
       ∀ j, (s.coalesce p q t).found j = none := by
@@ -336,7 +336,7 @@ theorem State.coalesce_valid_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) 
 
 /-- **The configuration after a coalescence**, before settling: the two lineages merge their
 atoms. -/
-theorem State.cfg_coalesce_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {p q : ℕ}
+private theorem State.cfg_coalesce_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {p q : ℕ}
     (hpq : p < q) (hq : q < s.lins.length) (t : ℝ) :
     (s.coalesce p q t).cfg sp =
       if (s.lins[p].atoms sp).Nonempty ∧ (s.lins[q].atoms sp).Nonempty then
@@ -467,7 +467,7 @@ theorem State.cfg_coalesce_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {p
 
 /-- **The configuration after a coalescence away from the root**: the two lineages merge their
 atoms. -/
-theorem State.cfg_coalesce (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p q : ℕ}
+private theorem State.cfg_coalesce (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p q : ℕ}
     (hpq : p < q) (hq : q < s.lins.length) (t : ℝ) :
     ((s.coalesce p q t).settle).cfg sp =
       if (s.lins[p].atoms sp).Nonempty ∧ (s.lins[q].atoms sp).Nonempty then
@@ -479,19 +479,19 @@ theorem State.cfg_coalesce (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) 
 
 end Event
 
-theorem Lineage.hasAtom_left (l : Lineage X 2) (a : Fin 4) :
+private theorem Lineage.hasAtom_left (l : Lineage X 2) (a : Fin 4) :
     (l.left 0).HasAtom sp a ↔ l.HasAtom sp a ∧ atomSite a = 0 := by
   unfold Lineage.HasAtom Lineage.left
   simp only [mem_filter]
   rcases atomSite_eq_or a with h | h <;> simp [h]
 
-theorem Lineage.hasAtom_right (l : Lineage X 2) (a : Fin 4) :
+private theorem Lineage.hasAtom_right (l : Lineage X 2) (a : Fin 4) :
     (l.right 0).HasAtom sp a ↔ l.HasAtom sp a ∧ atomSite a = 1 := by
   unfold Lineage.HasAtom Lineage.right
   simp only [mem_filter]
   rcases atomSite_eq_or a with h | h <;> simp [h]
 
-theorem atomSite_eq_zero_iff (a : Fin 4) : atomSite a = 0 ↔ (a : ℕ) < 2 := by
+private theorem atomSite_eq_zero_iff (a : Fin 4) : atomSite a = 0 ↔ (a : ℕ) < 2 := by
   unfold atomSite
   split_ifs with h <;> simp [h]
 
@@ -501,8 +501,9 @@ variable {sp} {s : State X 2} {C : Finset X}
 
 /-- **After a recombination away from the root**: the state is settled already, valid, and with
 no recorded tree. -/
-theorem State.recombine_facts (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p : ℕ}
-    (hp : p < s.lins.length) (hboth : (0 : Fin 2) ∈ s.lins[p].sites ∧ (1 : Fin 2) ∈ s.lins[p].sites) :
+private theorem State.recombine_facts (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p : ℕ}
+    (hp : p < s.lins.length)
+    (hboth : (0 : Fin 2) ∈ s.lins[p].sites ∧ (1 : Fin 2) ∈ s.lins[p].sites) :
     (s.recombine p 0).settle = s.recombine p 0 ∧ (s.recombine p 0).Valid ∧
       ∀ j, (s.recombine p 0).found j = none := by
   have hnf := State.found_eq_none_of_covers hs hC hcov
@@ -557,7 +558,7 @@ theorem State.recombine_valid_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none)
 
 /-- **The configuration after a recombination**, before settling: the atoms of the lineage of
 each site separate. -/
-theorem State.cfg_recombine_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {p : ℕ}
+private theorem State.cfg_recombine_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {p : ℕ}
     (hp : p < s.lins.length)
     (hboth : (0 : Fin 2) ∈ s.lins[p].sites ∧ (1 : Fin 2) ∈ s.lins[p].sites) :
     (s.recombine p 0).cfg sp =
@@ -717,7 +718,7 @@ theorem State.cfg_recombine_raw (hs : s.Valid) (hnf : ∀ j, s.found j = none) {
 
 /-- **The configuration after a recombination away from the root**: the atoms of the lineage of
 each site separate. -/
-theorem State.cfg_recombine (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p : ℕ}
+private theorem State.cfg_recombine (hs : s.Valid) (hC : C ≠ univ) (hcov : s.Covers C) {p : ℕ}
     (hp : p < s.lins.length)
     (hboth : (0 : Fin 2) ∈ s.lins[p].sites ∧ (1 : Fin 2) ∈ s.lins[p].sites) :
     ((s.recombine p 0).settle).cfg sp =
@@ -744,7 +745,7 @@ instance (l : Lineage X 2) : Decidable (l.BothAtoms sp) := by
   infer_instance
 
 /-- The two-element sets of a finite set of labels are the pairs `l < l'` of them. -/
-theorem sum_powersetCard_two {M : Type*} [AddCommMonoid M] (S : Finset (Fin 4))
+private theorem sum_powersetCard_two {M : Type*} [AddCommMonoid M] (S : Finset (Fin 4))
     (g : Fin 4 × Fin 4 → M) :
     ∑ P ∈ S.powersetCard 2, (if h : P.Nonempty then g (P.min' h, P.max' h) else 0) =
       ∑ p ∈ (S ×ˢ S).filter (fun p => p.1 < p.2), g p := by
@@ -791,7 +792,7 @@ section Labels
 
 variable {sp} {s : State X 2}
 
-theorem State.label4_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) {l : Lineage X 2}
+private theorem State.label4_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) {l : Lineage X 2}
     (hl : l ∈ s.lins) (hne : (l.atoms sp).Nonempty) :
     s.cfg sp (l.label4 sp) = l.label4 sp := by
   have hm : l.label4 sp ∈ l.atoms sp := by
@@ -802,7 +803,7 @@ theorem State.label4_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) {l : Line
   simp [Lineage.label4, hne]
 
 /-- **The labels of the lineages with atoms** are the active atoms that label themselves. -/
-theorem State.labels_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
+private theorem State.labels_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
     ((s.lins.filter fun l => decide (l.atoms sp).Nonempty).map (Lineage.label4 sp)).toFinset =
       univ.filter fun a => a ∈ s.active sp ∧ s.cfg sp a = a := by
   ext a
@@ -822,7 +823,7 @@ theorem State.labels_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
     exact hself
 
 /-- The labels of the lineages with atoms are distinct. -/
-theorem State.nodup_label4 (hs : s.Valid) :
+private theorem State.nodup_label4 (hs : s.Valid) :
     ((s.lins.filter fun l => decide (l.atoms sp).Nonempty).map (Lineage.label4 sp)).Nodup := by
   have hpw : s.lins.Pairwise fun l l' => (l.atoms sp).Nonempty → (l'.atoms sp).Nonempty →
       l.label4 sp ≠ l'.label4 sp := by
@@ -844,7 +845,7 @@ theorem State.nodup_label4 (hs : s.Valid) :
   exact List.pairwise_map.2 this
 
 /-- **The merges of the chain are the pairs of labels of the lineages with atoms.** -/
-theorem State.mergePairs_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
+private theorem State.mergePairs_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
     mergePairs (s.active sp) (s.cfg sp) =
       (((s.lins.filter fun l => decide (l.atoms sp).Nonempty).map (Lineage.label4 sp)).toFinset
         ×ˢ ((s.lins.filter fun l => decide (l.atoms sp).Nonempty).map
@@ -855,7 +856,7 @@ theorem State.mergePairs_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
   tauto
 
 /-- **The splits of the chain are the labels of the lineages with atoms of both sites.** -/
-theorem State.splitLabels_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
+private theorem State.splitLabels_eq (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
     splitLabels (s.active sp) (s.cfg sp) =
       ((s.lins.filter fun l => decide (l.BothAtoms sp)).map (Lineage.label4 sp)).toFinset := by
   ext lab
@@ -915,10 +916,10 @@ end Labels
 
 /-! ### The events of a state through its configuration -/
 
-theorem min'_pair (x y : Fin 4) : ({x, y} : Finset (Fin 4)).min' (by simp) = min x y := by
+private theorem min'_pair (x y : Fin 4) : ({x, y} : Finset (Fin 4)).min' (by simp) = min x y := by
   rw [Finset.min'_insert _ _ (by simp), min'_singleton, min_comm]
 
-theorem max'_pair (x y : Fin 4) : ({x, y} : Finset (Fin 4)).max' (by simp) = max x y := by
+private theorem max'_pair (x y : Fin 4) : ({x, y} : Finset (Fin 4)).max' (by simp) = max x y := by
   rw [Finset.max'_insert _ _ (by simp), max'_singleton, max_comm]
 
 section Push
@@ -926,7 +927,7 @@ section Push
 variable {sp} {s : State X 2} {C : Finset X}
 
 /-- The number of merges of the chain is the number of pairs of lineages with atoms. -/
-theorem State.card_mergePairs (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
+private theorem State.card_mergePairs (hs : s.Valid) (hnf : ∀ j, s.found j = none) :
     (mergePairs (s.active sp) (s.cfg sp)).card =
       (s.lins.filter fun l => decide (l.atoms sp).Nonempty).length.choose 2 := by
   rw [State.mergePairs_eq hs hnf]

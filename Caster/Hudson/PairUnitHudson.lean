@@ -1,8 +1,6 @@
 module
 
-public import Caster.Hudson.QuartetDist
-public import Caster.Hudson.PairUnit.Generator
-public import Caster.Hudson.PairUnit.Premise
+public import Caster.Hudson.AtomAssembly
 
 /-!
 # Lemma B: the genealogies of a pair unit under the coalescent with recombination
@@ -34,54 +32,11 @@ The rate field is otherwise any measurable field with nonnegative, locally integ
 
 open Finset MeasureTheory ProbabilityTheory Phylogenetics Wastral
 open Caster.Hudson.PairUnit
+open scoped ENNReal
 
 namespace Caster.Hudson
 
 variable {X : Type} [Fintype X] [DecidableEq X]
-
-/-! ### The quartet -/
-
-/-- The height of the node of the cherry `e 0, e 1`. -/
-def cherryHeight (σ : SpeciesTree X) (e : Fin 4 ↪ X) : ℝ := speciesHeight σ {e 0, e 1}
-
-/-- The height of the second node of the quartet: `e 2, e 3` in the balanced tree, `e 0, e 1, e 2`
-in the caterpillar. -/
-def secondHeight (σ : SpeciesTree X) (e : Fin 4 ↪ X) (T : PairTree) : ℝ :=
-  if T.balanced then speciesHeight σ {e 2, e 3} else speciesHeight σ {e 0, e 1, e 2}
-
-/-- The height of the root of the quartet. -/
-def quartetRootHeight (σ : SpeciesTree X) (e : Fin 4 ↪ X) : ℝ :=
-  speciesHeight σ {e 0, e 1, e 2, e 3}
-
-/-- The top of the population above the cherry: the root of the quartet in the balanced tree, the
-second node in the caterpillar. -/
-def cherryTop (σ : SpeciesTree X) (e : Fin 4 ↪ X) (T : PairTree) : ℝ :=
-  if T.balanced then quartetRootHeight σ e else secondHeight σ e T
-
-/-- The first node of the quartet above the leaf `e s`. -/
-def pendantTop (σ : SpeciesTree X) (e : Fin 4 ↪ X) (T : PairTree) (s : Fin 4) : ℝ :=
-  if (s : ℕ) < 2 then cherryHeight σ e
-  else if s = 2 ∨ T.balanced then secondHeight σ e T else quartetRootHeight σ e
-
-/-- **The quartet `e` of `σ` fits the `PairTree` `T` under the rate field `ρ`**: the induced rooted
-quartet tree has the shape of `T`, with the cherry `e 0, e 1`, and the rates along the lineages
-of the quartet are those of the segments of `T`. -/
-structure QuartetFit (σ : SpeciesTree X) (ρ : MSCRateField X) (e : Fin 4 ↪ X) (T : PairTree) :
-    Prop where
-  valid : T.Valid
-  cherry : ∃ C ∈ σ.clusters, e 0 ∈ C ∧ e 1 ∈ C ∧ e 2 ∉ C ∧ e 3 ∉ C
-  second : if T.balanced then ∃ C ∈ σ.clusters, e 2 ∈ C ∧ e 3 ∈ C ∧ e 0 ∉ C ∧ e 1 ∉ C
-    else ∃ C ∈ σ.clusters, e 0 ∈ C ∧ e 1 ∈ C ∧ e 2 ∈ C ∧ e 3 ∉ C
-  length1 : segLength T.pop1 = cherryTop σ e T - cherryHeight σ e
-  rate1 : ∀ h, cherryHeight σ e ≤ h → h < cherryTop σ e T →
-    ρ (mscBranchAt σ {e 0} h) h = segRateD 0 T.pop1 (h - cherryHeight σ e)
-  length2 : segLength T.pop2 = quartetRootHeight σ e - secondHeight σ e T
-  rate2 : ∀ h, secondHeight σ e T ≤ h → h < quartetRootHeight σ e →
-    ρ (mscBranchAt σ {e 2} h) h = segRateD 0 T.pop2 (h - secondHeight σ e T)
-  rateRoot : ∀ h, quartetRootHeight σ e ≤ h →
-    ρ (mscBranchAt σ {e 0} h) h = segRateD T.rootRate T.rootSegs (h - quartetRootHeight σ e)
-  pend : ∀ s, T.pend s =
-    ∫ h in speciesHeight σ {e s}..pendantTop σ e T s, ρ (mscBranchAt σ {e s} h) h
 
 /-! ### Lemma B -/
 
@@ -96,7 +51,135 @@ theorem hudson_laplace (σ : SpeciesTree X) {ρ : MSCRateField X} (hρ0 : ∀ D 
         (profileDist σ ρ (genealogy σ (fun _ => R) η (0 : Fin 2)).profile (e x) (e y) +
           profileDist σ ρ (genealogy σ (fun _ => R) η (1 : Fin 2)).profile (e z) (e w)))
       ∂hudsonLaw X = pairValue T ⟨R, R, R⟩ lam x y z w := by
-  sorry
+  have hne : Nonempty X := ⟨e 0⟩
+  have hT := hfit.valid
+  -- a uniformization rate for the chain and the coalescent with recombination
+  set Λ : ℝ := max (6 + 2 * R) ((((2 * Fintype.card X).choose 2 : ℕ) : ℝ) +
+    ((2 * Fintype.card X : ℕ) : ℝ) * ((List.range 2).map fun _ => R).sum)
+  have hΛ : 6 + 2 * R ≤ Λ := le_max_left _ _
+  have hΛs : ∀ s : State X 2, s.Valid → rate (fun _ => R) s ≤ Λ :=
+    fun s hs => (rate_le (fun _ => hR) hs).trans (le_max_right _ _)
+  -- the value of the chain below the pendant branches
+  have hf : ∀ b, 0 ≤ rootFun T lam R b 0 ∧ rootFun T lam R b 0 ≤ 1 := fun b =>
+    rootFun_mem hT hlam hR b 0
+  set V : ℝ := if T.balanced then
+      popOp (atomsOf x y z w {0, 1}) lam R T.pop1
+        (popOp (atomsOf x y z w {2, 3}) lam R T.pop2 (fun b => rootFun T lam R b 0)) Cfg.init
+    else popOp (atomsOf x y z w {0, 1}) lam R T.pop1
+      (popOp (atomsOf x y z w {0, 1, 2}) lam R T.pop2 (fun b => rootFun T lam R b 0)) Cfg.init
+  have hV : 0 ≤ V := by
+    simp only [V]
+    split_ifs
+    · exact (popOp_mem hlam hR hT.segs1 (popOp_mem hlam hR hT.segs2 hf) _).1
+    · exact (popOp_mem hlam hR hT.segs1 (popOp_mem hlam hR hT.segs2 hf) _).1
+  have hpair : pairValue T ⟨R, R, R⟩ lam x y z w = Real.exp (-lam * ∑ s, T.pend s) * V := by
+    have hroot : popOp univ lam R T.rootSegs (rootVal R (lam * T.rootRate)) =
+        fun b => rootFun T lam R b 0 := by
+      funext b
+      exact (rootFun_zero hT b).symm
+    simp only [pairValue, image_atomOf harr, hroot]
+    rfl
+  -- the populations holding two species of the quartet or more
+  set multi := σ.clusters.filter fun C => 2 ≤ (quartetIn e C).card
+  set Kf : Finset X → (Finset X → ℕ → ℝ × ℝ) → ℝ≥0∞ := fun C η =>
+    ENNReal.ofReal (Real.exp (-(lam * clusterKill (arrSp e x y z w) σ ρ R C η)))
+  have hmulti : multi = insert univ (qpath σ e univ ∪
+      (qpath σ e (secondSet T.balanced) ∪ qpath σ e {0, 1})) := by
+    have hcases : ∀ (bal : Bool) (S : Finset (Fin 4)), AllowedQ bal S →
+        (2 ≤ S.card ↔ S = {0, 1} ∨ S = secondSet bal ∨ S = univ) := by decide
+    ext C
+    simp only [multi, qpath, mem_filter, mem_insert, mem_union]
+    constructor
+    · rintro ⟨hC, h2⟩
+      by_cases hCu : C = univ
+      · exact Or.inl hCu
+      · rcases (hcases _ _ (hfit.allowed hC)).1 h2 with h | h | h
+        · exact Or.inr (Or.inr (Or.inr ⟨hC, h, hCu⟩))
+        · exact Or.inr (Or.inr (Or.inl ⟨hC, h, hCu⟩))
+        · exact Or.inr (Or.inl ⟨hC, h, hCu⟩)
+    · rintro (rfl | ⟨hC, h, -⟩ | ⟨hC, h, -⟩ | ⟨hC, h, -⟩)
+      · exact ⟨σ.univ_mem, by rw [quartetIn_univ]; decide⟩
+      · exact ⟨hC, (hcases _ _ (hfit.allowed hC)).2 (Or.inr (Or.inr h))⟩
+      · exact ⟨hC, (hcases _ _ (hfit.allowed hC)).2 (Or.inr (Or.inl h))⟩
+      · exact ⟨hC, (hcases _ _ (hfit.allowed hC)).2 (Or.inl h)⟩
+  have hdisj : ∀ {Q Q' : Finset (Fin 4)}, Q ≠ Q' → Disjoint (qpath σ e Q) (qpath σ e Q') :=
+    fun hQ => disjoint_filter.2 fun D _ h1 h2 => hQ (h1.1.symm.trans h2.1)
+  have hsecond : secondSet T.balanced ≠ {0, 1} ∧ secondSet T.balanced ≠ univ ∧
+      ({0, 1} : Finset (Fin 4)) ≠ univ := by
+    unfold secondSet
+    split_ifs <;> decide
+  have hKf : ∀ Q, ∀ C ∈ qpath σ e Q, Kf C = killFactor (arrSp e x y z w) σ ρ R lam C := by
+    intro Q C hC
+    funext η
+    simp only [Kf, clusterKill, ite_eq_right (mem_filter.1 hC).2.2]
+    rfl
+  have hprod : ∀ η, ∏ C ∈ multi, Kf C η =
+      ((∏ D ∈ qpath σ e {0, 1}, killFactor (arrSp e x y z w) σ ρ R lam D η) *
+        (∏ D ∈ qpath σ e (secondSet T.balanced), killFactor (arrSp e x y z w) σ ρ R lam D η)) *
+        (∏ D ∈ qpath σ e univ, killFactor (arrSp e x y z w) σ ρ R lam D η) * Kf univ η := by
+    intro η
+    rw [hmulti, prod_insert (by simp [qpath]),
+      prod_union (disjoint_union_right.2 ⟨hdisj (Ne.symm hsecond.2.1), hdisj
+        (Ne.symm hsecond.2.2)⟩), prod_union (hdisj hsecond.1)]
+    rw [prod_congr rfl fun C hC => congrFun (hKf univ C hC) η,
+      prod_congr rfl fun C hC => congrFun (hKf _ C hC) η,
+      prod_congr rfl fun C hC => congrFun (hKf {0, 1} C hC) η]
+    ring
+  -- almost surely, the killed functional of the distances is a product over the populations
+  have hae : ∀ᵐ η ∂hudsonLaw X, ENNReal.ofReal (Real.exp (-lam *
+      (profileDist σ ρ (genealogy σ (fun _ => R) η (0 : Fin 2)).profile (e x) (e y) +
+        profileDist σ ρ (genealogy σ (fun _ => R) η (1 : Fin 2)).profile (e z) (e w)))) =
+      ENNReal.ofReal (Real.exp (-lam * ∑ s, T.pend s)) * ∏ C ∈ multi, Kf C η := by
+    filter_upwards [ae_dist_decomp hfit hρ0 hρm hρi hR harr] with η hη
+    have hη' : profileDist σ ρ (genealogy σ (fun _ => R) η (0 : Fin 2)).profile (e x) (e y) +
+        profileDist σ ρ (genealogy σ (fun _ => R) η (1 : Fin 2)).profile (e z) (e w) =
+        ∑ s, T.pend s + ∑ C ∈ multi, clusterKill (arrSp e x y z w) σ ρ R C η := hη
+    rw [hη', mul_add, Real.exp_add, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    congr 1
+    rw [Finset.mul_sum, Real.exp_sum,
+      ENNReal.ofReal_prod_of_nonneg (fun _ _ => (Real.exp_pos _).le)]
+    simp only [Kf, neg_mul]
+  -- the killed functional, from the root down
+  have hP : Measurable fun η =>
+      (∏ D ∈ qpath σ e {0, 1}, killFactor (arrSp e x y z w) σ ρ R lam D η) *
+      (∏ D ∈ qpath σ e (secondSet T.balanced), killFactor (arrSp e x y z w) σ ρ R lam D η) :=
+    (measurable_prod_killFactor hρi _ R lam).mul (measurable_prod_killFactor hρi _ R lam)
+  have hmain : ∫⁻ η, ENNReal.ofReal (Real.exp (-lam *
+      (profileDist σ ρ (genealogy σ (fun _ => R) η (0 : Fin 2)).profile (e x) (e y) +
+        profileDist σ ρ (genealogy σ (fun _ => R) η (1 : Fin 2)).profile (e z) (e w))))
+        ∂hudsonLaw X =
+      ENNReal.ofReal (Real.exp (-lam * ∑ s, T.pend s)) * ENNReal.ofReal V := by
+    rw [lintegral_congr_ae hae, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    congr 1
+    simp_rw [hprod]
+    rw [rootChainPeel (x := x) (y := y) (z := z) (w := w) hfit hρ0 hρi hR hlam hΛ hΛs hP
+      (fun D _ hD η ω => by
+        have h1 : ¬ quartetIn e D ⊆ {0, 1} := by rw [hD]; decide
+        have h2 : ¬ quartetIn e D ⊆ secondSet T.balanced := by
+          rw [hD]; unfold secondSet; split_ifs <;> decide
+        rw [prod_killFactor_update R lam h1, prod_killFactor_update R lam h2])]
+    simp only [V]
+    cases hb : T.balanced
+    · rw [ite_eq_right (by decide)]
+      have := lowerPeel_cat hfit hb harr hρ0 hρi hR hlam hΛ hΛs
+      rw [hb] at this
+      exact this
+    · rw [ite_eq_left rfl]
+      have := lowerPeel_bal hfit hb harr hρ0 hρi hR hlam hΛ hΛs
+      rw [hb] at this
+      exact this
+  -- back to the expectation
+  have hmeas : Measurable fun η => Real.exp (-lam *
+      (profileDist σ ρ (genealogy σ (fun _ => R) η (0 : Fin 2)).profile (e x) (e y) +
+        profileDist σ ρ (genealogy σ (fun _ => R) η (1 : Fin 2)).profile (e z) (e w))) :=
+    Real.measurable_exp.comp (measurable_const.mul
+      (((measurable_profileDist σ hρm _ _).comp ((measurable_pi_apply (0 : Fin 2)).comp
+        (measurable_genealogy (σ := σ) (r := fun _ => R)))).add
+      ((measurable_profileDist σ hρm _ _).comp ((measurable_pi_apply (1 : Fin 2)).comp
+        (measurable_genealogy (σ := σ) (r := fun _ => R))))))
+  rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun η => (Real.exp_pos _).le)
+    hmeas.aestronglyMeasurable, hmain, ← ENNReal.ofReal_mul (Real.exp_pos _).le,
+    ENNReal.toReal_ofReal (mul_nonneg (Real.exp_pos _).le hV), hpair]
 
 /-- **The law of the genealogies of a pair unit is described by the chain**: the SU distances on
 the quartet `e` in the genealogies of the two sites of a genome with recombination rate `R`

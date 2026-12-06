@@ -14,9 +14,6 @@ the Lean results: `main:` for the running text of the paper, `supp:` for that of
 `eq:Sn` for the supplement's equations, and `fig1b:`, `fig1c:` and `figS1:` for claims in figures
 and captions.
 
-<!-- PENDING: CASTER-pair under recombination; the formalization is in progress while it remains
-open. Update the status below when it closes. -->
-
 Status of the formalization:
 
 - Proved: the substitution models as continuous-time Markov chains (JC69, F81, F84, TN93, K81,
@@ -35,8 +32,10 @@ Status of the formalization:
   tree of the multispecies coalescent ([`Caster.Hudson.hudson_marginal`](../../Caster/Hudson/Marginal.lean#L190)); two sites with total
   recombination rate `R` between them are within `C/R` of independence, with `C` depending only on
   the species tree ([`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62)); and CASTER-site is consistent
-  ([`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)). CASTER-pair under recombination is not formalized
-  (Section 9). <!-- PENDING: CASTER-pair under recombination -->
+  ([`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)). For CASTER-pair, whose two sites of a pair may
+  recombine, premise 3 holds for a pair at every recombination rate when the two sites share their
+  substitution process, and CASTER-pair is consistent too
+  ([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1155); E5).
 - The results that the paper's proofs cite are proved (Section 2): Kemeny and Snell's Theorem 6.3.2
   in [`Caster/External/KemenySnell1976/`](../../Caster/External/KemenySnell1976) by their argument;
   the four-taxon theorem of the multispecies coalescent from lean4-astral; the coalescent with
@@ -296,8 +295,22 @@ The claim covers pairs ("independence of sites (pairs) per gene"), and CASTER-pa
 "less than 20bp apart" (p. 8). Under recombination the two sites of a pair need not share a
 genealogy, while Theorem 1's model for pairs, and Proposition 2 for pairs, evolve both sites on
 one gene tree: premise 3 for a pair unit under the coalescent with recombination is a statement of
-its own, which the paper does not consider. It is not formalized.
-<!-- PENDING: CASTER-pair under recombination -->
+its own, which the paper does not consider. It holds. For each quartet tree of the species tree
+and each alternative, the expected LM pair weight of a pair of sites with any recombination rate
+`R` between them, sharing their substitution process, favours the quartet tree by a margin that
+does not depend on `R` ([`Caster.Hudson.premise3_pairLaw`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1109)). The proof runs on the chain of the four
+relevant pieces of ancestral material on the quartet: whether a pair has merged is a two-state
+chain of its own whatever `R`; below the top of the internal branch the pair of the quartet tree
+stays apart with the least probability; and every configuration of an alternative is worth at most
+a lone pair. Hudson's model, read through those four pieces, follows that chain
+([`Caster.Hudson.hudson_laplace`](../../Caster/Hudson/PairUnitHudson.lean#L46), by Feynman-Kac identities in each population), and the result
+extends from rates constant on segments to any rate field by approximation. With the linkage
+equilibrium of two pairs ([`Caster.Hudson.hudson_equilibrium_pairs`](../../Caster/Hudson/PairsEquilibrium.lean#L46), a constant depending on the
+species tree's branch lengths) and the reduction for units of different laws
+([`Caster.consistent_of_linked_family`](../../Caster/Linkage.lean#L305)), CASTER-pair is consistent along a genome of pairs, with
+any recombination inside the pairs and rates between pairs bounded below
+([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1155)). The shared substitution process is needed
+(Section 6).
 
 ### E6. CASTER-pair's switching rule (main text p. 8; pp. S11-S12)
 
@@ -621,6 +634,11 @@ These claims have no proof in the paper, and the formalization proves them by ar
   accumulated difference (`ℓ` the lineages carrying both sites, `mᵢ`, `mⱼ` the trees of the two
   sites), and the bounds of the populations add up over the species tree
   ([`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62)).
+- CASTER-pair under recombination, of which the paper says nothing beyond the claim: premise 3 for
+  a pair of sites at any recombination rate between them, on the chain of the relevant ancestral
+  material of a quartet, linked to Hudson's model by Feynman-Kac identities in each population and
+  extended to any rate field by approximation; the linkage equilibrium of two pairs; and the
+  reduction for units of different laws (Section 3, E5).
 
 [`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1079) proves the JC69 gap by another argument, outside the chain of
 Theorem 1 (Section 11).
@@ -765,11 +783,7 @@ Not mathematical claims:
   generalizations beyond LM models may require more than two sites" (p. 2), with no precise
   statement; the question is in Section 11.
 
-Claims not formalized yet:
-
-| Claim | Why |
-| --- | --- |
-| CASTER-pair under the Hudson coalescent (main text p. 8: "independence of sites (pairs) per gene ... CASTER can be shown statistically consistent under the Hudson coalescent model") | the two sites of a pair may recombine, and premise 3 for a pair unit under the coalescent with recombination is a statement that the paper does not make (E5); it is under study <!-- PENDING: CASTER-pair under recombination --> |
+Every claim of the paper is formalized.
 
 The questions of the paper's Discussion on which this audit bears are in Section 11; the others
 (amino acids, binary characters and allele frequencies, models beyond the multispecies coalescent
@@ -1058,12 +1072,9 @@ collection.
   of fig. S2 by one conditional on the group. Conditioning on the letters of a whole column destroys
   the multiplicativity along paths on which Proposition 2 rests, and that is what a recalibration
   has to restore.
-- **CASTER-pair under recombination.** The paper's claim covers pairs (E5). The statement to aim
-  for is premise 3 for a pair of sites at distance `d` under the coalescent with recombination,
-  uniformly in `d` below the pairing distance, with linkage equilibrium between distant pairs, which
-  follows from that of sites ([`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62)); what stands in the way is the
-  expected LM weights when the two sites of a pair have different genealogies.
-  <!-- PENDING: CASTER-pair under recombination -->
+- **Rates across the sites of a pair.** CASTER-pair under recombination needs the two sites of a
+  pair to share their substitution process (Section 6). Weights for pairs whose sites have
+  independent rate multipliers, with Proposition 2's form, are open.
 - **Weights for GTR** (the paper's Discussion: "Are there ways to assign weights to sites or
   site-pairs for GTR without lumping characters ... or is there a fundamental limit that makes such
   assignments impossible?"; the collection's catalogue of open questions records it as
