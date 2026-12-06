@@ -428,7 +428,7 @@ theorem law_evObs [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (top : 
 
 /-- A step that happens: the total rate is positive, the height grows by the clock over the rate,
 and the new height is below the top. -/
-private theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : ℝ × ℝ}
+theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : ℝ × ℝ}
     {st st' : State X k × ℝ} (h : stepPop r top p st = some st') :
     0 < rate r st.1 ∧ st'.2 = st.2 + p.1 / rate r st.1 ∧ ((st'.2 : ℝ) : WithTop ℝ) < top := by
   unfold stepPop at h

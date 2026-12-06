@@ -29,7 +29,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 
 /-- The breakpoints of a lineage of a genome of two sites: the one between the sites if it carries
 both, none otherwise. -/
-private theorem Lineage.breaks_two (l : Lineage X 2) :
+theorem Lineage.breaks_two (l : Lineage X 2) :
     l.breaks = if (0 : Fin 2) ∈ l.sites ∧ (1 : Fin 2) ∈ l.sites then [0] else [] := by
   unfold Lineage.breaks
   have h0 : (decide (∃ i ∈ l.sites, (i : ℕ) ≤ 0) && decide (∃ i ∈ l.sites, 0 < (i : ℕ))) =

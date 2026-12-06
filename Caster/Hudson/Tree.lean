@@ -71,7 +71,7 @@ theorem leavingState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Fins
   rw [leavingState_eq, leavingState_eq, hent, h A hA subset_rfl]
 
 /-- The state entering the population of `A` does not depend on its sources. -/
-private theorem enteringState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Finset X → ℕ → ℝ × ℝ}
+theorem enteringState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Finset X → ℕ → ℝ × ℝ}
     {A : Finset X} (h : ∀ C ∈ σ.clusters, C ⊂ A → η C = η' C) :
     enteringState (k := k) σ r η A = enteringState σ r η' A := by
   unfold enteringState

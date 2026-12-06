@@ -96,7 +96,7 @@ end PairView
 
 /-! ### Lineages of a valid settled state -/
 
-private theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites, ¬ l.Complete i) :
+theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites, ¬ l.Complete i) :
     l.settle = l := by
   cases l with
   | mk sites tree =>
@@ -105,7 +105,7 @@ private theorem Lineage.settle_eq_self {l : Lineage X k} (h : ∀ i ∈ l.sites,
 
 /-- In a valid state, the trees of a site carried by two lineages at distinct positions have
 disjoint taxa. -/
-private theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p ≠ q)
+theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p ≠ q)
     (hp : p < s.lins.length) (hq : q < s.lins.length) {j : Fin k} (hjp : j ∈ s.lins[p].sites)
     (hjq : j ∈ s.lins[q].sites) :
     Disjoint (s.lins[p].tree j).tree.leafSet (s.lins[q].tree j).tree.leafSet := by
@@ -117,7 +117,7 @@ private theorem State.disjoint_root {s : State X k} (hs : s.Valid) {p q : ℕ} (
     List.mem_cons_self).symm
 
 /-- A tree of a lineage is in the forest of its site. -/
-private theorem State.tree_mem_forest {s : State X k} {l : Lineage X k} (hl : l ∈ s.lins)
+theorem State.tree_mem_forest {s : State X k} {l : Lineage X k} (hl : l ∈ s.lins)
     {j : Fin k}
     (hj : j ∈ l.sites) : l.tree j ∈ s.forest j := by
   rw [State.forest_eq]
@@ -178,7 +178,7 @@ private theorem State.eq_of_root_eq {s : State X k} (hs : s.Valid) {l l' : Linea
 
 /-- The taxa sets of the trees of a site: those of the lineages carrying it, and that of the
 recorded tree. -/
-private theorem State.mem_roots {s : State X k} {j : Fin k} {c : Finset X} :
+theorem State.mem_roots {s : State X k} {j : Fin k} {c : Finset X} :
     c ∈ (forestObs (s.forest j)).1.1 ↔
       (∃ l ∈ s.lins, j ∈ l.sites ∧ (l.tree j).tree.leafSet = c) ∨
         ∃ T, s.found j = some T ∧ T.tree.leafSet = c := by
@@ -289,7 +289,7 @@ theorem State.card_pairLinks {s : State X k} (hs : s.Valid) (a a' : Fin k) :
 
 /-- **The forest of a site after a coalescence**: the trees of `j` of the two lineages join when
 both carry `j`; otherwise the forest is unchanged. -/
-private theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
+theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq : p < q)
     (hq : q < s.lins.length) (t : ℝ) (j : Fin k) :
     forestObs ((s.coalesce p q t).forest j) =
       if j ∈ s.lins[p].sites ∧ j ∈ s.lins[q].sites then
@@ -662,7 +662,7 @@ theorem State.pairView_recombine {s : State X k} (hs : s.Valid) (hset : s.Settle
 function of the labels of the two entries when both are marked and constant otherwise, is the sum
 over the pairs of labels of the marked entries, plus the constant for the other pairs. The labels
 of the marked entries are distinct. -/
-private theorem hudson_sum_pairs_label {α β M : Type*} [DecidableEq β] [AddCommMonoid M]
+theorem hudson_sum_pairs_label {α β M : Type*} [DecidableEq β] [AddCommMonoid M]
     (L : List α)
     (c : α → Bool) (φ : α → β) (hnd : ((L.filter c).map φ).Nodup) (f : ℕ × ℕ → M)
     (g : Finset β → M) (m : M)

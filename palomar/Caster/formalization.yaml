@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "CASTER: Direct species tree inference from whole-genome alignments"
+  description: >-
+    A formalization of C. Zhang, R. Nielsen and S. Mirarab, "CASTER: Direct species tree inference
+    from whole-genome alignments", Science 387(6737) (2025) eadk9688, with its Supplementary
+    Materials. CASTER estimates a species tree from a whole-genome alignment by giving each site
+    (CASTER-site) or pair of sites (CASTER-pair) a weight for each quartet topology and maximizing
+    the total weight of the quartet trees of the candidate tree.
+
+
+    Proved: the substitution models as continuous-time Markov chains, the lumpable models LM1-LM3,
+    Remark 1 and Lemma 1 (by Kemeny and Snell's Theorem 6.3.2, proved here); the weights, Eq. 1
+    and the examples of Fig. 1; Proposition 2 for JC69, F84 and the LM models with eq. S22-S48;
+    Proposition 1 and Theorem 1 for CASTER-site and CASTER-pair under the multispecies coalescent
+    with coalescence times on any number of species and rates varying across genes and branches;
+    several sites per gene; tripartition scoring (eq. S5-S10), Algorithms 1 and 2 and Theorem 2;
+    the running time and memory of the search; the claims of fig. S1; the multispecies coalescent
+    with recombination on a species tree, its one-site marginal, the linkage equilibrium of two
+    sites, and the consistency of CASTER-site under it. Several printed statements are false: the
+    F84 weights of Fig. 1D, the memory bounds of Algorithm 1 as its line 17 orders the recursion,
+    the consistency of CASTER-pair's switching of weights, the unconditional running time of the
+    two-step search, and the uniqueness claim of fig. S1. Each is proved in corrected form beside a
+    Lean refutation of the printed one.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "math.PR", "cs.DS"]
+  msc2020: ["92D15", "60J90", "60J27", "62F12", "68W40"]
+
+sources:
+  - title: "CASTER: Direct species tree inference from whole-genome alignments"
+    authors:
+      - "Chao Zhang"
+      - "Rasmus Nielsen"
+      - "Siavash Mirarab"
+    id: "doi:10.1126/science.adk9688"
+    type: "article"
+    location: "Science 387(6737) (2025) eadk9688, https://doi.org/10.1126/science.adk9688"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Finite Markov Chains"
+    authors:
+      - "John G. Kemeny"
+      - "J. Laurie Snell"
+    type: "book"
+    location: "Van Nostrand (1960); Springer (1976), Theorem 6.3.2"
+    relationship: "background"
+    note: "The lumpability criterion that the proof of Lemma 1 applies. Stated and proved by its own argument in Caster/External/KemenySnell1976."
+  - title: "Properties of a neutral allele model with intragenic recombination"
+    authors:
+      - "Richard R. Hudson"
+    type: "article"
+    location: "Theoretical Population Biology 23 (1983) 183-201, https://doi.org/10.1016/0040-5809(83)90013-8"
+    relationship: "background"
+    note: "The coalescent with recombination, under which the paper claims consistency; defined on a species tree in Caster/Hudson."
+  - title: "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees"
+    authors:
+      - "Chao Zhang"
+      - "Siavash Mirarab"
+    id: "doi:10.1093/molbev/msac215"
+    type: "article"
+    location: "Molecular Biology and Evolution 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
+    relationship: "background"
+    note: "The dynamic program over tripartitions, the placement search and the two-step approach with its running time, which CASTER reuses; formalized in lean4-wastral, which this repository requires."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Trees as split families and hierarchies, quartet trees and quartet support, species trees, tripartition weights."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
+    relationship: "dependency"
+    note: "The library of the hub of species tree estimation."
+  - id: "https://github.com/formal-phylogenetics/lean4-wastral"
+    relationship: "dependency"
+    note: "The multispecies coalescent with coalescence times on any number of species and its marginalization to quartets, rate fields, the dynamic program over tripartitions, the placements, and the two-step search."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral"
+    relationship: "dependency"
+    note: "The four-taxon theorem of the multispecies coalescent."
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
+    relationship: "dependency"
+    note: "The four-taxon gene tree probabilities of Allman, Degnan and Rhodes 2011, through lean4-astral."
+  - id: "https://github.com/formal-phylogenetics/lean4-aster"
+    relationship: "other"
+    note: "The formalization of the ASTER paper (Zhang, Nielsen, Mirarab 2025), which restates CASTER's models and its expected weights on one gene tree; closed forms and computations adapted from it."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper and of its Supplementary Materials is formalized, but
+    one: consistency under the coalescent with recombination is proved for CASTER-site, and for
+    CASTER-pair it is proved up to one identity in progress (hudson_laplace, the only sorry, which
+    links Hudson's model to the chain of a pair on a quartet). The simulations and empirical analyses are not
+    mathematical claims and are not formalized. Running times are counts of the operations that the
+    paper charges, with no machine model.
+  sorry_count: 1
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that stated and proved the parts of the paper, reviewed the statements and the proofs, searched and checked the literature, and checked the findings and the report."
+      cost:
+        wall_time: "7.7 hours elapsed (2026-12-06 07:33 to 15:15 UTC-6) so far; 22.8 hours of sub-agent working time; tokens: 8.2 M output, 20.9 M input, 1,382 M cache reads"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the formalize-math-paper skill on the paper; the maintainer decided the scope questions (where the missing theory goes, the Hudson claim, a full cost model, the uniqueness claim of fig. S1, the switching rule, CASTER-pair under recombination)."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. Agents other than their writers reviewed the statements against the paper before the proofs, and checked the findings and the account of the literature. Details: docs/Caster/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/Caster/REPORT.md, Sections 3 to 6): the F84 weights are those of eq. S9 and
+    S31, and the weights printed in Fig. 1D are refuted (E1); Theorem 1 is stated with independent,
+    identically distributed genes, as Remark 2 provides (E3); the stack and memory bounds of
+    Algorithm 1 are refuted with the height order of its line 17 and proved with the order by size
+    (E4); the consistency of CASTER-pair's switching of weights is refuted, with and without the
+    grouping of sites, and the summed weights are proved consistent (E6); the running time of the
+    two-step search is proved under weighted ASTRAL's condition (6) and refuted without it (E7);
+    the uniqueness of -1/2 in fig. S1 is refuted on 1 <= r < 12 and proved over r >= 1 (E10).
+    Proposition 2 is proved with the gaps of the weights, six and four times those printed in eq.
+    S30 and S33 (E8, E9). Proposition 2 under F84 holds for every kappa, and eq. S8-S10 for any
+    three sets of species (Section 5). Proofs (Section 7): consistency under the Hudson coalescent is
+    proved by a second-moment argument on all sites in place of the paper's bins, whose combination
+    has a gap (E5). Every other proof follows the paper's; the steps the paper leaves out (the
+    marginalization to quartets in Theorem 1 (E2), the computations left to computer algebra) are
+    supplied along its route, and the uses of results the paper takes for granted are recorded in
+    docs/Caster/route_differences.tsv. Readings (Section 6): species trees carry coalescent-unit
+    lengths and rate fields in substitutions per coalescent unit; gene trees come from the
+    multispecies coalescent with coalescence times; Algorithms 1 and 2 are relations over every rule
+    for breaking ties; the two-step search follows CASTER's description; running times count
+    operations; the Hudson coalescent is built from independent sources in each population, with
+    each site's parameters drawn independently.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06, before the proofs: every statement against the paper"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the findings of the audit against the paper's text and page images, with every number recomputed"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the report's account of the literature and of what comes next, against the sources"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written; the route check compares the results each formal proof uses with those the paper's proofs cite; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "CasterChallenge"
+  statements:
+    - source: "Theorem 1 (CASTER-site)"
+      lean: "CasterChallenge.theorem1_site"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "With independent, identically distributed genes, the probability that the species tree is the only binary tree of largest score tends to one."
+    - source: "Theorem 1 (CASTER-pair)"
+      lean: "CasterChallenge.theorem1_pair"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "The same for pairs of sites under the LM models."
+    - source: "Proposition 2 (single sites)"
+      lean: "CasterChallenge.prop2_site"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "Under JC69 and F84, on a gene tree ab|cd, the expected weight of ab|cd exceeds those of the alternatives, which are equal, by gamma exp(-alpha (la+lb+lc+ld)) (1 - exp(-beta lx))."
+    - source: "Proposition 2 (pairs of sites)"
+      lean: "CasterChallenge.prop2_pair"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "The same under LM1, LM2 and LM3."
+    - source: "Lemma 1"
+      lean: "CasterChallenge.lemma1"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "LM1 lumped into purines and pyrimidines is, for every branch length, a lumpable chain with the two-state matrix of eq. S3."
+    - source: "Fig. 1D (as printed)"
+      lean: "CasterChallenge.printed_not_prop2"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "With the F84 weights as printed, an alternative topology has the larger expected weight on a gene tree."
+    - source: "Fig. S1, caption (on 1 <= r < 12)"
+      lean: "CasterChallenge.figS1_unique_false"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "The weight -49/100 also gives positive gaps on both zone trees for every r in [1, 12)."
+    - source: "Fig. S1, caption (over r >= 1)"
+      lean: "CasterChallenge.figS1_unique"
+      module: "Caster.Challenge"
+      status: "proved"
+      note: "Over all r >= 1, -1/2 is the only weight with positive gaps on both zone trees."

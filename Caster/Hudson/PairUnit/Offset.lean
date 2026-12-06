@@ -19,12 +19,15 @@ For a pair unit (`supp:hudson`):
   holding time (`segOp_firstJump`).
 * `remOp_firstStep`: the first step of `remOp` against such a clock, the killing a factor during
   the holding time; by `lintegral_segOp_firstJump` on the segment of `u`, by induction on the
-  segments above it and the memorylessness of the clock.
+  segments above it and the memorylessness of the clock. `remOp_firstStep_until`: the same up to
+  a horizon `a` in the population, from which the chain goes on by `remOp` at `a`.
 * `rootVal_firstStep`, `rootRem_firstStep`: the same for the root population, its segments `ss`
   then the rate `d` above them, with `rootVal` above, from any offset.
 * `rootFun T lam R b u`: the root population of `T` from the offset `u`, with its first step
-  `rootFun_firstStep`; `rootFun_lump`: with one pair merged in both, two configurations that agree
-  on the other pair have the same value (Lemma C, `remOp_lump`).
+  `rootFun_firstStep`, and up to a horizon, `rootFun_firstStep_until`; `rootFun_lump`: with one
+  pair merged in both, two configurations that agree on the other pair have the same value
+  (Lemma C, `remOp_lump`); `rootFun_merged`, `rootFun_lam_zero`: it is `1` once both pairs have
+  merged, and when nothing is killed (`remOp_one_of_unkilled`).
 -/
 
 @[expose] public noncomputable section
@@ -549,6 +552,75 @@ theorem remOp_firstStep (hlam : 0 ≤ lam) (hR : 0 ≤ R) {ss : List Seg} (hss :
       congr 1
       exact propext ⟨fun h => by linarith, fun h => by linarith⟩
 
+/-- **The first step of a population from an offset, up to a horizon** `a` in the population:
+the clock rings at `w`; before `a` the chain jumps, the killing along `[u, u + w]` a factor;
+otherwise it reaches `a`, killed along `[u, a]`, and goes on from there. -/
+theorem remOp_firstStep_until (hlam : 0 ≤ lam) (hR : 0 ≤ R) {ss : List Seg} (hss : SegsValid ss)
+    {Λ : ℝ} (hΛ : 6 + 2 * R ≤ Λ) {f : Cfg → ℝ} (hf : ∀ b, 0 ≤ f b ∧ f b ≤ 1) (b : Cfg)
+    {u a : ℝ} (hu0 : 0 ≤ u) (hua : u < a) (ha : a ≤ segLength ss) :
+    ENNReal.ofReal (remOp A lam R ss u f b) =
+      ∫⁻ w, (if u + w < a then
+          ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in u..u + w, segRateD 0 ss h)) *
+            jumpAvg A R Λ (remOp A lam R ss (u + w) f) b)
+        else ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in u..a, segRateD 0 ss h)) *
+          remOp A lam R ss a f b)) ∂expMeasure Λ := by
+  have hΛ0 : 0 < Λ := by linarith
+  have := isProbabilityMeasure_expMeasure hΛ0
+  have hI := intervalIntegrable_segRateD 0 ss
+  rw [remOp_firstStep hlam hR hss hΛ hf b hu0 (hua.trans_le ha)]
+  have hmL := measurable_offsetIntegrand (A := A) hlam hR hss (d := 0) (Λ := Λ) (u := u)
+    (L := segLength ss) (lam * apart A b) f b (ENNReal.ofReal (Real.exp (-(lam * apart A b *
+      ∫ h in u..segLength ss, segRateD 0 ss h)) * f b))
+  have hma := measurable_offsetIntegrand (A := A) hlam hR hss (d := 0) (Λ := Λ) (u := u)
+    (L := a) (lam * apart A b) f b (ENNReal.ofReal (Real.exp (-(lam * apart A b *
+      ∫ h in u..a, segRateD 0 ss h)) * remOp A lam R ss a f b))
+  rw [lintegral_split hmL (a - u), lintegral_split hma (a - u)]
+  congr 1
+  · congr 1
+    funext w
+    by_cases hw : w < a - u
+    · rw [indicator_of_mem (show w ∈ Iio (a - u) from hw),
+        indicator_of_mem (show w ∈ Iio (a - u) from hw),
+        ite_eq_left (show u + w < segLength ss by linarith),
+        ite_eq_left (show u + w < a by linarith)]
+    · rw [indicator_of_notMem (show w ∉ Iio (a - u) from hw),
+        indicator_of_notMem (show w ∉ Iio (a - u) from hw)]
+  · rw [lintegral_Ici_expMeasure_of_const hΛ0 (by linarith) hma (C := ENNReal.ofReal
+        (Real.exp (-(lam * apart A b * ∫ h in u..a, segRateD 0 ss h)) * remOp A lam R ss a f b))
+        fun w hw => by rw [ite_eq_right (by linarith)],
+      lintegral_indicator_Ici_expMeasure hΛ0 (by linarith) hmL]
+    congr 1
+    have hstep : ∀ w, (if u + (a - u + w) < segLength ss then
+        ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in u..u + (a - u + w),
+          segRateD 0 ss h)) * jumpAvg A R Λ (remOp A lam R ss (u + (a - u + w)) f) b)
+        else ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in u..segLength ss,
+          segRateD 0 ss h)) * f b)) =
+        ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in u..a, segRateD 0 ss h))) *
+          (if a + w < segLength ss then
+            ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in a..a + w, segRateD 0 ss h)) *
+              jumpAvg A R Λ (remOp A lam R ss (a + w) f) b)
+          else ENNReal.ofReal (Real.exp (-(lam * apart A b * ∫ h in a..segLength ss,
+            segRateD 0 ss h)) * f b)) := by
+      intro w
+      rw [show u + (a - u + w) = a + w by ring]
+      split_ifs
+      · rw [← intervalIntegral.integral_add_adjacent_intervals (hI u a) (hI a (a + w)), mul_add,
+          neg_add, Real.exp_add, mul_assoc, ENNReal.ofReal_mul (Real.exp_pos _).le]
+      · rw [← intervalIntegral.integral_add_adjacent_intervals (hI u a) (hI a (segLength ss)),
+          mul_add, neg_add, Real.exp_add, mul_assoc, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    rw [lintegral_congr hstep, lintegral_const_mul _ (measurable_offsetIntegrand hlam hR hss
+      (lam * apart A b) f b _),
+      ENNReal.ofReal_mul (Real.exp_pos (-(lam * apart A b * ∫ h in u..a, segRateD 0 ss h))).le]
+    congr 1
+    rcases ha.lt_or_eq with ha' | ha'
+    · exact (remOp_firstStep hlam hR hss hΛ hf b (by linarith) ha').symm
+    · rw [ha', remOp_of_le hss le_rfl,
+        lintegral_congr_ae (g := fun _ => ENNReal.ofReal (f b))
+          ((ae_nonneg_expMeasure Λ).mono fun w hw => by
+            rw [ite_eq_right (by linarith), intervalIntegral.integral_same, mul_zero, neg_zero,
+              Real.exp_zero, one_mul]),
+        lintegral_const, measure_univ, mul_one]
+
 /-! ### The root population -/
 
 /-- **The first step of the root population** against a clock of rate `Λ ≥ 6 + 2 R`: the killing
@@ -698,6 +770,141 @@ theorem rootFun_firstStep {T : PairTree} (hT : T.Valid) (hlam : 0 ≤ lam) (hR :
           ∫ h in u..u + w, segRateD T.rootRate T.rootSegs h)) *
         jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (u + w)) b) ∂expMeasure Λ :=
   rootRem_firstStep hlam hR hT.segsR hT.2 hΛ b hu0
+
+/-- **The first step of the root function, up to a horizon** `a`. -/
+theorem rootFun_firstStep_until {T : PairTree} (hT : T.Valid) (hlam : 0 ≤ lam) (hR : 0 ≤ R)
+    {Λ : ℝ} (hΛ : 6 + 2 * R ≤ Λ) (b : Cfg) {u a : ℝ} (hu0 : 0 ≤ u) (hua : u < a) :
+    ENNReal.ofReal (rootFun T lam R b u) =
+      ∫⁻ w, (if u + w < a then
+          ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+            ∫ h in u..u + w, segRateD T.rootRate T.rootSegs h)) *
+            jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (u + w)) b)
+        else ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+          ∫ h in u..a, segRateD T.rootRate T.rootSegs h)) * rootFun T lam R b a))
+        ∂expMeasure Λ := by
+  have hΛ0 : 0 < Λ := by linarith
+  have hI := intervalIntegrable_segRateD T.rootRate T.rootSegs
+  have hmR : ∀ v, Measurable fun w : ℝ => ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+      ∫ h in v..v + w, segRateD T.rootRate T.rootSegs h)) *
+      jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (v + w)) b) := fun v =>
+    ENNReal.measurable_ofReal.comp (Measurable.mul
+      (Real.continuous_exp.comp (continuous_neg.comp (continuous_const.mul
+        ((intervalIntegral.continuous_primitive hI v).comp
+          (continuous_const.add continuous_id))))).measurable
+      (measurable_jumpAvg (fun b' => (measurable_rootFun hT hlam hR b').comp
+        (measurable_const.add measurable_id)) b))
+  have hma : Measurable fun w : ℝ => if u + w < a then
+      ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+        ∫ h in u..u + w, segRateD T.rootRate T.rootSegs h)) *
+        jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (u + w)) b)
+      else ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+        ∫ h in u..a, segRateD T.rootRate T.rootSegs h)) * rootFun T lam R b a) :=
+    Measurable.ite (measurableSet_lt (measurable_const.add measurable_id) measurable_const)
+      (hmR u) measurable_const
+  rw [rootFun_firstStep hT hlam hR hΛ b hu0, lintegral_split (hmR u) (a - u),
+    lintegral_split hma (a - u)]
+  congr 1
+  · congr 1
+    funext w
+    by_cases hw : w < a - u
+    · rw [indicator_of_mem (show w ∈ Iio (a - u) from hw),
+        indicator_of_mem (show w ∈ Iio (a - u) from hw), ite_eq_left (show u + w < a by linarith)]
+    · rw [indicator_of_notMem (show w ∉ Iio (a - u) from hw),
+        indicator_of_notMem (show w ∉ Iio (a - u) from hw)]
+  · rw [lintegral_indicator_Ici_expMeasure hΛ0 (by linarith) (hmR u),
+      lintegral_Ici_expMeasure_of_const hΛ0 (by linarith) hma (C := ENNReal.ofReal
+        (Real.exp (-(lam * apart Finset.univ b * ∫ h in u..a, segRateD T.rootRate T.rootSegs h)) *
+          rootFun T lam R b a)) fun w hw => by rw [ite_eq_right (by linarith)]]
+    congr 1
+    have hstep : ∀ w, ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+        ∫ h in u..u + (a - u + w), segRateD T.rootRate T.rootSegs h)) *
+        jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (u + (a - u + w))) b) =
+        ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+          ∫ h in u..a, segRateD T.rootRate T.rootSegs h))) *
+        ENNReal.ofReal (Real.exp (-(lam * apart Finset.univ b *
+          ∫ h in a..a + w, segRateD T.rootRate T.rootSegs h)) *
+          jumpAvg Finset.univ R Λ (fun b' => rootFun T lam R b' (a + w)) b) := by
+      intro w
+      rw [show u + (a - u + w) = a + w by ring,
+        ← intervalIntegral.integral_add_adjacent_intervals (hI u a) (hI a (a + w)), mul_add,
+        neg_add, Real.exp_add, mul_assoc, ENNReal.ofReal_mul (Real.exp_pos _).le]
+    rw [lintegral_congr hstep, lintegral_const_mul _ (hmR a),
+      ← rootFun_firstStep hT hlam hR hΛ b (by linarith : (0 : ℝ) ≤ a),
+      ← ENNReal.ofReal_mul (Real.exp_pos _).le]
+
+/-! ### Without killing -/
+
+theorem iter_one_of_unkilled {A K : Finset (Fin 4)} {R c : ℝ} {S : Cfg → Prop}
+    (hS : EvClosed A S) (hk : ∀ z, S z → c * apart K z = 0) :
+    ∀ (n : ℕ) {z : Cfg}, S z → (kernel A K R c)^[n] (fun _ => 1) z = 1
+  | 0, _, _ => rfl
+  | n + 1, z, hz => by
+    rw [Function.iterate_succ_apply', kernel_congr hS (g := fun _ => 1)
+      (fun y hy => iter_one_of_unkilled hS hk n hy) hz, kernel_const, hk z hz]
+    simp
+
+/-- **A segment keeps the value `1`** on a closed set where nothing is killed. -/
+theorem segOp_one_of_unkilled {A K : Finset (Fin 4)} {R c : ℝ} {S : Cfg → Prop}
+    (hS : EvClosed A S) (hk : ∀ z, S z → c * apart K z = 0) (x : ℝ) {z : Cfg} (hz : S z) :
+    segOp A K R c x (fun _ => 1) z = 1 := by
+  have h : ∀ n, (kernel A K R c)^[n] (fun _ => 1) z = 1 := fun n =>
+    iter_one_of_unkilled hS hk n hz
+  unfold segOp
+  simp only [h, mul_one, tsum_poissonW]
+
+theorem popOp_one_of_unkilled {S : Cfg → Prop} (hS : EvClosed Finset.univ S)
+    (hk : ∀ z, S z → lam * apart Finset.univ z = 0) {F : Cfg → ℝ} (hF : ∀ z, S z → F z = 1) :
+    ∀ (ss : List Seg) {z : Cfg}, S z → popOp Finset.univ lam R ss F z = 1
+  | [], z, hz => hF z hz
+  | s :: ss, z, hz => by
+    rw [popOp, segOp_congr hS (g := fun _ => 1)
+      (fun y hy => popOp_one_of_unkilled hS hk hF ss hy) hz]
+    exact segOp_one_of_unkilled hS (fun y hy => by rw [mul_right_comm, hk y hy, zero_mul]) _ hz
+
+/-- **A population from any offset keeps the value `1`** on a closed set where nothing is
+killed. -/
+theorem remOp_one_of_unkilled {S : Cfg → Prop} (hS : EvClosed Finset.univ S)
+    (hk : ∀ z, S z → lam * apart Finset.univ z = 0) {F : Cfg → ℝ} (hF : ∀ z, S z → F z = 1) :
+    ∀ (ss : List Seg) (u : ℝ) {z : Cfg}, S z → remOp Finset.univ lam R ss u F z = 1
+  | [], _, z, hz => hF z hz
+  | s :: ss, u, z, hz => by
+    by_cases hu : u < s.1
+    · rw [remOp_cons_of_lt hu, segOp_congr hS (g := fun _ => 1)
+        (fun y hy => popOp_one_of_unkilled hS hk hF ss hy) hz]
+      exact segOp_one_of_unkilled hS (fun y hy => by rw [mul_right_comm, hk y hy, zero_mul]) _ hz
+    · rw [remOp_cons_of_le (not_lt.1 hu)]
+      exact remOp_one_of_unkilled hS hk hF ss _ hz
+
+/-- Without killing, the root value is one. -/
+theorem rootVal_zero {R : ℝ} (_hR : 0 ≤ R) (b : Cfg) : rootVal R 0 b = 1 := by
+  have hS : EvClosed Finset.univ fun _ => True := fun _ _ =>
+    ⟨fun _ _ => trivial, fun _ _ => trivial⟩
+  have h : ∀ n, (kernel Finset.univ Finset.univ R 0)^[n] (fun _ => 1) b = 1 := fun n =>
+    iter_one_of_unkilled hS (fun _ _ => zero_mul _) n trivial
+  rw [rootVal]
+  simp only [h]
+  exact ciInf_const
+
+/-- Once both pairs have merged, nothing is killed. -/
+theorem rootFun_merged {T : PairTree} (hT : T.Valid) (hlam : 0 ≤ lam) (hR : 0 ≤ R) {b : Cfg}
+    (h01 : b 0 = b 1) (h23 : b 2 = b 3) (u : ℝ) : rootFun T lam R b u = 1 := by
+  have hS : EvClosed Finset.univ fun z => z 0 = z 1 ∧ z 2 = z 3 :=
+    (evClosed_merged1 Finset.univ).and (evClosed_merged2 Finset.univ)
+  have hap : ∀ z, (z 0 = z 1 ∧ z 2 = z 3) → apart Finset.univ z = 0 := by
+    intro z hz
+    rw [apart, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro i _
+    fin_cases i <;> simp [partner, hz.1, hz.2]
+  exact remOp_one_of_unkilled hS (fun z hz => by rw [hap z hz]; simp)
+    (fun z hz => rootVal_eq_one hR (mul_nonneg hlam hT.2) hz.1 hz.2) T.rootSegs u ⟨h01, h23⟩
+
+/-- With `lam = 0`, the root function is one. -/
+theorem rootFun_lam_zero {T : PairTree} (_hT : T.Valid) {R : ℝ} (hR : 0 ≤ R) (b : Cfg)
+    (u : ℝ) : rootFun T 0 R b u = 1 := by
+  have hS : EvClosed Finset.univ fun _ => True := fun _ _ =>
+    ⟨fun _ _ => trivial, fun _ _ => trivial⟩
+  exact remOp_one_of_unkilled hS (fun _ _ => zero_mul _)
+    (fun z _ => by rw [zero_mul]; exact rootVal_zero hR z) T.rootSegs u trivial
 
 /-- **Lemma C from an offset**: on a closed set where the killing is that of `K` and the kernel
 of `K` lumps to the status `st` of a pair, the transfer from any offset of a function of `st`
