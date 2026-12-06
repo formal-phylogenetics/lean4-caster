@@ -24,7 +24,9 @@ length `ℓx` (in substitution units), the expected weight of `ab|cd` exceeds th
   whole expectation (E3).
 * `prop2_lm1` (eq. S36-S46): LM1 with `α = λ`, `β = 2λ`, `γ = 8 π_R² π_Y²`, where `λ` is the total
   rate of the lumped two-state chain of Lemma 1; `eq_S44`, `eq_S45`: the expected weights
-  themselves; `prop2_lm1_coupled` (eq. S47-S48): the same by the chain on `RR, RY, YR, YY`.
+  themselves; `lumpedPair_eq_coupled` (eq. S47): the classes of a pair of sites follow the chain
+  on `RR, RY, YR, YY`; `prop2_lm1_coupled` (eq. S48): the gap of the expected pair weights through
+  that chain.
 * `prop2_lm2`, `prop2_lm3`: LM2 and LM3, by relabelling.
 * `prop2_site`, `prop2_pair` (`prop2`, `eq:S17`): the statement of the paper, for each of the
   models: constants `α, β, γ > 0` such that the excess is `P(Σℓ) Q(ℓx)` with
@@ -1946,23 +1948,6 @@ private theorem prop2_coupled_law {π : Nucleotide → ℝ} (hπ : IsPosDistribu
     Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
   ring
 
-/-- **The alternative proof of Proposition 2 under LM1** (`eq:S48`, eq. S47-S48): the lumped pair
-follows the chain of eq. S47 (`lumpedPair_eq_coupled`), and computing with it gives the same gap. -/
-theorem prop2_lm1_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
-    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
-    (∑ xa, ∑ xb, ∑ xc, ∑ xd,
-        quartetPatternProb (fun u : Bool × Bool => lumpedFreq π u.1 * lumpedFreq π u.2)
-          (lm1LumpedRate π α β • coupledRate (piR π) (piY π)) ℓa ℓb ℓc ℓd ℓx xa xb xc xd *
-        (lmWeight id (piR π * piY π) xa xb xc xd - lmWeight id (piR π * piY π) xa xc xb xd)) =
-      8 * piR π ^ 2 * piY π ^ 2 * Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd)) *
-        (1 - Real.exp (-(2 * lm1LumpedRate π α β) * ℓx)) := by
-  obtain ⟨h1, h2, -⟩ := prop2_lm_core (piR π) (lm1LumpedRate π α β) ℓa ℓb ℓc ℓd ℓx
-  simp only [prop2_coupled_law h.1, mul_sub, Finset.sum_sub_distrib]
-  rw [prop2_piY_eq h.1, h1, h2, show -lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx) =
-      -lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd) + -(2 * lm1LumpedRate π α β) * ℓx by ring,
-    Real.exp_add]
-  ring
-
 /-- The lumped pair of LM1 is the chain of eq. S47 (`eq:S47`): the law of the classes of a pair of
 sites on the quartet tree is the pattern law of the coupled chain. -/
 theorem lumpedPair_eq_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
@@ -1977,6 +1962,53 @@ theorem lumpedPair_eq_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h :
   rw [prop2_lumped_pair (lemma1 (α := α) (β := β) (γ := γ) (δ := δ) h.1).2.2.2.2.1
       (prop2_fib_RY π),
     prop2_coupled_law h.1, prop2_L_eq h.1, prop2_L_eq h.1]
+
+/-- The computation with the chain of eq. S47: under its pattern law, the weights of fig. S2 for
+the classes have the expected gap `8 π_R² π_Y² e^{-λ(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-2λ ℓx})` between
+`ab|cd` and `ac|bd`. -/
+private theorem prop2_coupled_gap {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (lam : ℝ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    (∑ ya, ∑ yb, ∑ yc, ∑ yd,
+        quartetPatternProb (fun u : Bool × Bool => lumpedFreq π u.1 * lumpedFreq π u.2)
+          (lam • coupledRate (piR π) (piY π)) ℓa ℓb ℓc ℓd ℓx ya yb yc yd *
+        (lmWeight id (piR π * piY π) ya yb yc yd - lmWeight id (piR π * piY π) ya yc yb yd)) =
+      8 * piR π ^ 2 * piY π ^ 2 * Real.exp (-lam * (ℓa + ℓb + ℓc + ℓd)) *
+        (1 - Real.exp (-(2 * lam) * ℓx)) := by
+  obtain ⟨h1, h2, -⟩ := prop2_lm_core (piR π) lam ℓa ℓb ℓc ℓd ℓx
+  simp only [prop2_coupled_law hπ, mul_sub, Finset.sum_sub_distrib]
+  rw [prop2_piY_eq hπ, h1, h2, show -lam * (ℓa + ℓb + ℓc + ℓd + 2 * ℓx) =
+      -lam * (ℓa + ℓb + ℓc + ℓd) + -(2 * lam) * ℓx by ring, Real.exp_add]
+  ring
+
+/-- **Eq. S48** (`eq:S48`), the alternative proof of Proposition 2 under LM1 (supplement, after
+eq. S46): coupling two independent sites of the two-state chain into the chain of eq. S47 on
+`RR, RY, YR, YY`, the expected weights of a pair of sites satisfy
+`E[w(ab|cd) - w(ac|bd)] = 8 π_R² π_Y² e^{-λ(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-2λ ℓx})`. The weights of
+LM1 depend only on the classes `R`, `Y` of the bases, so the expectation sums the law of the pair
+over the fibers of the classes; by eq. S47 (`lumpedPair_eq_coupled`) these sums are the pattern
+law of the coupled chain, and the computation with that chain gives the gap. -/
+theorem prop2_lm1_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param π α β γ δ)
+    (ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (lm1Weight π) -
+        expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm1Weight π)) =
+      8 * piR π ^ 2 * piY π ^ 2 * Real.exp (-lm1LumpedRate π α β * (ℓa + ℓb + ℓc + ℓd)) *
+        (1 - Real.exp (-(2 * lm1LumpedRate π α β) * ℓx)) := by
+  set κ : Nucleotide × Nucleotide → Bool × Bool := fun x => (classRY x.1, classRY x.2)
+  -- the weights of LM1 depend only on the classes
+  have hw : expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (lm1Weight π) -
+      expectedPairWeight π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx (toACBD (lm1Weight π)) =
+      ∑ xa, ∑ xb, ∑ xc, ∑ xd, quartetPairProb π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx xa xb xc xd *
+        (fun ya yb yc yd => lmWeight id (piR π * piY π) ya yb yc yd -
+          lmWeight id (piR π * piY π) ya yc yb yd) (κ xa) (κ xb) (κ xc) (κ xd) := by
+    simp only [expectedPairWeight, ← Finset.sum_sub_distrib, ← mul_sub]
+    rfl
+  -- summing the law of the pair over the fibers of the classes, which eq. S47 computes
+  rw [hw]
+  refine (prop2_regroup κ (quartetPairProb π (lm1Rate π α β γ δ) ℓa ℓb ℓc ℓd ℓx)
+    (fun ya yb yc yd => lmWeight id (piR π * piY π) ya yb yc yd -
+      lmWeight id (piR π * piY π) ya yc yb yd)).trans ?_
+  simp only [κ, lumpedPair_eq_coupled h]
+  exact prop2_coupled_gap h.1 _ ℓa ℓb ℓc ℓd ℓx
 
 /-! ### LM2 and LM3: relabelling the bases -/
 
