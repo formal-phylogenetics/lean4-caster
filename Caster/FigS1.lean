@@ -45,7 +45,9 @@ def jcWeightX (x : ℝ) (xa xb xc xd : Nucleotide) : ℝ :=
   else 0
 
 theorem jcWeightX_neg_half : jcWeightX (-1 / 2) = jcWeight := by
-  sorry
+  funext xa xb xc xd
+  unfold jcWeightX jcWeight
+  split_ifs <;> rfl
 
 /-- The expected gap of fig. S1 on Felsenstein's zone tree. -/
 def felsenstein (x r : ℝ) : ℝ :=
@@ -56,6 +58,129 @@ def felsenstein (x r : ℝ) : ℝ :=
 def farris (x r : ℝ) : ℝ :=
   expectedSiteWeight uniformFreq jc69Rate (0.1 * r) (0.1 * r) 0.1 0.1 0.1 (jcWeightX x) -
     expectedSiteWeight uniformFreq jc69Rate (0.1 * r) (0.1 * r) 0.1 0.1 0.1 (toACBD (jcWeightX x))
+
+/-! ### The closed forms of the gaps -/
+
+/-- A sum over the four nucleotides, written out. -/
+private theorem figS1_sum_nuc (f : Nucleotide → ℝ) : ∑ x, f x = f A + f G + f C + f T := by
+  simp [Finset.sum, Finset.univ, Fintype.elems, Nucleotide.enumList]
+  ring
+
+set_option maxHeartbeats 0 in
+/-- **The JC69 gap of the weights `jcWeightX x`** on the quartet tree `ab|cd` with pendant lengths
+`ℓa, ℓb, ℓc, ℓd` and internal length `ℓx`: writing `p_i = e^{-4/3 ℓ_i}`,
+`E[w(ab|cd) - w(ac|bd)] = 3/16 ((2x + 1)(p_a p_b + p_c p_d - p_a p_c p_x - p_b p_d p_x) +
+2(1 - 2x) p_a p_b p_c p_d (1 - p_x))`. The proof sums the pattern law of eq. S24, with the JC69
+transition probabilities of eq. S22, over the patterns on which the two weights differ. -/
+theorem figS1_gap (x ℓa ℓb ℓc ℓd ℓx : ℝ) :
+    expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (jcWeightX x) -
+        expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD (jcWeightX x)) =
+      3 / 16 * ((2 * x + 1) * (Real.exp (-(4 / 3) * ℓa) * Real.exp (-(4 / 3) * ℓb) +
+          Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓd) -
+          Real.exp (-(4 / 3) * ℓa) * Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓx) -
+          Real.exp (-(4 / 3) * ℓb) * Real.exp (-(4 / 3) * ℓd) * Real.exp (-(4 / 3) * ℓx)) +
+        2 * (1 - 2 * x) * (Real.exp (-(4 / 3) * ℓa) * Real.exp (-(4 / 3) * ℓb) *
+          Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓd) *
+          (1 - Real.exp (-(4 / 3) * ℓx)))) := by
+  simp only [expectedSiteWeight, ← Finset.sum_sub_distrib, ← mul_sub]
+  simp only [figS1_sum_nuc, toACBD, jcWeightX, reduceCtorEq, ne_eq, not_true_eq_false,
+    not_false_eq_true, and_true, and_false, true_and, false_and, or_false, false_or, ↓reduceIte,
+    sub_self, sub_zero, zero_sub, mul_zero, add_zero, zero_add, mul_neg]
+  simp only [quartetPatternProb, figS1_sum_nuc, eq_S22, uniformFreq, ↓reduceIte, reduceCtorEq]
+  generalize Real.exp (-(4 / 3) * ℓa) = pa
+  generalize Real.exp (-(4 / 3) * ℓb) = pb
+  generalize Real.exp (-(4 / 3) * ℓc) = pc
+  generalize Real.exp (-(4 / 3) * ℓd) = pd
+  generalize Real.exp (-(4 / 3) * ℓx) = px
+  ring
+
+/-- `e^{-4/3 · 0.1}`: the JC69 factor of a branch of length `0.1`. -/
+private def figS1E : ℝ := Real.exp (-(4 / 3) * 0.1)
+
+/-- `e^{-4/3 · 0.1 r}`: the JC69 factor of a branch of length `0.1 r`. -/
+private def figS1U (r : ℝ) : ℝ := Real.exp (-(4 / 3) * (0.1 * r))
+
+/-- `e^{-4/3 Σℓ}(1 - e^{-4/3 ℓx})`, the same on both trees of fig. S1A. -/
+private def figS1D (r : ℝ) : ℝ := figS1U r ^ 2 * figS1E ^ 2 * (1 - figS1E)
+
+/-- Minus the coefficient of `(2x + 1)` in the first-order part of the gap on Felsenstein's tree. -/
+private def figS1AFel (r : ℝ) : ℝ := figS1E * (figS1E ^ 2 - 2 * figS1U r + figS1U r ^ 2)
+
+/-- The coefficient of `(2x + 1)` in the first-order part of the gap on Farris's tree. -/
+private def figS1AFar (r : ℝ) : ℝ := figS1U r ^ 2 + figS1E ^ 2 - 2 * figS1U r * figS1E ^ 2
+
+/-- The gap on Felsenstein's tree: `3/16 (4D - (2x + 1)(A + 2D))`. -/
+private theorem figS1_felsenstein_eq (x r : ℝ) :
+    felsenstein x r = 3 / 16 * (4 * figS1D r - (2 * x + 1) * (figS1AFel r + 2 * figS1D r)) := by
+  unfold felsenstein figS1D figS1AFel figS1U figS1E
+  rw [figS1_gap]
+  ring
+
+/-- The gap on Farris's tree: `3/16 (4D + (2x + 1)(A - 2D))`. -/
+private theorem figS1_farris_eq (x r : ℝ) :
+    farris x r = 3 / 16 * (4 * figS1D r + (2 * x + 1) * (figS1AFar r - 2 * figS1D r)) := by
+  unfold farris figS1D figS1AFar figS1U figS1E
+  rw [figS1_gap]
+  ring
+
+private theorem figS1E_pos : 0 < figS1E := Real.exp_pos _
+
+private theorem figS1E_bounds : 13 / 15 ≤ figS1E ∧ figS1E ≤ 15 / 17 := by
+  have h1 := Real.add_one_le_exp (-(4 / 3) * 0.1)
+  have h2 := Real.add_one_le_exp ((4 / 3) * 0.1)
+  have h3 : figS1E * Real.exp ((4 / 3) * 0.1) = 1 := by
+    rw [figS1E, ← Real.exp_add]; norm_num
+  have h4 := figS1E_pos
+  constructor
+  · rw [figS1E]; norm_num at h1 ⊢; linarith
+  · norm_num at h2 h3; nlinarith
+
+private theorem figS1U_pos (r : ℝ) : 0 < figS1U r := Real.exp_pos _
+
+/-- `e^{-2r/15} (1 + 2r/15) ≤ 1`. -/
+private theorem figS1U_mul_le (r : ℝ) : figS1U r * (1 + 2 * r / 15) ≤ 1 := by
+  have h1 := Real.add_one_le_exp (2 * r / 15)
+  have h2 : figS1U r * Real.exp (2 * r / 15) = 1 := by
+    rw [figS1U, ← Real.exp_add]; norm_num; ring_nf
+  have h3 := figS1U_pos r
+  nlinarith
+
+/-- For `r ≤ 12`, `e^{-2r/15} ≥ e^{-24/15} = (e^{-2/15})^12`. -/
+private theorem figS1U_ge (r : ℝ) (hr : r ≤ 12) : figS1E ^ 12 ≤ figS1U r := by
+  rw [figS1E, figS1U, ← Real.exp_mul_natCast, Real.exp_le_exp]
+  norm_num
+  linarith
+
+private theorem figS1D_pos (r : ℝ) : 0 < figS1D r := by
+  have := figS1E_bounds
+  have := figS1U_pos r
+  unfold figS1D
+  apply mul_pos (by positivity)
+  linarith
+
+/-- `U² + E² - 2UE² = (U - E²)² + E²(1 - E²) > 0`. -/
+private theorem figS1AFar_pos (r : ℝ) : 0 < figS1AFar r := by
+  have hE := figS1E_bounds
+  have hE0 := figS1E_pos
+  unfold figS1AFar
+  nlinarith [sq_nonneg (figS1U r - figS1E ^ 2), mul_pos (pow_pos hE0 2)
+    (show 0 < 1 - figS1E ^ 2 by nlinarith)]
+
+/-- The length ratio `r₀ = 15 log 2 ∈ [1, 12)`, at which `e^{-2 r₀/15} = 1/4`. -/
+private theorem figS1_r₀ :
+    1 ≤ 15 * Real.log 2 ∧ 15 * Real.log 2 < 12 ∧ figS1U (15 * Real.log 2) = 1 / 4 := by
+  have hlo := Real.one_sub_inv_le_log_of_pos (x := 2) two_pos
+  have hhi : Real.log 2 < 0.8 := by
+    rw [Real.log_lt_iff_lt_exp two_pos]
+    have := Real.quadratic_le_exp_of_nonneg (x := 0.8) (by norm_num)
+    norm_num at this ⊢
+    linarith
+  refine ⟨by norm_num at hlo; linarith, by norm_num at hhi; linarith, ?_⟩
+  rw [figS1U, show -(4 / 3) * (0.1 * (15 * Real.log 2)) = -(2 * Real.log 2) by norm_num; ring,
+    Real.exp_neg, Real.exp_ofNat_mul, Real.exp_log two_pos]
+  norm_num
+
+/-! ### The claims of fig. S1 -/
 
 /-- **Ignoring three-base sites** (`figS1:zero`): with `x = 0`, Farris trees are recovered (a
 positive gap for every `r ∈ [1, 12)`) and Felsenstein trees are not (a negative gap for some

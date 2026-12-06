@@ -978,9 +978,8 @@ theorem wrHeld_le_sqrt (t : GeneTree X) : (wrHeld t : ℝ) ≤ Real.sqrt (2 * nu
 
 omit [Fintype X] [DecidableEq X] in
 /-- **The memory-saving variant is not `O(nk log n)` per placement** (`supp:lowmem`): no constant
-bounds its
-operations by `C k n (log₂ n + 1)`; on `stackTree m` they are at least `m³ k / 3`, of order
-`n^{3/2} k`. -/
+bounds its operations by `C k n (log₂ n + 1)`; on `stackTree m` they are at least `m³ k / 3`, of
+order `n^{3/2} k`. -/
 theorem lowMemCost_not_nlogn (x : X) :
     (∀ m k : ℕ, ((m : ℝ) ^ 3 * k) / 3 ≤ (lowMemCost k (stackTree x m) : ℝ)) ∧
       ¬ ∃ C : ℝ, ∀ (t : GeneTree X) (k : ℕ),

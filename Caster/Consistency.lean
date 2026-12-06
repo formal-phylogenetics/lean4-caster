@@ -1,6 +1,7 @@
 module
 
 public import Caster.Prop2
+public import Caster.ConsistencyAux
 public import Wastral.Length.MSCTimes.VariableLaw
 public import Mathlib.Probability.ProductMeasure
 public import Caster.External.Astral.Quartet
@@ -248,6 +249,40 @@ def pairGeneLaw (σ : SpeciesTree X) {Ω' : Type*} [MeasurableSpace Ω'] (ν : M
     (Measure.dirac p).prod
       (patternMeasure fun x => pairPatternProb (mscVariableGeneTree σ ρ p) (s p.2).π (s p.2).Q x)
 
+/-- The law of the data of one gene is a probability measure (so that the limits of Theorem 1 are
+about genuine product laws). -/
+theorem isProbabilityMeasure_siteGeneLaw {σ : SpeciesTree X} {Ω' : Type*} [MeasurableSpace Ω']
+    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme} (hρ : IsRateLaw ν ρ)
+    (hs : IsSiteSchemeLaw s) : IsProbabilityMeasure (siteGeneLaw σ ν ρ s) := by
+  sorry
+
+/-- The same for CASTER-pair. -/
+theorem isProbabilityMeasure_pairGeneLaw {σ : SpeciesTree X} {Ω' : Type*} [MeasurableSpace Ω']
+    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → PairScheme} (hρ : IsRateLaw ν ρ)
+    (hs : IsPairSchemeLaw s) : IsProbabilityMeasure (pairGeneLaw σ ν ρ s) := by
+  sorry
+
+/-- **Premise 3 of Theorem 1 on `n` taxa** (`thm1:premises`), for CASTER-site: for every gene, the
+expected weight of a quartet tree displayed by the unrooted species tree is larger than that of
+each of its alternatives. The quartet species tree that `σ` induces on its four species, with the
+induced rate field and the site law summed over the other species, is Proposition 1's. -/
+theorem premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [MeasurableSpace Ω']
+    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme}
+    (hρ : IsRateLaw ν ρ) (hs : IsSiteSchemeLaw s) {q : QuartetTree X}
+    (hq : Displays (unroot σ.clusters) q) {r : QuartetTree X} (hr : r ∈ q.alternatives) :
+    ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(siteGeneLaw σ ν ρ s) <
+      ∫ g, quartetWeight (s g.1.2).w q g.2 ∂(siteGeneLaw σ ν ρ s) := by
+  sorry
+
+/-- **Premise 3 of Theorem 1 on `n` taxa** (`thm1:premises`), for CASTER-pair. -/
+theorem premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [MeasurableSpace Ω']
+    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → PairScheme}
+    (hρ : IsRateLaw ν ρ) (hs : IsPairSchemeLaw s) {q : QuartetTree X}
+    (hq : Displays (unroot σ.clusters) q) {r : QuartetTree X} (hr : r ∈ q.alternatives) :
+    ∫ g, quartetWeight (s g.1.2).w r g.2 ∂(pairGeneLaw σ ν ρ s) <
+      ∫ g, quartetWeight (s g.1.2).w q g.2 ∂(pairGeneLaw σ ν ρ s) := by
+  sorry
+
 /-- **CASTER's score** (Eq. 1, eq. S4) of the candidate tree `T` after the first `k` genes of the
 data `g`: each gene contributes the weights of its scheme on its pattern, summed over the quartet
 trees of `T`. -/
@@ -283,19 +318,6 @@ theorem theorem1_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [Me
     (hρ : IsRateLaw ν ρ) (hs : IsPairSchemeLaw s) :
     Tendsto (fun k => Measure.infinitePi (fun _ : ℕ => pairGeneLaw σ ν ρ s)
         {g | IsUniqueMax (pairScore s k g) (unroot σ.clusters)}) atTop (𝓝 1) := by
-  sorry
-
-/-- The law of the data of one gene is a probability measure (so that the limits of Theorem 1 are
-about genuine product laws). -/
-theorem isProbabilityMeasure_siteGeneLaw {σ : SpeciesTree X} {Ω' : Type*} [MeasurableSpace Ω']
-    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → SiteScheme} (hρ : IsRateLaw ν ρ)
-    (hs : IsSiteSchemeLaw s) : IsProbabilityMeasure (siteGeneLaw σ ν ρ s) := by
-  sorry
-
-/-- The same for CASTER-pair. -/
-theorem isProbabilityMeasure_pairGeneLaw {σ : SpeciesTree X} {Ω' : Type*} [MeasurableSpace Ω']
-    {ν : Measure Ω'} {ρ : Ω' → MSCRateField X} {s : Ω' → PairScheme} (hρ : IsRateLaw ν ρ)
-    (hs : IsPairSchemeLaw s) : IsProbabilityMeasure (pairGeneLaw σ ν ρ s) := by
   sorry
 
 /-- CASTER-pair with the three LM weights summed, under F81 or K81 (which are in all three LM
