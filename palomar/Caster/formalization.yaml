@@ -104,11 +104,11 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["claude-opus-5-5"]
+      models: ["claude-opus-5-5", "claude-haiku-5-5"]
       framework: "Claude Code (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that stated and proved the parts of the paper, reviewed the statements and the proofs, searched and checked the literature, and checked the findings and the report."
       cost:
-        wall_time: "7.7 hours elapsed (2026-12-06 07:33 to 15:15 UTC-6) so far; 22.8 hours of sub-agent working time; tokens: 8.2 M output, 20.9 M input, 1,382 M cache reads"
+        wall_time: "8.3 hours elapsed (2026-12-06 07:33 to 15:54 UTC-6) to the audited formalization; 23.5 hours of sub-agent working time; tokens: 8.5 M output, 21.3 M input, 1,434 M cache reads"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
       prompting_notes: "One prompt invoking the formalize-math-paper skill on the paper; the maintainer decided the scope questions (where the missing theory goes, the Hudson claim, a full cost model, the uniqueness claim of fig. S1, the switching rule, CASTER-pair under recombination)."

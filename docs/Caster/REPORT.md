@@ -303,7 +303,7 @@ relevant pieces of ancestral material on the quartet: whether a pair has merged 
 chain of its own whatever `R`; below the top of the internal branch the pair of the quartet tree
 stays apart with the least probability; and every configuration of an alternative is worth at most
 a lone pair. Hudson's model, read through those four pieces, follows that chain
-([`Caster.Hudson.hudson_laplace`](../../Caster/Hudson/PairUnitHudson.lean#L46), by Feynman-Kac identities in each population), and the result
+([`Caster.Hudson.hudson_laplace`](../../Caster/Hudson/PairUnitHudson.lean#L57), by Feynman-Kac identities in each population), and the result
 extends from rates constant on segments to any rate field by approximation. With the linkage
 equilibrium of two pairs ([`Caster.Hudson.hudson_equilibrium_pairs`](../../Caster/Hudson/PairsEquilibrium.lean#L46), a constant depending on the
 species tree's branch lengths) and the reduction for units of different laws

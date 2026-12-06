@@ -50,14 +50,15 @@ How it was made:
 - Integration and checks: the main session committed each part after its checks, ran the axiom
   audit, the route check, Comparator and the cleanup rounds, and wrote the Palomar files.
 
-Figures so far, from the session transcript, from the start (2026-12-06 07:33 UTC-6) to
-2026-12-06 15:15 UTC-6, while CASTER-pair under recombination was being completed:
+Figures, from the session transcript, from the start (2026-12-06 07:33 UTC-6) to the commit that
+completed the formalization and its report (6d933f0, 2026-12-06 15:54 UTC-6):
 
-- elapsed time: 7.7 hours;
-- sub-agents: 28, at most 8 running at once, with 22.8 hours of working time in all and 3,973 tool
-  calls; tokens: 8.19 M output, 20.94 M input, 1,382 M cache reads;
-- main session: 526 tool calls; tokens: 0.82 M output, 1.70 M input, 264 M cache reads;
-- model calls: Claude Opus 5.5, 547 in the main session and 3,801 in the sub-agents; Claude Haiku
+- elapsed time: 8.3 hours, in one session, with the maintainer's answers to the questions of
+  scope along the way;
+- sub-agents: 28, at most 8 running at once, with 23.5 hours of working time in all and 4,089 tool
+  calls; tokens: 8.48 M output, 21.32 M input, 1,434 M cache reads;
+- main session: 545 tool calls; tokens: 0.84 M output, 1.72 M input, 282 M cache reads;
+- model calls: Claude Opus 5.5, 570 in the main session and 3,911 in the sub-agents; Claude Haiku
   5.5, 5 in the sub-agents.
 
 The figures count only the work recorded in the transcript; the maintainer's time is not counted.
