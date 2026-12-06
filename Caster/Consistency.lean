@@ -1136,7 +1136,7 @@ theorem cons_siteLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
 with nonnegative lengths. -/
 theorem cons_pairLaw_prob {a b c d : Y} (hX : (univ : Finset Y) = {a, b, c, d})
     (hd : [a, b, c, d].Nodup) {π : α → ℝ} {Q : Matrix α α ℝ} (hQ : IsRateMatrix Q)
-    (hπs : IsStationary π Q) (hrev : IsReversible π Q) (hπ0 : ∀ x, 0 ≤ π x)
+    (hrev : IsReversible π Q) (hπ0 : ∀ x, 0 ≤ π x)
     (hπ1 : ∑ x, π x = 1) {H : Finset (Finset Y)} (hH : IsBinaryHierarchy H)
     {len : Finset Y → ℝ} (hlen : ∀ C ∈ H, C ≠ univ → 0 ≤ len C) :
     (∀ x, 0 ≤ treePairProb H len π Q x) ∧ ∑ x, treePairProb H len π Q x = 1 := by
@@ -1362,7 +1362,7 @@ theorem cons_sum_restrict_site {H : Finset (Finset Z)} (hH : IsHierarchy H) {len
 
 /-- The same for the law of a pair of sites. -/
 theorem cons_sum_restrict_pair {H : Finset (Finset Z)} (hH : IsHierarchy H) {len : Finset Z → ℝ}
-    (hlen : ∀ A ∈ H, A ≠ univ → 0 ≤ len A) {π : α → ℝ} {Q : Matrix α α ℝ}
+    {π : α → ℝ} {Q : Matrix α α ℝ}
     (hQ : IsRateMatrix Q) (hπs : IsStationary π Q) (T : Finset Z) (hT : T.Nonempty)
     (f : (T → α × α) → ℝ) :
     ∑ x : Z → α × α, treePairProb H len π Q x * f (fun a : T => x a) =
@@ -1506,7 +1506,7 @@ theorem deep_coalescence_site {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 
         siteGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
       ∫ ω in {ω | IsDeep S (S.geneTree ω)},
         siteGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw) := by
-  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
+  obtain ⟨hQ, -, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_site_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePatternProb H len s.π s.Q x)
     (cons_isPulley_site hrev) hw hF0 hFpos hgap hB
@@ -1527,12 +1527,12 @@ theorem deep_coalescence_pair {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 
         pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
       ∫ ω in {ω | IsDeep S (S.geneTree ω)},
         pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw) := by
-  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
+  obtain ⟨hQ, -, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_pair_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
     (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
-      (by decide) (by decide) hQ hπs hrev
+      (by decide) (by decide) hQ hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
     (fun H x => cons_measurable_pairLaw _ _ H x) hS hf hρ
   exact ⟨h.2.1, h.2.2.1⟩
@@ -1556,7 +1556,7 @@ theorem prop1_site {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.f) {s :
         ∫ ω, siteGivenTree (S.suGeneTree ρ (S.geneTree ω)) s s.w ∂sourcesLaw ∧
       ∫ ω, siteGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
         ∫ ω, siteGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw := by
-  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
+  obtain ⟨hQ, -, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_siteCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_site_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePatternProb H len s.π s.Q x)
     (cons_isPulley_site hrev) hw hF0 hFpos hgap hB
@@ -1573,12 +1573,12 @@ theorem prop1_pair {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.f) {s :
         ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s s.w ∂sourcesLaw ∧
       ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
         ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw := by
-  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
+  obtain ⟨hQ, -, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_pair_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
     (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
-      (by decide) (by decide) hQ hπs hrev
+      (by decide) (by decide) hQ hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
     (fun H x => cons_measurable_pairLaw _ _ H x) hS hf hρ
   exact ⟨h.2.2.2.1, h.2.2.2.2⟩
@@ -1963,7 +1963,6 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
     (qlaw : Ω' → ℝ → ℝ → ℝ → ℝ → ℝ → β → β → β → β → ℝ)
     (w : Ω' → β → β → β → β → ℝ) (F : Ω' → ℝ → ℝ → ℝ) {B : ℝ}
     (hmarg : ∀ ω' (H : Finset (Finset X)) (len : Finset X → ℝ), IsHierarchy H →
-      (∀ A ∈ H, A ≠ univ → 0 ≤ len A) →
       ∀ f : (((univ : Finset (Fin 4)).map e) → β) → ℝ,
         ∑ x : X → β, lawX ω' H len x * f (fun a => x a) =
           ∑ y, lawT ω' (restrictClusters _ H) (restrictLen H len _) y * f y)
@@ -2028,7 +2027,6 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
       obtain ⟨hT, hl, hfit⟩ := hω
       set T := mscGeneTree σ ω
       have hH := hω2.1
-      have hlen := hω2.2 (ρ ω') fun D h => (hρ.pos ω' D h).le
       obtain ⟨hRb, hRl, -, -⟩ := hT.restrictQuartet_spec hl e c
       set R := T.restrictQuartet e c
       have hRH : IsBinaryHierarchy R.tree.clusters := by
@@ -2036,7 +2034,7 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
         rw [hRl] at h
         exact isBinaryHierarchy_iff_card_childClusters.2 ⟨h.isHierarchy, h.binary⟩
       have hH' := cons_isBinaryHierarchy_restrict hH U ⟨e 0, hmem 0⟩
-      obtain ⟨gn1, gn2⟩ := cons_givenTree_gaps_restrict (hmarg ω' _ _ hH.1 hlen) (hpulT ω')
+      obtain ⟨gn1, gn2⟩ := cons_givenTree_gaps_restrict (hmarg ω' _ _ hH.1) (hpulT ω')
         (hw ω') (hF0 ω') (hgap ω') (hmem 0) (hmem 1) (hmem 2) (hmem 3) hU hnd hH'
       obtain ⟨g41, g42⟩ := cons_givenTree_gaps (hpul4 ω') (hw ω') (hF0 ω') (hgap ω')
         (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide) hRH (S.suLength (ρq ω') R)
@@ -2281,7 +2279,7 @@ theorem cons_premise3_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω H len x => treePatternProb H len (s ω).π (s ω).Q x)
     (fun ω H len x => treePatternProb H len (s ω).π (s ω).Q x)
     (fun ω => quartetPatternProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
-    (fun ω H len hH hlen f => cons_sum_restrict_site hH (hR ω).1 (hR ω).2.1 U hUne f)
+    (fun ω H len hH f => cons_sum_restrict_site hH (hR ω).1 (hR ω).2.1 U hUne f)
     (fun ω => cons_isPulley_site (hR ω).2.2.1)
     (fun ω => cons_isPulley_site (hR ω).2.2.1) hw hF0 hgap hB
     (fun ω r hr => hprop1 ω S hSv hf r hr)
@@ -2365,12 +2363,12 @@ theorem cons_premise3_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*
     (fun ω H len x => treePairProb H len (s ω).π (s ω).Q x)
     (fun ω H len x => treePairProb H len (s ω).π (s ω).Q x)
     (fun ω => quartetPairProb (s ω).π (s ω).Q) (fun ω => (s ω).w) F
-    (fun ω H len hH hlen f => cons_sum_restrict_pair hH hlen (hR ω).1 (hR ω).2.1 U hUne f)
+    (fun ω H len hH f => cons_sum_restrict_pair hH (hR ω).1 (hR ω).2.1 U hUne f)
     (fun ω => cons_isPulley_pair (hR ω).2.2.1)
     (fun ω => cons_isPulley_pair (hR ω).2.2.1) hw hF0 hgap hB
     (fun ω r hr => hprop1 ω S hSv hf r hr)
     (fun ω H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3) (by decide)
-      (by decide) (hR ω).1 (hR ω).2.1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
+      (by decide) (hR ω).1 (hR ω).2.2.1 (fun x => ((hR ω).2.2.2.1 x).le)
       (hR ω).2.2.2.2 hH hlen)
     (fun ω H x => cons_measurable_pairLaw _ _ H x)
     (fun ω H len len' h x => by
@@ -2593,12 +2591,12 @@ theorem cons_prop1_summed {S : QuartetSpeciesTree} (hS : S.IsValid) (hf : 0 < S.
         ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s s.w ∂sourcesLaw ∧
       ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toACBD s.w) ∂sourcesLaw =
         ∫ ω, pairGivenTree (S.suGeneTree ρ (S.geneTree ω)) s (toADBC s.w) ∂sourcesLaw := by
-  obtain ⟨hQ, hπs, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)
+  obtain ⟨hQ, -, hrev, hπ⟩ := cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)
   obtain ⟨F, hF0, hFpos, hgap, hw, hB⟩ := cons_summed_scheme hs
   have h := cons_prop1_four (law := fun H len x => treePairProb H len s.π s.Q x)
     (cons_isPulley_pair hrev) hw hF0 hFpos hgap hB
     (fun H len hH hlen => cons_pairLaw_prob (a := 0) (b := 1) (c := 2) (d := 3)
-      (by decide) (by decide) hQ hπs hrev
+      (by decide) (by decide) hQ hrev
       (fun x => (hπ.1 x).le) hπ.2 hH hlen)
     (fun H x => cons_measurable_pairLaw _ _ H x) hS hf hρ
   exact ⟨h.2.2.2.1, h.2.2.2.2⟩
