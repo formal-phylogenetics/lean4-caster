@@ -42,13 +42,34 @@ def absTime (N : ℝ → ℝ) (τ u : ℝ) : ℝ := sInf {t | τ ≤ t ∧ u ≤
 /-- The rate field in substitutions per CU: `ρ(u) = μ(t(u)) N(t(u))`. -/
 def rateField (N μ : ℝ → ℝ) (τ : ℝ) (u : ℝ) : ℝ := μ (absTime N τ u) * N (absTime N τ u)
 
-/-- **Substitution lengths agree**: for a positive continuous population size `N` and
-a continuous rate `μ`, the substitution length `∫_{t₁}^{t₂} μ` of a lineage between the absolute
+/-- **Substitution lengths agree**: for a positive continuous population size `N` and a rate
+`μ`, the substitution length `∫_{t₁}^{t₂} μ` of a lineage between the absolute
 times `t₁ ≤ t₂` (above the bottom `τ`) is the integral of the rate field between their CU times. -/
-theorem su_length_eq {N μ : ℝ → ℝ} (hN : ∀ t, 0 < N t) (hNc : Continuous N) (hμ : Continuous μ)
+theorem su_length_eq {N μ : ℝ → ℝ} (hN : ∀ t, 0 < N t) (hNc : Continuous N)
     {τ t₁ t₂ : ℝ} (h₁ : τ ≤ t₁) (h₁₂ : t₁ ≤ t₂) :
     ∫ t in t₁..t₂, μ t = ∫ u in cuTime N τ t₁..cuTime N τ t₂, rateField N μ τ u := by
-  sorry
+  have hinv : Continuous fun s => 1 / N s := continuous_const.div hNc fun s => (hN s).ne'
+  have hderiv : ∀ x, HasDerivAt (cuTime N τ) (1 / N x) x := fun x =>
+    (hinv.integral_hasStrictDerivAt τ x).hasDerivAt
+  have hcont : Continuous (cuTime N τ) :=
+    continuous_iff_continuousAt.2 fun x => (hderiv x).continuousAt
+  rw [← integral_comp_mul_deriv_of_deriv_nonneg (f := cuTime N τ) (f' := fun s => 1 / N s)
+    hcont.continuousOn (fun x _ => hderiv x) (fun x _ => (one_div_pos.2 (hN x)).le)]
+  refine integral_congr fun x hx => ?_
+  rw [Set.uIcc_of_le h₁₂] at hx
+  have hτx : τ ≤ x := h₁.trans hx.1
+  have hx' : absTime N τ (cuTime N τ x) = x := by
+    refine IsLeast.csInf_eq ⟨⟨hτx, le_rfl⟩, fun t ht => ?_⟩
+    by_contra hlt
+    push Not at hlt
+    have hpos : 0 < ∫ s in t..x, 1 / N s :=
+      intervalIntegral_pos_of_pos_on (hinv.intervalIntegrable t x)
+        (fun s _ => one_div_pos.2 (hN s)) hlt
+    have hsub : cuTime N τ x - cuTime N τ t = ∫ s in t..x, 1 / N s :=
+      integral_interval_sub_left (hinv.intervalIntegrable τ x) (hinv.intervalIntegrable τ t)
+    linarith [ht.2]
+  simp only [Function.comp_apply, rateField, hx']
+  field_simp [(hN x).ne']
 
 /-- **The site along a lineage**: with the rate matrix `μ(t) Q`, the transition
 matrix over `[t₁, t₂]` is `exp ((∫_{t₁}^{t₂} μ) • Q)`; with `su_length_eq`, the same as in the CU
@@ -63,9 +84,16 @@ theorem transition_eq {Q : Matrix Phylogenetics.Nucleotide Phylogenetics.Nucleot
 at its bottom `τ` coalesces in CU after an exponential time `E` of rate one; the absolute time of
 the coalescence exceeds `t` exactly when `E > ∫_τ^t 1/N`, which has probability
 `exp (-∫_τ^t 1/N)`. -/
-theorem pair_survival {N : ℝ → ℝ} (hN : ∀ t, 0 < N t) (hNc : Continuous N) {τ t : ℝ}
-    (ht : τ ≤ t) :
+theorem pair_survival {N : ℝ → ℝ} (hN : ∀ t, 0 < N t) {τ t : ℝ} (ht : τ ≤ t) :
     (expMeasure 1 {E | cuTime N τ t < E}).toReal = Real.exp (-cuTime N τ t) := by
-  sorry
+  have h0 : 0 ≤ cuTime N τ t :=
+    intervalIntegral.integral_nonneg ht fun s _ => (one_div_pos.2 (hN s)).le
+  have := isProbabilityMeasure_expMeasure (r := 1) one_pos
+  have hset : {E : ℝ | cuTime N τ t < E} = (Set.Iic (cuTime N τ t))ᶜ := by
+    ext E
+    simp
+  rw [hset, ← measureReal_def, measureReal_compl measurableSet_Iic, ← cdf_eq_real,
+    cdf_expMeasure_eq one_pos, probReal_univ]
+  simp [h0]
 
 end Caster
