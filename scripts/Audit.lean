@@ -28,7 +28,6 @@ import all Caster.Foundations.SiteLawAux
 import all Caster.Foundations.Substitution
 import all Caster.Hudson.AtomAssembly
 import all Caster.Hudson.AtomCfg
-import all Caster.Hudson.AtomCut
 import all Caster.Hudson.AtomDecomp
 import all Caster.Hudson.AtomFK
 import all Caster.Hudson.AtomFKChain
