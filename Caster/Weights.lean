@@ -22,6 +22,7 @@ for the topology `ab|cd`; the topologies `ac|bd` and `ad|bc` take it at `(x_a, x
   table differs from eq. S31 on the columns `R₁R₂|Y₁Y₁` and `R₁R₁|Y₁Y₂`, which it exchanges.
 * `lm1Weight`, `lm2Weight`, `lm3Weight` (fig. S2): weights of a pair of sites.
 * `quartetWeight w s m`: the weight of the quartet tree `s` on the column `m`.
+* `quartetSupport_add`, `sum_quartetSupport`: the quartet support is linear in the weights.
 * `casterScore w S M` (Eq. 1): the sum over the columns of `M` and over the quartet trees of `S`;
   `eq1`: the same as a sum over the four-element sets of species.
 -/
@@ -350,6 +351,24 @@ theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSy
   have e7 := hw2 (m d) (m c) (m a) (m b)
   simp only
   linarith
+
+/-- The quartet support is additive in the weights. -/
+theorem quartetSupport_add (w w' : QuartetTree X → ℝ) (T : Finset (Finset X)) :
+    quartetSupport w T + quartetSupport w' T = quartetSupport (fun q => w q + w' q) T := by
+  unfold quartetSupport
+  rw [← sum_add_distrib]
+  refine sum_congr rfl fun q _ => ?_
+  split_ifs <;> simp
+
+/-- The quartet support of a sum of weights over a finite set is the sum of their quartet
+supports. -/
+theorem sum_quartetSupport {ι : Type*} (S : Finset ι) (w : ι → QuartetTree X → ℝ)
+    (T : Finset (Finset X)) :
+    ∑ i ∈ S, quartetSupport (w i) T = quartetSupport (fun q => ∑ i ∈ S, w i q) T := by
+  unfold quartetSupport
+  rw [sum_comm]
+  refine sum_congr rfl fun q _ => ?_
+  split_ifs <;> simp
 
 /-- **CASTER's objective** (Eq. 1, eq. S4): the sum, over the columns `M j` of the alignment and
 over the quartet trees of the candidate tree `S`, of the weight of the quartet tree on the column.

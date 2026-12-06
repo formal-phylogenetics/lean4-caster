@@ -50,102 +50,6 @@ structure IsLinked {E : Type*} [MeasurableSpace E] (μ : Measure E) (G : ∀ k :
 
 /-! ### Helpers -/
 
-/-- **The unique maximum from the margins** (as in the proof of Theorem 1): if each quartet tree of
-the binary species tree has a larger weight `c` than each of its alternatives, the unrooted species
-tree has a larger quartet support than every other binary tree. -/
-private theorem linkage_isUniqueMax_of_margin {σ : SpeciesTree X} (hσ : σ.IsBinary)
-    {c : QuartetTree X → ℝ}
-    (hm : ∀ q r : QuartetTree X, Displays (unroot σ.clusters) q → r ∈ q.alternatives →
-      c r < c q) :
-    IsUniqueMax (quartetSupport c) (unroot σ.clusters) := by
-  intro T hT hne
-  have hTs : IsBinaryTree (unroot σ.clusters) :=
-    isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
-  have hUs := hTs.isUnrootedTree
-  have hU := hT.isUnrootedTree
-  let star : QuartetTree X → QuartetTree X := fun q => (hTs.exists_displays q.card_taxa).choose
-  have hstar : ∀ q, star q ∈ treesOn q.taxa ∧ Displays (unroot σ.clusters) (star q) := fun q =>
-    (hTs.exists_displays q.card_taxa).choose_spec
-  have hle : ∀ q, Displays T q → c q ≤ c (star q) := fun q _ => by
-    by_cases h : q = star q
-    · rw [← h]
-    · exact (hm (star q) q (hstar q).2 (QuartetTree.mem_alternatives.2
-        ⟨(mem_treesOn.1 (hstar q).1).symm, h⟩)).le
-  obtain ⟨q₀, hq₀, hq₀'⟩ : ∃ q, Displays T q ∧ ¬ Displays (unroot σ.clusters) q := by
-    by_contra hno
-    push Not at hno
-    exact hne (Astral.eq_of_forall_displays hT hTs hno)
-  have hq₀s : q₀ ≠ star q₀ := fun h => hq₀' (h ▸ (hstar q₀).2)
-  unfold quartetSupport
-  rw [← sum_filter, ← sum_filter]
-  calc ∑ q ∈ univ.filter (fun q => Displays T q), c q
-      < ∑ q ∈ univ.filter (fun q => Displays T q), c (star q) := by
-        refine sum_lt_sum (fun q hq => hle q (mem_filter.1 hq).2)
-          ⟨q₀, mem_filter.2 ⟨mem_univ _, hq₀⟩, ?_⟩
-        exact hm (star q₀) q₀ (hstar q₀).2 (QuartetTree.mem_alternatives.2
-          ⟨(mem_treesOn.1 (hstar q₀).1).symm, hq₀s⟩)
-    _ = ∑ q ∈ univ.filter (fun q => Displays (unroot σ.clusters) q), c q := by
-        refine sum_bij (fun q _ => star q) (fun q _ => mem_filter.2 ⟨mem_univ _, (hstar q).2⟩)
-          (fun q hq q' hq' h => ?_) (fun q' hq' => ?_) (fun _ _ => rfl)
-        · have ht : q.taxa = q'.taxa := by
-            rw [← mem_treesOn.1 (hstar q).1, ← mem_treesOn.1 (hstar q').1, h]
-          exact hU.displays_unique (mem_filter.1 hq).2 (mem_filter.1 hq').2 ht
-        · obtain ⟨q, hq, hdq⟩ := hT.exists_displays q'.card_taxa
-          refine ⟨q, mem_filter.2 ⟨mem_univ _, hdq⟩, ?_⟩
-          have ht : (star q).taxa = q'.taxa := by
-            rw [mem_treesOn.1 (hstar q).1, mem_treesOn.1 hq]
-          exact hUs.displays_unique (hstar q).2 (mem_filter.1 hq').2 ht
-
-/-- The quartet support is linear in the weights. -/
-private theorem linkage_sum_quartetSupport {ι : Type*} (S : Finset ι) (w : ι → QuartetTree X → ℝ)
-    (T : Finset (Finset X)) :
-    ∑ i ∈ S, quartetSupport (w i) T = quartetSupport (fun q => ∑ i ∈ S, w i q) T := by
-  unfold quartetSupport
-  rw [sum_comm]
-  refine sum_congr rfl fun q _ => ?_
-  split_ifs <;> simp
-
-
-/-- The uniform frequencies are a positive distribution. -/
-private theorem linkage_isPosDistribution_uniformFreq : IsPosDistribution uniformFreq := by
-  refine ⟨fun _ => by norm_num [uniformFreq], ?_⟩
-  simp only [uniformFreq, sum_const, card_univ, nsmul_eq_mul]
-  rw [show Fintype.card Nucleotide = 4 from rfl]
-  norm_num
-
-/-- The weights of a CASTER-site scheme are bounded by `2` (premise 2). -/
-private theorem linkage_abs_w_le {s : SiteScheme} (hs : s.IsCaster) (a b c d : Nucleotide) :
-    |s.w a b c d| ≤ 2 := by
-  rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, hπ, -, hw⟩
-  · rw [hw]; exact (weights_bounded linkage_isPosDistribution_uniformFreq).1 a b c d
-  · rw [hw]; exact (weights_bounded hπ).2.1 a b c d
-
-/-- A weight bounded by `2` gives a quartet weight bounded by `|X|⁴ / 4`. -/
-private theorem linkage_abs_quartetWeight_le {α : Type*} {w : α → α → α → α → ℝ}
-    (hw : ∀ a b c d, |w a b c d| ≤ 2) (q : QuartetTree X) (m : X → α) :
-    |quartetWeight w q m| ≤ Fintype.card (X × X × X × X) / 4 := by
-  unfold quartetWeight
-  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 8)]
-  calc 1 / 8 * |∑ abcd : X × X × X × X, _| ≤ 1 / 8 * ∑ _abcd : X × X × X × X, (2 : ℝ) := by
-        gcongr
-        refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun abcd _ => ?_)
-        split_ifs
-        · exact hw _ _ _ _
-        · simp
-    _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]; ring
-
-/-- The weight of a quartet tree is measurable in the data of a site. -/
-private theorem linkage_measurable_weight {Ω' : Type*} [MeasurableSpace Ω'] {s : Ω' → SiteScheme}
-    (hs : IsSiteSchemeLaw s) (q : QuartetTree X) :
-    Measurable fun e : (MSCSources X × Ω') × (X → Nucleotide) =>
-      quartetWeight (s e.1.2).w q e.2 := by
-  refine measurable_from_prod_countable_left fun y => ?_
-  unfold quartetWeight
-  refine Measurable.const_mul (Finset.measurable_sum _ fun abcd _ => ?_) _
-  split_ifs
-  · exact (hs.measurable_w _ _ _ _).comp measurable_snd
-  · exact measurable_const
-
 /-- **Expectations under two close laws.** If two probability measures are within `ε` of each other
 on every measurable set, the expectations of a measurable function bounded by `M` differ by at most
 `2 M ε`: by the layer-cake formula, the expectation of `h + M`, which lies in `[0, 2M]`, is the
@@ -407,10 +311,10 @@ theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Typ
     infer_instance
   set F : QuartetTree X → (MSCSources X × Ω') × (X → Nucleotide) → ℝ :=
     fun q e => quartetWeight (s e.1.2).w q e.2 with hF
-  have hFm : ∀ q, Measurable (F q) := linkage_measurable_weight hs
-  set B : ℝ := Fintype.card (X × X × X × X) / 4
+  have hFm : ∀ q, Measurable (F q) := fun q => measurable_quartetWeight hs.measurable_w q
+  set B : ℝ := Fintype.card (X × X × X × X) * 2
   have hFB : ∀ q e, |F q e| ≤ B := fun q e =>
-    linkage_abs_quartetWeight_le (linkage_abs_w_le (hs.caster _)) q _
+    abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster _)) q _
   have hFint : ∀ q, Integrable (F q) (siteGeneLaw σ ν ρ s) := fun q =>
     Integrable.of_bound (hFm q).aestronglyMeasurable B (ae_of_all _ (hFB q))
   set pairs := (univ : Finset (QuartetTree X × QuartetTree X)).filter
@@ -434,8 +338,8 @@ theorem consistent_of_linked {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Typ
     intro T hT hne
     change ∑ i, quartetSupport (fun q => F q (g i)) T <
       ∑ i, quartetSupport (fun q => F q (g i)) (unroot σ.clusters)
-    rw [linkage_sum_quartetSupport, linkage_sum_quartetSupport]
-    refine linkage_isUniqueMax_of_margin hσ (c := fun q => ∑ i, F q (g i))
+    rw [sum_quartetSupport, sum_quartetSupport]
+    refine isUniqueMax_of_quartet_margins hσ (c := fun q => ∑ i, F q (g i))
       (fun q r hq hr => ?_) T hT hne
     have := hg (q, r) (mem_filter.2 ⟨mem_univ _, hq, hr⟩)
     rw [sum_sub_distrib] at this

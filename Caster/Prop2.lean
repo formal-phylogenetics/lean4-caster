@@ -295,14 +295,10 @@ private theorem prop2_jc69_eq : jc69Rate = f84Rate uniformFreq 0 := by
 private theorem prop2_f84Lambda_uniform : f84Lambda uniformFreq 0 = 4 / 3 := by
   norm_num [f84Lambda, uniformFreq, piR, piY]
 
-/-- Equal frequencies are a positive distribution. -/
-private theorem prop2_uniform_pos : IsPosDistribution uniformFreq :=
-  ⟨fun _ => by norm_num [uniformFreq], by rw [prop2_sum4]; norm_num [uniformFreq]⟩
-
 /-- The JC69 transition probabilities: `e^{-s} [x = y] + (1 - e^{-s})/4` at `s = 4ℓ/3`. -/
 private theorem prop2_transition_jc69 (ℓ : ℝ) (x y : Nucleotide) :
     transition jc69Rate ℓ x y = prop2_f84P uniformFreq 0 (4 / 3 * ℓ) x y := by
-  rw [prop2_jc69_eq, prop2_transition_f84 prop2_uniform_pos, prop2_f84Lambda_uniform]
+  rw [prop2_jc69_eq, prop2_transition_f84 isPosDistribution_uniformFreq, prop2_f84Lambda_uniform]
 
 /-- The closed form at `κ = 0` (F81). -/
 private theorem prop2_f84P_zero (π : Nucleotide → ℝ) (s : ℝ) (x y : Nucleotide) :

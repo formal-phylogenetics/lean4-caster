@@ -33,7 +33,7 @@ tree `R` on `L` after `k` units is the sum, over the units and over the quartet 
   is eventually positive almost surely (eq. S15).
 * `cons_tendsto_isUniqueMax`: the same on all the species, for the unrooted species tree of a
   binary species tree among the binary unrooted trees: two distinct binary trees display distinct
-  quartet trees (`Phylogenetics.subset_of_forall_displays`).
+  quartet trees (`cons_exists_rooted_of_ne`, by `Phylogenetics.subset_of_forall_displays`).
 
 The gene trees of a four-taxon species tree (lean4-wastral's `QuartetSpeciesTree.geneTree`), for
 the pairing argument of Proposition 1, with the cherry lengths `S₁, S₂, S₃` of the quartet trees
@@ -316,6 +316,42 @@ theorem consistent_of_quartetGaps {E : Type*} [MeasurableSpace E] {μ : Measure 
   filter_upwards [(Filter.eventually_all_finset 𝓡).2 hev] with k hk R hR1 hR2
   exact hk R (mem_filter.2 ⟨mem_univ _, hR1, hR2⟩)
 
+/-- The clusters of a binary species tree form a rooted binary tree on all the species. -/
+theorem cons_isBinaryClusterTree_species {σ : SpeciesTree X} (hσ : σ.IsBinary) :
+    IsBinaryClusterTree univ univ σ.clusters :=
+  isBinaryClusterTree_univ_iff.2
+    ⟨σ.isHierarchy, (σ.isBinary_iff_card_childClusters).1 hσ, fun _ _ _ => mem_univ _⟩
+
+/-- The quartet support on all the species of a rooted tree is that of its unrooted tree. -/
+theorem cons_quartetSupport_restrictWeight_univ (v : QuartetTree X → ℝ) (H : Finset (Finset X)) :
+    quartetSupport (restrictWeight univ v) H = quartetSupport v (unroot H) := by
+  unfold quartetSupport restrictWeight
+  refine Finset.sum_congr rfl fun s _ => ?_
+  simp only [subset_univ, ite_true, displays_unroot_iff]
+
+/-- A binary tree other than the unrooted tree of the species tree `σ` is the unrooted tree of a
+rooted binary tree on all the species that displays, on some set of four species, another quartet
+tree than `σ`: two unrooted trees that display the same quartet trees are equal
+(`Phylogenetics.subset_of_forall_displays`). -/
+theorem cons_exists_rooted_of_ne {σ : SpeciesTree X} {T : Finset (Finset X)} (hT : IsBinaryTree T)
+    (hne : T ≠ unroot σ.clusters) :
+    ∃ R, IsBinaryClusterTree univ univ R ∧ unroot R = T ∧
+      ∃ q : QuartetTree X, q.taxa ⊆ univ ∧ (Displays R q ↔ ¬ Displays σ.clusters q) := by
+  obtain ⟨R, hR, rfl⟩ := hT.exists_isBinaryClusterTree (𝒞 := univ) (subset_univ _)
+  refine ⟨R, hR, rfl, ?_⟩
+  by_contra hno
+  push Not at hno
+  have hiff : ∀ q, Displays (unroot R) q ↔ Displays (unroot σ.clusters) q := by
+    intro q
+    rw [displays_unroot_iff, displays_unroot_iff]
+    rcases hno q (subset_univ _) with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact iff_of_true h1 h2
+    · exact iff_of_false h1 h2
+  have hu1 : IsUnrootedTree (unroot R) := ⟨R, hR.isHierarchy, rfl⟩
+  have hu2 : IsUnrootedTree (unroot σ.clusters) := ⟨σ.clusters, σ.isHierarchy, rfl⟩
+  exact hne (subset_antisymm (subset_of_forall_displays hu2 hu1 fun q hq => (hiff q).1 hq)
+    (subset_of_forall_displays hu1 hu2 fun q hq => (hiff q).2 hq))
+
 /-- **Consistency among the unrooted trees** (`thm1`, eq. S14-S15). If every quartet tree
 displayed by the unrooted tree of the binary species tree `σ` has a larger expected weight than
 each of its alternatives, then the probability that it is the only binary unrooted tree of largest
@@ -329,35 +365,13 @@ theorem cons_tendsto_isUniqueMax {E : Type*} [MeasurableSpace E] {μ : Measure E
       {g | ∀ T, IsBinaryTree T → T ≠ unroot σ.clusters →
         ∑ i ∈ range k, quartetSupport (w (g i)) T <
           ∑ i ∈ range k, quartetSupport (w (g i)) (unroot σ.clusters)}) atTop (𝓝 1) := by
-  have hS : IsBinaryClusterTree univ univ σ.clusters :=
-    isBinaryClusterTree_univ_iff.2
-      ⟨σ.isHierarchy, (σ.isBinary_iff_card_childClusters).1 hσ, fun _ _ _ => mem_univ _⟩
-  have hsupp : ∀ (v : QuartetTree X → ℝ) (H : Finset (Finset X)),
-      quartetSupport (restrictWeight univ v) H = quartetSupport v (unroot H) := by
-    intro v H
-    unfold quartetSupport restrictWeight
-    refine Finset.sum_congr rfl fun s _ => ?_
-    simp only [subset_univ, ite_true, displays_unroot_iff]
-  have h := consistent_of_quartetGaps hw hC hS
+  have h := consistent_of_quartetGaps hw hC (cons_isBinaryClusterTree_species hσ)
     (fun q _ hq r hr => hgap q (displays_unroot_iff.2 hq) r hr)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds
     (fun k => measure_mono fun g hg T hT hTS => ?_) (fun _ => prob_le_one)
-  obtain ⟨R, hR, rfl⟩ := hT.exists_isBinaryClusterTree (𝒞 := univ) (subset_univ _)
-  have hdiff : ∃ q : QuartetTree X, q.taxa ⊆ univ ∧ (Displays R q ↔ ¬ Displays σ.clusters q) := by
-    by_contra hno
-    push Not at hno
-    have hiff : ∀ q, Displays (unroot R) q ↔ Displays (unroot σ.clusters) q := by
-      intro q
-      rw [displays_unroot_iff, displays_unroot_iff]
-      rcases hno q (subset_univ _) with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact iff_of_true h1 h2
-      · exact iff_of_false h1 h2
-    have hu1 : IsUnrootedTree (unroot R) := ⟨R, hR.isHierarchy, rfl⟩
-    have hu2 : IsUnrootedTree (unroot σ.clusters) := ⟨σ.clusters, σ.isHierarchy, rfl⟩
-    exact hTS (subset_antisymm (subset_of_forall_displays hu2 hu1 fun q hq => (hiff q).1 hq)
-      (subset_of_forall_displays hu1 hu2 fun q hq => (hiff q).2 hq))
+  obtain ⟨R, hR, rfl, hdiff⟩ := cons_exists_rooted_of_ne hT hTS
   have := hg R hR hdiff
-  simp only [hsupp] at this
+  simp only [cons_quartetSupport_restrictWeight_univ] at this
   exact this
 
 end Caster

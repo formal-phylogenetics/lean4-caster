@@ -368,7 +368,7 @@ private theorem lm1Exch_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : I
   exact pos_of_mul_pos_right this (h.1.1 y).le
 
 /-- The uniform distribution is a positive distribution. -/
-private theorem isPosDistribution_uniformFreq : IsPosDistribution uniformFreq :=
+theorem isPosDistribution_uniformFreq : IsPosDistribution uniformFreq :=
   ⟨fun _ => by norm_num [uniformFreq], by rw [sum_nucleotide]; norm_num [uniformFreq]⟩
 
 /-- With equal frequencies, `Ω = 0`. -/

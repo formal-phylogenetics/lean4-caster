@@ -137,7 +137,7 @@ theorem search_rootedScore_eq {ι : Type*} [Fintype ι] (w : ι → α → α �
     (M : ι → X → α) (L : Finset X) (R : Finset (Finset X)) :
     rootedScore w M L R =
       quartetSupport (restrictWeight L fun s => ∑ j, quartetWeight (w j) s (M j)) R := by
-  rw [rootedScore, search_sum_quartetSupport, search_restrictWeight_sum]
+  rw [rootedScore, sum_quartetSupport, search_restrictWeight_sum]
 
 /-- The table of `WeightRecursion` has an entry exactly at the tripartitions of `placeEntries`. -/
 theorem search_casterTable_isSome {ι : Type*} [Fintype ι] {w : ι → α → α → α → α → ℝ}
@@ -577,103 +577,6 @@ theorem search_isBinaryTree_unroot {σ : SpeciesTree X} (hσ : σ.IsBinary) :
     IsBinaryTree (unroot σ.clusters) :=
   ⟨σ.clusters, σ.isHierarchy, rfl, σ.isBinary_iff_card_childClusters.1 hσ⟩
 
-/-- The weights of CASTER-site's schemes are symmetric. -/
-theorem search_isQuartetSymmetric_site {s : SiteScheme} (hs : s.IsCaster) :
-    IsQuartetSymmetric s.w := by
-  rcases hs with ⟨-, -, he⟩ | ⟨κ, -, -, -, he⟩
-  · rw [he]; exact isQuartetSymmetric_jcWeight
-  · rw [he]; exact isQuartetSymmetric_f84Weight _
-
-/-- The weights of CASTER-pair's schemes are symmetric. -/
-theorem search_isQuartetSymmetric_pair {s : PairScheme} (hs : s.IsCaster) :
-    IsQuartetSymmetric s.w := by
-  obtain ⟨α, β, γ, δ, ⟨-, -, he⟩ | ⟨-, -, he⟩ | ⟨-, -, he⟩⟩ := hs <;> rw [he] <;>
-    exact isQuartetSymmetric_lmWeight _ _
-
-/-- A sum over the four nucleotides, term by term. -/
-private theorem search_sum_nucleotide (f : Nucleotide → ℝ) :
-    ∑ x, f x = f A + f G + f C + f T := by
-  rw [show (univ : Finset Nucleotide) = {A, G, C, T} by ext x; cases x <;> simp]
-  simp [add_assoc]
-
-/-- Positive frequencies summing to one are at most one. -/
-private theorem search_le_one {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (x : Nucleotide) :
-    0 ≤ π x ∧ π x ≤ 1 :=
-  ⟨(hπ.1 x).le, hπ.2 ▸ single_le_sum (fun y _ => (hπ.1 y).le) (mem_univ x)⟩
-
-/-- The weights of CASTER-site's schemes are bounded by `8`. -/
-theorem search_abs_siteWeight_le {s : SiteScheme} (hs : s.IsCaster)
-    (xa xb xc xd : Nucleotide) : |s.w xa xb xc xd| ≤ 8 := by
-  rcases hs with ⟨-, -, he⟩ | ⟨κ, -, hπ, -, he⟩
-  · rw [he]
-    unfold jcWeight
-    split_ifs <;> norm_num
-  · rw [he, f84Weight_eq_phi]
-    obtain ⟨hA0, hA1⟩ := search_le_one hπ A
-    obtain ⟨hG0, hG1⟩ := search_le_one hπ G
-    obtain ⟨hC0, hC1⟩ := search_le_one hπ C
-    obtain ⟨hT0, hT1⟩ := search_le_one hπ T
-    have hR : ∀ x y, |phiR s.π x y| ≤ 2 := fun x y => by
-      unfold phiR
-      split_ifs
-      · rw [abs_le]
-        constructor <;> nlinarith [mul_nonneg hA0 hG0, mul_le_mul_of_nonneg_left hG1 hA0]
-      · rw [abs_le]; constructor <;> nlinarith
-      · simp
-    have hY : ∀ x y, |phiY s.π x y| ≤ 2 := fun x y => by
-      unfold phiY
-      split_ifs
-      · rw [abs_le]
-        constructor <;> nlinarith [mul_nonneg hC0 hT0, mul_le_mul_of_nonneg_left hT1 hC0]
-      · rw [abs_le]; constructor <;> nlinarith
-      · simp
-    calc |phiR s.π xa xb * phiY s.π xc xd + phiY s.π xa xb * phiR s.π xc xd|
-        ≤ |phiR s.π xa xb| * |phiY s.π xc xd| + |phiY s.π xa xb| * |phiR s.π xc xd| := by
-          rw [← abs_mul, ← abs_mul]; exact abs_add_le _ _
-      _ ≤ 2 * 2 + 2 * 2 := by
-          gcongr
-          · exact hR _ _
-          · exact hY _ _
-          · exact hY _ _
-          · exact hR _ _
-      _ = 8 := by norm_num
-
-/-- The weights of CASTER-pair (fig. S2) are bounded by `10` when `0 ≤ p ≤ 1`. -/
-private theorem search_abs_lmWeight_le {β : Type*} (κ : β → Bool) {p : ℝ} (hp0 : 0 ≤ p)
-    (hp1 : p ≤ 1) (xa xb xc xd : β × β) : |lmWeight κ p xa xb xc xd| ≤ 10 := by
-  unfold lmWeight differFst differSnd
-  split_ifs <;> rw [abs_le] <;> constructor <;> nlinarith
-
-/-- The product of the frequencies of two complementary pairs of bases is in `[0, 1]`. -/
-private theorem search_mul_mem {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
-    (h : a + b + c + d = 1) : 0 ≤ (a + b) * (c + d) ∧ (a + b) * (c + d) ≤ 1 := by
-  constructor <;> nlinarith
-
-/-- The weights of CASTER-pair's schemes are bounded by `10`. -/
-theorem search_abs_pairWeight_le {s : PairScheme} (hs : s.IsCaster)
-    (xa xb xc xd : Nucleotide × Nucleotide) : |s.w xa xb xc xd| ≤ 10 := by
-  obtain ⟨α, β, γ, δ, ⟨⟨hπ, -⟩, -, he⟩ | ⟨⟨hπ, -⟩, -, he⟩ | ⟨⟨hπ, -⟩, -, he⟩⟩ := hs
-  · rw [he]
-    have hs := hπ.2
-    rw [search_sum_nucleotide] at hs
-    obtain ⟨h0, h1⟩ := search_mul_mem (hπ.1 A).le (hπ.1 G).le (hπ.1 C).le (hπ.1 T).le
-      (by linarith)
-    exact search_abs_lmWeight_le _ h0 h1 _ _ _ _
-  · rw [he]
-    have hs := hπ.2
-    rw [search_sum_nucleotide] at hs
-    have h0 := hπ.1
-    simp only [Function.comp, swapGT] at hs h0
-    obtain ⟨h0', h1'⟩ := search_mul_mem (h0 A).le (h0 G).le (h0 C).le (h0 T).le (by linarith)
-    exact search_abs_lmWeight_le _ h0' h1' _ _ _ _
-  · rw [he]
-    have hs := hπ.2
-    rw [search_sum_nucleotide] at hs
-    have h0 := hπ.1
-    simp only [Function.comp, swapGC] at hs h0
-    obtain ⟨h0', h1'⟩ := search_mul_mem (h0 A).le (h0 G).le (h0 C).le (h0 T).le (by linarith)
-    exact search_abs_lmWeight_le _ h0' h1' _ _ _ _
-
 /-- **Theorem 1 on every set of species** (`thm1`, `consistent_of_quartetGaps`). Let the units
 of data be independent with law `μ`, unit `e` weighting the quartet tree `q` by `w e q`,
 measurable in `e` and bounded, and let every quartet tree of the binary tree `S*` have a larger
@@ -752,15 +655,15 @@ theorem theorem2_site {σ : SpeciesTree X} (hσ : σ.IsBinary)
   have := isProbabilityMeasure_siteGeneLaw (σ := σ) hρ hs
   have hm : ∀ q, Measurable fun e : (MSCSources X × Ω') × (X → Nucleotide) =>
       quartetWeight (s e.1.2).w q e.2 := fun q =>
-    search_measurable_quartetWeight (w := fun ω => (s ω).w) hs.measurable_w q
+    measurable_quartetWeight (w := fun ω => (s ω).w) hs.measurable_w q
   have hb : ∀ (e : (MSCSources X × Ω') × (X → Nucleotide)) q,
-      |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 8 := fun e q =>
-    search_abs_quartetWeight_le (by norm_num) (search_abs_siteWeight_le (hs.caster _)) q e.2
+      |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 2 := fun e q =>
+    abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster _)) q e.2
   have hS := search_isBinaryTree_unroot hσ
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (search_tendsto_thm1 hm hb hS fun q hq r hr => premise3_site hσ hρ hs hq hr)
     tendsto_const_nhds (fun k => measure_mono fun g hg => ?_) fun k => prob_le_one
-  refine search_eq_of_thm1 (fun j => search_isQuartetSymmetric_site (hs.caster _)) hS
+  refine search_eq_of_thm1 (fun j => isQuartetSymmetric_siteWeight (hs.caster _)) hS
     (fun L R P hR hP hn => ?_) hr ls
   have h := hg L R P hR hP hn
   have e1 := search_rootedScore_fin
@@ -784,15 +687,15 @@ theorem theorem2_pair {σ : SpeciesTree X} (hσ : σ.IsBinary)
   have := isProbabilityMeasure_pairGeneLaw (σ := σ) hρ hs
   have hm : ∀ q, Measurable fun e : (MSCSources X × Ω') × (X → Nucleotide × Nucleotide) =>
       quartetWeight (s e.1.2).w q e.2 := fun q =>
-    search_measurable_quartetWeight (w := fun ω => (s ω).w) hs.measurable_w q
+    measurable_quartetWeight (w := fun ω => (s ω).w) hs.measurable_w q
   have hb : ∀ (e : (MSCSources X × Ω') × (X → Nucleotide × Nucleotide)) q,
-      |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 10 := fun e q =>
-    search_abs_quartetWeight_le (by norm_num) (search_abs_pairWeight_le (hs.caster _)) q e.2
+      |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 2 := fun e q =>
+    abs_quartetWeight_le (by norm_num) (abs_pairWeight_le (hs.caster _)) q e.2
   have hS := search_isBinaryTree_unroot hσ
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (search_tendsto_thm1 hm hb hS fun q hq r hr => premise3_pair hσ hρ hs hq hr)
     tendsto_const_nhds (fun k => measure_mono fun g hg => ?_) fun k => prob_le_one
-  refine search_eq_of_thm1 (fun j => search_isQuartetSymmetric_pair (hs.caster _)) hS
+  refine search_eq_of_thm1 (fun j => isQuartetSymmetric_pairWeight (hs.caster _)) hS
     (fun L R P hR hP hn => ?_) hr ls
   have h := hg L R P hR hP hn
   have e1 := search_rootedScore_fin (fun e : (MSCSources X × Ω') × (X → Nucleotide × Nucleotide) =>

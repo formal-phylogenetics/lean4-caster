@@ -990,13 +990,6 @@ theorem cons_isRateMatrix_of_isGTR {π : Nucleotide → ℝ} {Q : Matrix Nucleot
           Finset.sum_congr rfl fun x _ => hrev x y
       _ = 0 := by rw [← Finset.mul_sum, hrow, mul_zero]
 
-/-- The uniform frequencies are a distribution with positive frequencies. -/
-theorem cons_isPosDistribution_uniformFreq : IsPosDistribution uniformFreq :=
-  ⟨fun _ => by norm_num [uniformFreq], by
-    simp only [uniformFreq, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    rw [show (Fintype.card Nucleotide : ℝ) = 4 from rfl]
-    norm_num⟩
-
 /-- The models of CASTER-site are GTR models. -/
 theorem cons_isGTR_of_siteCaster {s : SiteScheme} (hs : s.IsCaster) : IsGTR s.π s.Q := by
   rcases hs with ⟨hπ, hQ, -⟩ | ⟨κ, hκ, hπ, hQ, -⟩
@@ -1447,6 +1440,35 @@ theorem cons_excess_props {α β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
   refine mul_pos (mul_pos hγ (Real.exp_pos _)) (sub_pos.2 (Real.exp_lt_one_iff.2 ?_))
   nlinarith
 
+/-- The weights of CASTER-site's schemes are symmetric. -/
+theorem isQuartetSymmetric_siteWeight {s : SiteScheme} (hs : s.IsCaster) :
+    IsQuartetSymmetric s.w := by
+  rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, -, -, hw⟩
+  · rw [hw]; exact isQuartetSymmetric_jcWeight
+  · rw [hw]; exact isQuartetSymmetric_f84Weight _
+
+/-- The weights of CASTER-pair's schemes are symmetric. -/
+theorem isQuartetSymmetric_pairWeight {s : PairScheme} (hs : s.IsCaster) :
+    IsQuartetSymmetric s.w := by
+  obtain ⟨α, β, γ, δ, ⟨-, -, hw⟩ | ⟨-, -, hw⟩ | ⟨-, -, hw⟩⟩ := hs <;> rw [hw] <;>
+    exact isQuartetSymmetric_lmWeight _ _
+
+/-- **The weights of CASTER-site's schemes are bounded by `2`** (premise 2, `weights_bounded`). -/
+theorem abs_siteWeight_le {s : SiteScheme} (hs : s.IsCaster) (xa xb xc xd : Nucleotide) :
+    |s.w xa xb xc xd| ≤ 2 := by
+  rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, hπ, -, hw⟩
+  · rw [hw]; exact (weights_bounded isPosDistribution_uniformFreq).1 xa xb xc xd
+  · rw [hw]; exact (weights_bounded hπ).2.1 xa xb xc xd
+
+/-- **The weights of CASTER-pair's schemes are bounded by `2`** (premise 2, `weights_bounded`). -/
+theorem abs_pairWeight_le {s : PairScheme} (hs : s.IsCaster)
+    (xa xb xc xd : Nucleotide × Nucleotide) : |s.w xa xb xc xd| ≤ 2 := by
+  have hπ := (cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)).2.2.2
+  obtain ⟨α, β, γ, δ, ⟨-, -, hw⟩ | ⟨-, -, hw⟩ | ⟨-, -, hw⟩⟩ := hs <;> rw [hw]
+  · exact (weights_bounded hπ).2.2.1 xa xb xc xd
+  · exact (weights_bounded hπ).2.2.2.1 xa xb xc xd
+  · exact (weights_bounded hπ).2.2.2.2 xa xb xc xd
+
 /-- **The facts on a CASTER-site scheme that Proposition 1 uses**: Proposition 2 with the excess
 `F`, the symmetry and the bound of the weights. -/
 theorem cons_site_scheme {s : SiteScheme} (hs : s.IsCaster) :
@@ -1455,14 +1477,9 @@ theorem cons_site_scheme {s : SiteScheme} (hs : s.IsCaster) :
       ∀ xa xb xc xd, |s.w xa xb xc xd| ≤ 2 := by
   obtain ⟨α, β, γ, -, hβ, hγ, h⟩ := prop2_site hs
   obtain ⟨hF0, hFpos⟩ := cons_excess_props (α := α) hβ hγ
-  refine ⟨fun L x => γ * Real.exp (-α * L) * (1 - Real.exp (-β * x)), hF0, hFpos,
-    fun ℓa ℓb ℓc ℓd ℓx => h ℓa ℓb ℓc ℓd ℓx, ?_, ?_⟩
-  · rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, -, -, hw⟩
-    · rw [hw]; exact isQuartetSymmetric_jcWeight
-    · rw [hw]; exact isQuartetSymmetric_f84Weight _
-  · rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, hπ, -, hw⟩
-    · rw [hw]; exact (weights_bounded cons_isPosDistribution_uniformFreq).1
-    · rw [hw]; exact (weights_bounded hπ).2.1
+  exact ⟨fun L x => γ * Real.exp (-α * L) * (1 - Real.exp (-β * x)), hF0, hFpos,
+    fun ℓa ℓb ℓc ℓd ℓx => h ℓa ℓb ℓc ℓd ℓx, isQuartetSymmetric_siteWeight hs,
+    abs_siteWeight_le hs⟩
 
 /-- **The facts on a CASTER-pair scheme that Proposition 1 uses.** -/
 theorem cons_pair_scheme {s : PairScheme} (hs : s.IsCaster) :
@@ -1471,19 +1488,9 @@ theorem cons_pair_scheme {s : PairScheme} (hs : s.IsCaster) :
       ∀ xa xb xc xd, |s.w xa xb xc xd| ≤ 2 := by
   obtain ⟨α, β, γ, -, hβ, hγ, h⟩ := prop2_pair hs
   obtain ⟨hF0, hFpos⟩ := cons_excess_props (α := α) hβ hγ
-  have hπ := (cons_isRateMatrix_of_isGTR (cons_isGTR_of_pairCaster hs)).2.2.2
-  refine ⟨fun L x => γ * Real.exp (-α * L) * (1 - Real.exp (-β * x)), hF0, hFpos,
-    fun ℓa ℓb ℓc ℓd ℓx => h ℓa ℓb ℓc ℓd ℓx, ?_, ?_⟩
-  · obtain ⟨a', b', c', d', hc⟩ := hs
-    rcases hc with hc | hc | hc
-    · rw [hc.2.2]; exact isQuartetSymmetric_lmWeight _ _
-    · rw [hc.2.2]; exact isQuartetSymmetric_lmWeight _ _
-    · rw [hc.2.2]; exact isQuartetSymmetric_lmWeight _ _
-  · obtain ⟨a', b', c', d', hc⟩ := hs
-    rcases hc with hc | hc | hc
-    · rw [hc.2.2]; exact (weights_bounded hπ).2.2.1
-    · rw [hc.2.2]; exact (weights_bounded hπ).2.2.2.1
-    · rw [hc.2.2]; exact (weights_bounded hπ).2.2.2.2
+  exact ⟨fun L x => γ * Real.exp (-α * L) * (1 - Real.exp (-β * x)), hF0, hFpos,
+    fun ℓa ℓb ℓc ℓd ℓx => h ℓa ℓb ℓc ℓd ℓx, isQuartetSymmetric_pairWeight hs,
+    abs_pairWeight_le hs⟩
 
 end SchemeFacts
 
@@ -2152,22 +2159,32 @@ theorem isProbabilityMeasure_pairGeneLaw {σ : SpeciesTree X} {Ω' : Type*} [Mea
   cons_isProbabilityMeasure_pairGeneLaw hρ (fun ω => cons_isGTR_of_pairCaster (hs.caster ω))
     hs.measurable_π hs.measurable_Q
 
-/-- The weight of a quartet tree on the data of one gene is measurable. -/
-theorem cons_measurable_quartetWeight {α : Type*} [Fintype α] [MeasurableSpace α]
+/-- The weight of a quartet tree on a pattern `m` is measurable in the parameters `ω` when the
+weights `w ω` are. -/
+theorem measurable_quartetWeight_param {α Ω' : Type*} [MeasurableSpace Ω']
+    {w : Ω' → α → α → α → α → ℝ} (hw : ∀ xa xb xc xd, Measurable fun ω => w ω xa xb xc xd)
+    (q : QuartetTree X) (m : X → α) :
+    Measurable fun ω => quartetWeight (w ω) q m := by
+  unfold quartetWeight
+  refine Measurable.const_mul (Finset.measurable_sum _ fun abcd _ => ?_) _
+  split_ifs
+  · exact hw _ _ _ _
+  · exact measurable_const
+
+/-- **The weight of a quartet tree on the data of one gene is measurable**: on a unit of data
+`((z, ω), m)`, when the weights `w ω` depend measurably on the parameters `ω` and the pattern `m`
+takes values in a countable set with measurable points. -/
+theorem measurable_quartetWeight {α : Type*} [MeasurableSpace α] [Countable α]
     [MeasurableSingletonClass α] {E Ω' : Type*} [MeasurableSpace E] [MeasurableSpace Ω']
     {w : Ω' → α → α → α → α → ℝ} (hw : ∀ xa xb xc xd, Measurable fun ω => w ω xa xb xc xd)
     (q : QuartetTree X) :
-    Measurable fun g : (E × Ω') × (X → α) => quartetWeight (w g.1.2) q g.2 := by
-  unfold quartetWeight
-  refine Measurable.const_mul (Finset.measurable_sum _ fun abcd _ => ?_) _
-  refine Measurable.ite (MeasurableSet.const _) ?_ measurable_const
-  have : Measurable fun p : Ω' × (X → α) =>
-      w p.1 (p.2 abcd.1) (p.2 abcd.2.1) (p.2 abcd.2.2.1) (p.2 abcd.2.2.2) :=
-    measurable_from_prod_countable_left fun m => hw _ _ _ _
-  exact this.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)
+    Measurable fun g : (E × Ω') × (X → α) => quartetWeight (w g.1.2) q g.2 :=
+  measurable_from_prod_countable_left fun m =>
+    (measurable_quartetWeight_param hw q m).comp measurable_snd
 
-/-- The weight of a quartet tree is bounded when the weights are. -/
-theorem cons_abs_quartetWeight_le {α : Type*} {w : α → α → α → α → ℝ} {B : ℝ} (hB0 : 0 ≤ B)
+/-- **The weight of a quartet tree is bounded** when the weights are: by `|X|⁴ B` for weights
+bounded by `B`. -/
+theorem abs_quartetWeight_le {α : Type*} {w : α → α → α → α → ℝ} {B : ℝ} (hB0 : 0 ≤ B)
     (hw : ∀ xa xb xc xd, |w xa xb xc xd| ≤ B) (q : QuartetTree X) (m : X → α) :
     |quartetWeight w q m| ≤ Fintype.card (X × X × X × X) * B := by
   unfold quartetWeight
@@ -2222,9 +2239,9 @@ theorem cons_integral_quartetWeight_sub {β : Type*} [Fintype β] [MeasurableSpa
     cons_isProbabilityMeasure_bind (μ := μ) hκ
       ((hP0.and hP1).mono fun p hp => cons_dirac_prod_patternMeasure_univ hp.1 hp.2 p)
   have hm := fun (s : QuartetTree X) =>
-    cons_measurable_quartetWeight (E := E) (α := β) (w := w) hwm s
+    measurable_quartetWeight (E := E) (α := β) (w := w) hwm s
   have hbd := fun (s : QuartetTree X) (g : (E × Ω') × (X → β)) =>
-    cons_abs_quartetWeight_le hB0 (hB g.1.2) s g.2
+    abs_quartetWeight_le hB0 (hB g.1.2) s g.2
   have hi := fun (s : QuartetTree X) =>
     Integrable.of_bound (μ := μ.bind fun p => (Measure.dirac p).prod (patternMeasure (P p)))
       (hm s).aestronglyMeasurable _ (ae_of_all _ fun g => by rw [Real.norm_eq_abs]; exact hbd s g)
@@ -2462,6 +2479,23 @@ def pairScore {Ω' : Type*} (s : Ω' → PairScheme) (k : ℕ)
 def IsUniqueMax (score : Finset (Finset X) → ℝ) (S : Finset (Finset X)) : Prop :=
   ∀ T, IsBinaryTree T → T ≠ S → score T < score S
 
+/-- **The unique maximum from the quartet margins**, as in the proof of Theorem 1 (eq. S14): if
+each quartet tree displayed by the unrooted tree of the binary species tree `σ` has a larger weight
+`c` than each of its alternatives, the unrooted species tree has a larger quartet support than
+every other binary tree. Another binary tree is the unrooted tree of a rooted binary tree that
+displays other quartet trees (`cons_exists_rooted_of_ne`), and the difference of the supports is
+the sum of the margins on the sets of four species where they differ (`cons_quartetSupport_lt`). -/
+theorem isUniqueMax_of_quartet_margins {σ : SpeciesTree X} (hσ : σ.IsBinary)
+    {c : QuartetTree X → ℝ}
+    (hm : ∀ q r : QuartetTree X, Displays (unroot σ.clusters) q → r ∈ q.alternatives →
+      c r < c q) :
+    IsUniqueMax (quartetSupport c) (unroot σ.clusters) := by
+  intro T hT hne
+  obtain ⟨R, hR, rfl, hdiff⟩ := cons_exists_rooted_of_ne hT hne
+  have h := cons_quartetSupport_lt (cons_isBinaryClusterTree_species hσ) hR (m := c)
+    (fun q _ hq r hr => hm q r (displays_unroot_iff.2 hq) hr) hdiff
+  rwa [cons_quartetSupport_restrictWeight_univ, cons_quartetSupport_restrictWeight_univ] at h
+
 /-- **Theorem 1** (`thm1`), for CASTER-site. On a binary species tree `σ`, with the genes
 independent and identically distributed (their gene trees from the multispecies coalescent, their
 parameters from a law `ν` satisfying Remark 2, one site per gene), the probability that the
@@ -2474,11 +2508,10 @@ theorem theorem1_site {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [Me
     Tendsto (fun k => Measure.infinitePi (fun _ : ℕ => siteGeneLaw σ ν ρ s)
         {g | IsUniqueMax (siteScore s k g) (unroot σ.clusters)}) atTop (𝓝 1) := by
   have := isProbabilityMeasure_siteGeneLaw (σ := σ) hρ hs
-  refine cons_tendsto_isUniqueMax (fun q => cons_measurable_quartetWeight hs.measurable_w q)
+  refine cons_tendsto_isUniqueMax (fun q => measurable_quartetWeight hs.measurable_w q)
     (C := Fintype.card (X × X × X × X) * 2) (fun g q => ?_) hσ
     (fun q hq r hr => premise3_site hσ hρ hs hq hr)
-  obtain ⟨-, -, -, -, -, hB⟩ := cons_site_scheme (hs.caster g.1.2)
-  exact cons_abs_quartetWeight_le (by norm_num) hB q g.2
+  exact abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster g.1.2)) q g.2
 
 /-- **Theorem 1** (`thm1`), for CASTER-pair under the LM models. -/
 theorem theorem1_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [MeasurableSpace Ω']
@@ -2487,11 +2520,10 @@ theorem theorem1_pair {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*} [Me
     Tendsto (fun k => Measure.infinitePi (fun _ : ℕ => pairGeneLaw σ ν ρ s)
         {g | IsUniqueMax (pairScore s k g) (unroot σ.clusters)}) atTop (𝓝 1) := by
   have := isProbabilityMeasure_pairGeneLaw (σ := σ) hρ hs
-  refine cons_tendsto_isUniqueMax (fun q => cons_measurable_quartetWeight hs.measurable_w q)
+  refine cons_tendsto_isUniqueMax (fun q => measurable_quartetWeight hs.measurable_w q)
     (C := Fintype.card (X × X × X × X) * 2) (fun g q => ?_) hσ
     (fun q hq r hr => premise3_pair hσ hρ hs hq hr)
-  obtain ⟨-, -, -, -, -, hB⟩ := cons_pair_scheme (hs.caster g.1.2)
-  exact cons_abs_quartetWeight_le (by norm_num) hB q g.2
+  exact abs_quartetWeight_le (by norm_num) (abs_pairWeight_le (hs.caster g.1.2)) q g.2
 
 /-- CASTER-pair with the three LM weights summed, under F81 or K81 (which are in all three LM
 models), the combination that CASTER-pair uses for pairs of sites with fewer than four distinct
@@ -2613,7 +2645,7 @@ theorem theorem1_pair_sum {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
         {g | IsUniqueMax (pairScore s k g) (unroot σ.clusters)}) atTop (𝓝 1) := by
   have := cons_isProbabilityMeasure_pairGeneLaw (σ := σ) hρ
     (fun ω => cons_isGTR_of_summed (hs.summed ω)) hs.measurable_π hs.measurable_Q
-  refine cons_tendsto_isUniqueMax (fun q => cons_measurable_quartetWeight hs.measurable_w q)
+  refine cons_tendsto_isUniqueMax (fun q => measurable_quartetWeight hs.measurable_w q)
     (C := Fintype.card (X × X × X × X) * 6) (fun g q => ?_) hσ
     (fun q hq r hr => cons_premise3_pair hσ hρ (fun ω => cons_isGTR_of_summed (hs.summed ω))
       hs.measurable_π hs.measurable_Q hs.measurable_w
@@ -2622,6 +2654,6 @@ theorem theorem1_pair_sum {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
         exact ⟨F, hF0, hgap, hw, hB⟩)
       (fun ω _ hS hf _ hr => cons_prop1_summed hS hf (hs.summed ω) hr) hq hr)
   obtain ⟨-, -, -, -, -, hB⟩ := cons_summed_scheme (hs.summed g.1.2)
-  exact cons_abs_quartetWeight_le (by norm_num) hB q g.2
+  exact abs_quartetWeight_le (by norm_num) hB q g.2
 
 end Caster

@@ -16,9 +16,9 @@ General facts behind `Caster.Search`: the score of a tree as the quartet score o
 summed over the columns, the tripartitions that `WeightRecursion` records (their parts are
 disjoint and there are fewer than `5 |L_S|` of them), a rooted binary tree on all species but `a`
 joined to `a` at the root, the rooting of a binary tree at a leaf, the quartet trees on four given
-species, the measurability and the bounds that Theorem 1 (`Caster.consistent_of_quartetGaps`)
-needs, the measurability of its event, the intersection of finitely many events of probability
-tending to one, and a binary tree restricted to a set of species.
+species, the measurability of the event of Theorem 1 (`Caster.consistent_of_quartetGaps`), the
+intersection of finitely many events of probability tending to one, and a binary tree restricted
+to a set of species.
 -/
 
 @[expose] public noncomputable section
@@ -31,15 +31,6 @@ namespace Caster
 variable {X : Type*} [Fintype X] [DecidableEq X] {α : Type*}
 
 /-! ### Scores -/
-
-/-- The quartet score is additive in the weights. -/
-theorem search_sum_quartetSupport {ι : Type*} [Fintype ι] (f : ι → QuartetTree X → ℝ)
-    (T : Finset (Finset X)) :
-    ∑ j, quartetSupport (f j) T = quartetSupport (fun s => ∑ j, f j s) T := by
-  unfold quartetSupport
-  rw [sum_comm]
-  refine sum_congr rfl fun s _ => ?_
-  split_ifs <;> simp
 
 omit [Fintype X] in
 /-- Restricting the weights to the quartet trees on `L` commutes with summing them. -/
@@ -59,7 +50,7 @@ theorem search_restrictWeight_univ (w : QuartetTree X → ℝ) : restrictWeight 
 theorem search_casterScore_eq {ι : Type*} [Fintype ι] (w : ι → α → α → α → α → ℝ)
     (M : ι → X → α) (T : Finset (Finset X)) :
     casterScore w M T = quartetSupport (fun s => ∑ j, quartetWeight (w j) s (M j)) T :=
-  search_sum_quartetSupport _ T
+  sum_quartetSupport univ _ T
 
 /-! ### The tripartitions of a placement -/
 
@@ -318,42 +309,7 @@ theorem search_displays_quartetTree_iff {T : Finset (Finset X)} {a b c d : X}
     Displays T (quartetTree a b c d h) ↔ geneTreeDisplays T a b c d = true :=
   displays_unroot_iff.symm.trans (displays_unroot_quartetTree_iff h)
 
-/-! ### Weights and the law of large numbers -/
-
-/-- A weight bounded by `B` gives quartet weights bounded by `|X|⁴ B`. -/
-theorem search_abs_quartetWeight_le {w : α → α → α → α → ℝ} {B : ℝ} (hB0 : 0 ≤ B)
-    (hB : ∀ xa xb xc xd, |w xa xb xc xd| ≤ B) (q : QuartetTree X) (m : X → α) :
-    |quartetWeight w q m| ≤ Fintype.card (X × X × X × X) * B := by
-  unfold quartetWeight
-  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 8)]
-  have h1 : |∑ abcd : X × X × X × X, (if ({abcd.1, abcd.2.1} ∈ q.val ∧
-      {abcd.2.2.1, abcd.2.2.2} ∈ q.val ∧ abcd.1 ≠ abcd.2.1 ∧ abcd.2.2.1 ≠ abcd.2.2.2 ∧
-      ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2})
-      then w (m abcd.1) (m abcd.2.1) (m abcd.2.2.1) (m abcd.2.2.2) else 0)| ≤
-      ∑ _abcd : X × X × X × X, B := by
-    refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun abcd _ => ?_)
-    split_ifs
-    · exact hB _ _ _ _
-    · simpa using hB0
-  rw [sum_const, card_univ, nsmul_eq_mul] at h1
-  have h2 : 0 ≤ (Fintype.card (X × X × X × X) : ℝ) * B := mul_nonneg (Nat.cast_nonneg _) hB0
-  linarith
-
-/-- The quartet weights of a unit of data `((z, ω), m)` depend measurably on it, when its weights
-`w ω` depend measurably on its parameters `ω` and its pattern `m` takes values in a countable set
-with measurable points. -/
-theorem search_measurable_quartetWeight {Z Ω' β : Type*} [MeasurableSpace Z] [MeasurableSpace Ω']
-    [MeasurableSpace β] [Countable β] [MeasurableSingletonClass β] {w : Ω' → β → β → β → β → ℝ}
-    (hw : ∀ xa xb xc xd, Measurable fun ω => w ω xa xb xc xd) (q : QuartetTree X) :
-    Measurable fun e : (Z × Ω') × (X → β) => quartetWeight (w e.1.2) q e.2 := by
-  simp only [quartetWeight]
-  refine Measurable.const_mul (Finset.measurable_sum _ fun abcd _ => ?_) _
-  have h1 : Measurable fun p : Ω' × (β × β × β × β) => w p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 :=
-    measurable_from_prod_countable_left fun y => hw y.1 y.2.1 y.2.2.1 y.2.2.2
-  have h2 : Measurable fun e : (Z × Ω') × (X → β) =>
-      (e.1.2, e.2 abcd.1, e.2 abcd.2.1, e.2 abcd.2.2.1, e.2 abcd.2.2.2) := by
-    fun_prop
-  exact Measurable.ite (MeasurableSet.const _) (h1.comp h2) measurable_const
+/-! ### The law of large numbers -/
 
 /-- **The event of Theorem 1 on the species `L` is measurable** (the event of
 `Caster.consistent_of_quartetGaps`): it is the intersection, over the finitely many families `R`

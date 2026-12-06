@@ -156,61 +156,7 @@ private theorem multi_sum_prod_ofFn {Pat : Type*} [Fintype Pat] (R f : Pat → �
   simp_rw [hj, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [mul_sum]
 
-/-! ### The unique maximum from the margins -/
-
-/-- **The unique maximum from the margins** (as in the proof of Theorem 1): if each quartet tree of
-the binary species tree has a larger weight `c` than each of its alternatives, the unrooted species
-tree has a larger quartet support than every other binary tree. -/
-private theorem multi_isUniqueMax_of_margin {σ : SpeciesTree X} (hσ : σ.IsBinary)
-    {c : QuartetTree X → ℝ}
-    (hm : ∀ q r : QuartetTree X, Displays (unroot σ.clusters) q → r ∈ q.alternatives →
-      c r < c q) :
-    IsUniqueMax (quartetSupport c) (unroot σ.clusters) := by
-  intro T hT hne
-  have hTs : IsBinaryTree (unroot σ.clusters) :=
-    isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
-  have hUs := hTs.isUnrootedTree
-  have hU := hT.isUnrootedTree
-  let star : QuartetTree X → QuartetTree X := fun q => (hTs.exists_displays q.card_taxa).choose
-  have hstar : ∀ q, star q ∈ treesOn q.taxa ∧ Displays (unroot σ.clusters) (star q) := fun q =>
-    (hTs.exists_displays q.card_taxa).choose_spec
-  have hle : ∀ q, Displays T q → c q ≤ c (star q) := fun q _ => by
-    by_cases h : q = star q
-    · rw [← h]
-    · exact (hm (star q) q (hstar q).2 (QuartetTree.mem_alternatives.2
-        ⟨(mem_treesOn.1 (hstar q).1).symm, h⟩)).le
-  obtain ⟨q₀, hq₀, hq₀'⟩ : ∃ q, Displays T q ∧ ¬ Displays (unroot σ.clusters) q := by
-    by_contra hno
-    push Not at hno
-    exact hne (Astral.eq_of_forall_displays hT hTs hno)
-  have hq₀s : q₀ ≠ star q₀ := fun h => hq₀' (h ▸ (hstar q₀).2)
-  unfold quartetSupport
-  rw [← sum_filter, ← sum_filter]
-  calc ∑ q ∈ univ.filter (fun q => Displays T q), c q
-      < ∑ q ∈ univ.filter (fun q => Displays T q), c (star q) := by
-        refine sum_lt_sum (fun q hq => hle q (mem_filter.1 hq).2)
-          ⟨q₀, mem_filter.2 ⟨mem_univ _, hq₀⟩, ?_⟩
-        exact hm (star q₀) q₀ (hstar q₀).2 (QuartetTree.mem_alternatives.2
-          ⟨(mem_treesOn.1 (hstar q₀).1).symm, hq₀s⟩)
-    _ = ∑ q ∈ univ.filter (fun q => Displays (unroot σ.clusters) q), c q := by
-        refine sum_bij (fun q _ => star q) (fun q _ => mem_filter.2 ⟨mem_univ _, (hstar q).2⟩)
-          (fun q hq q' hq' h => ?_) (fun q' hq' => ?_) (fun _ _ => rfl)
-        · have ht : q.taxa = q'.taxa := by
-            rw [← mem_treesOn.1 (hstar q).1, ← mem_treesOn.1 (hstar q').1, h]
-          exact hU.displays_unique (mem_filter.1 hq).2 (mem_filter.1 hq').2 ht
-        · obtain ⟨q, hq, hdq⟩ := hT.exists_displays q'.card_taxa
-          refine ⟨q, mem_filter.2 ⟨mem_univ _, hdq⟩, ?_⟩
-          have ht : (star q).taxa = q'.taxa := by
-            rw [mem_treesOn.1 (hstar q).1, mem_treesOn.1 hq]
-          exact hUs.displays_unique (hstar q).2 (mem_filter.1 hq').2 ht
-
-/-- The quartet support is additive in the weights. -/
-private theorem multi_quartetSupport_add (w w' : QuartetTree X → ℝ) (T : Finset (Finset X)) :
-    quartetSupport w T + quartetSupport w' T = quartetSupport (fun q => w q + w' q) T := by
-  unfold quartetSupport
-  rw [← sum_add_distrib]
-  refine sum_congr rfl fun q _ => ?_
-  split_ifs <;> simp
+/-! ### Sums over lists, and the strong law -/
 
 /-- The quartet support of a sum over a list of weights. -/
 private theorem multi_list_sum_quartetSupport {β : Type*} (l : List β)
@@ -219,52 +165,7 @@ private theorem multi_list_sum_quartetSupport {β : Type*} (l : List β)
       quartetSupport (fun q => (l.map fun x => w x q).sum) T := by
   induction l with
   | nil => simp [quartetSupport]
-  | cons x l ih => simp only [List.map_cons, List.sum_cons, ih, multi_quartetSupport_add]
-
-/-- The quartet support of a sum over a finite set of weights. -/
-private theorem multi_sum_quartetSupport {ι : Type*} (S : Finset ι) (w : ι → QuartetTree X → ℝ)
-    (T : Finset (Finset X)) :
-    ∑ i ∈ S, quartetSupport (w i) T = quartetSupport (fun q => ∑ i ∈ S, w i q) T := by
-  unfold quartetSupport
-  rw [sum_comm]
-  refine sum_congr rfl fun q _ => ?_
-  split_ifs <;> simp
-
-/-! ### The weights of the sites -/
-
-/-- The uniform frequencies are a positive distribution. -/
-private theorem multi_isPosDistribution_uniformFreq : IsPosDistribution uniformFreq := by
-  refine ⟨fun _ => by norm_num [uniformFreq], ?_⟩
-  simp only [uniformFreq, sum_const, card_univ, nsmul_eq_mul]
-  rw [show Fintype.card Nucleotide = 4 from rfl]
-  norm_num
-
-/-- The weight of a quartet tree under a CASTER-site scheme is bounded (premise 2). -/
-private theorem multi_abs_quartetWeight_le {s : SiteScheme} (hs : s.IsCaster) (q : QuartetTree X)
-    (m : X → Nucleotide) : |quartetWeight s.w q m| ≤ Fintype.card (X × X × X × X) / 4 := by
-  have hw : ∀ a b c d, |s.w a b c d| ≤ 2 := by
-    rcases hs with ⟨-, -, hw⟩ | ⟨κ, -, hπ, -, hw⟩
-    · rw [hw]; exact (weights_bounded multi_isPosDistribution_uniformFreq).1
-    · rw [hw]; exact (weights_bounded hπ).2.1
-  unfold quartetWeight
-  rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 8)]
-  calc 1 / 8 * |∑ abcd : X × X × X × X, _| ≤ 1 / 8 * ∑ _abcd : X × X × X × X, (2 : ℝ) := by
-        gcongr
-        refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun abcd _ => ?_)
-        split_ifs
-        · exact hw _ _ _ _
-        · simp
-    _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]; ring
-
-/-- The weight of a quartet tree on a pattern is measurable in the parameters of the gene. -/
-private theorem multi_measurable_quartetWeight {Ω' : Type*} [MeasurableSpace Ω']
-    {s : Ω' → SiteScheme} (hs : IsSiteSchemeLaw s) (q : QuartetTree X) (y : X → Nucleotide) :
-    Measurable fun ω => quartetWeight (s ω).w q y := by
-  unfold quartetWeight
-  refine Measurable.const_mul (Finset.measurable_sum _ fun abcd _ => ?_) _
-  split_ifs
-  · exact hs.measurable_w _ _ _ _
-  · exact measurable_const
+  | cons x l ih => simp only [List.map_cons, List.sum_cons, ih, quartetSupport_add]
 
 /-- A sum over a list of terms bounded by `B`. -/
 private theorem multi_abs_list_sum_le {β : Type*} (l : List β) (f : β → ℝ) {B : ℝ}
@@ -903,11 +804,13 @@ theorem theorem_multiSite {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
   have : IsProbabilityMeasure (multiSiteGeneLaw σ ν ρ s lawM) := by
     rw [hmulti]; exact multi_isProbabilityMeasure_bind _ (multi_listKernel_univ _ _)
   -- the weights of a quartet tree on one site and on the sites of a gene
-  set B : ℝ := Fintype.card (X × X × X × X) / 4 with hB
+  set B : ℝ := Fintype.card (X × X × X × X) * 2 with hB
   set F : QuartetTree X → Ω' → (X → Nucleotide) → ℝ := fun q ω y => quartetWeight (s ω).w q y
     with hF
-  have hFm : ∀ q y, Measurable fun ω => F q ω y := multi_measurable_quartetWeight hs
-  have hFB : ∀ q ω y, |F q ω y| ≤ B := fun q ω y => multi_abs_quartetWeight_le (hs.caster ω) q y
+  have hFm : ∀ q y, Measurable fun ω => F q ω y := fun q y =>
+    measurable_quartetWeight_param hs.measurable_w q y
+  have hFB : ∀ q ω y, |F q ω y| ≤ B := fun q ω y =>
+    abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster ω)) q y
   set W : QuartetTree X → (MSCSources X × Ω') × List (X → Nucleotide) → ℝ :=
     fun q g => (g.2.map (F q g.1.2)).sum with hW
   have hWm : ∀ q, Measurable (W q) := by
@@ -1037,12 +940,12 @@ theorem theorem_multiSite {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
   filter_upwards [hg] with k hk
   have hscore : ∀ T, multiSiteScore s k g T =
       quartetSupport (fun q => ∑ i ∈ range k, W q (g i)) T := fun T => by
-    rw [multiSiteScore, ← multi_sum_quartetSupport]
+    rw [multiSiteScore, ← sum_quartetSupport]
     refine sum_congr rfl fun i _ => ?_
     rw [multi_list_sum_quartetSupport]
   intro T hT hne
   rw [hscore, hscore]
-  refine multi_isUniqueMax_of_margin hσ (fun q r hq hr => ?_) T hT hne
+  refine isUniqueMax_of_quartet_margins hσ (fun q r hq hr => ?_) T hT hne
   have := hk (q, r) (mem_filter.2 ⟨mem_univ _, hq, hr⟩)
   simp only [hΨ, sum_sub_distrib] at this
   linarith
