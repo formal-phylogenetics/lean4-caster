@@ -99,7 +99,8 @@ theorem State.Together.trans (hs : s.Valid) {a b c : Fin 4} (h1 : s.Together sp 
   · exact absurd hb (State.not_hasAtom_and_found hs hl' hb')
   · exact Or.inr ⟨hj.trans hj', ha, hc⟩
 
-private theorem State.Together.refl_left {a b : Fin 4} (h : s.Together sp a b) : s.Together sp a a := by
+private theorem State.Together.refl_left {a b : Fin 4} (h : s.Together sp a b) :
+    s.Together sp a a := by
   rcases h with ⟨l, hl, ha, -⟩ | ⟨-, ha, -⟩
   · exact Or.inl ⟨l, hl, ha, ha⟩
   · exact Or.inr ⟨rfl, ha, ha⟩

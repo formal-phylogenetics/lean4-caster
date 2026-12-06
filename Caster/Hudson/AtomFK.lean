@@ -26,8 +26,8 @@ namespace Caster.Hudson
 variable {X : Type*} [Fintype X] [DecidableEq X] {sp : Fin 4 → X}
 
 /-- In a valid state covering `C`, the atoms carried are those of the species of `C`. -/
-private theorem State.active_eq_of_covers {s : State X 2} (hs : s.Valid) {C : Finset X} (hC : C ≠ univ)
-    (hcov : s.Covers C) : s.active sp = univ.filter fun a => sp a ∈ C := by
+private theorem State.active_eq_of_covers {s : State X 2} (hs : s.Valid) {C : Finset X}
+    (hC : C ≠ univ) (hcov : s.Covers C) : s.active sp = univ.filter fun a => sp a ∈ C := by
   have hnf := State.found_eq_none_of_covers hs hC hcov
   ext a
   simp only [State.active, mem_filter, mem_univ, true_and]

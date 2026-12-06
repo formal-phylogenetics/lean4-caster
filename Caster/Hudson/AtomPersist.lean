@@ -56,8 +56,9 @@ private theorem mem_lineageTaxa_of_togetherF {L : List (TimedTree X)} {x y : X}
   exact List.mem_flatMap.2 ⟨T, hT, GeneTree.mem_leafSet.1 hx⟩
 
 /-- A set holding a species that is not in a forest is not a cluster of it. -/
-private theorem forestObs_clusters_of_notMem {L : List (TimedTree X)} {x : X} (hx : x ∉ lineageTaxa L)
-    {C : Finset X} (hxC : x ∈ C) : C ∉ (forestObs L).1.2 ∧ (forestObs L).2 C = 0 := by
+private theorem forestObs_clusters_of_notMem {L : List (TimedTree X)} {x : X}
+    (hx : x ∉ lineageTaxa L) {C : Finset X} (hxC : x ∈ C) :
+    C ∉ (forestObs L).1.2 ∧ (forestObs L).2 C = 0 := by
   have hT : ∀ T ∈ L, C ∉ T.tree.clusters := fun T hT hC =>
     hx (List.mem_flatMap.2 ⟨T, hT, GeneTree.mem_leafSet.1
       (GeneTree.subset_leafSet_of_mem_clusters hC hxC)⟩)
@@ -219,7 +220,7 @@ theorem two_le_card_of_ne {σ : SpeciesTree X} {C : Finset X} (hC : C ∈ σ.clu
 
 /-- **The merge heights entering and leaving a population** are at most its bottom and its
 top. -/
-private theorem mergesLe_tree (σ : SpeciesTree X) (r : ℕ → ℝ) {η : Finset X → ℕ → ℝ × ℝ}
+theorem mergesLe_tree (σ : SpeciesTree X) (r : ℕ → ℝ) {η : Finset X → ℕ → ℝ × ℝ}
     (hη : AllGood η) : ∀ (n : ℕ) {C : Finset X}, C.card = n → C ∈ σ.clusters →
       MergesLe (enteringState (k := k) σ r η C) (speciesHeight σ C) ∧
       (C ≠ univ → MergesLe (leavingState (k := k) σ r η C) (speciesHeight σ C + σ.length C)) := by

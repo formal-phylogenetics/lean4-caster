@@ -26,6 +26,17 @@ law is a `PairUnitLaw T ⟨R, R, R⟩` (`hudsonPairUnitLaw`), to which premise 3
   quartet above it.
 
 The rate field is otherwise any measurable field with nonnegative, locally integrable rates.
+`QuartetFit` and the heights of the nodes of the quartet are in `Caster.Hudson.AtomQuartet`.
+
+## The proof
+
+The atoms of the pair unit are the first site of `e x`, `e y` and the second site of `e z`,
+`e w`. Almost surely, `d₁(x, y) + d₂(z, w)` is the SU length of the pendant branches plus the SU
+lengths of the atoms apart from their partners in the populations holding two species of the
+quartet or more (`ae_dist_decomp`). Integrating out the sources of these populations from the
+root down (`rootChainPeel`, `lowerPeel_cat`, `lowerPeel_bal`), each population is the transfer of
+the chain between its bottom and its top, by the first-step equations of the chain and of the
+coalescent with recombination.
 -/
 
 @[expose] public noncomputable section

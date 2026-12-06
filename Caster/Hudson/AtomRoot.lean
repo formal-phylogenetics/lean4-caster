@@ -8,7 +8,7 @@ public import Caster.Hudson.PairUnit.Internal
 # The events of the root population through the configuration
 
 In the root population a site whose tree holds all the species leaves the material of its lineage
-(settling), so its two atoms, merged, no longer share a lineage with the atoms of the other site.
+(settling): its two atoms, merged, then share no lineage with the atoms of the other site.
 The events of a state, read through its configuration, are then the moves of the chain up to
 lumping (`State.sum_events_cfg_root`): for a function of the configuration that, once a pair has
 merged, depends only on whether the other pair has (`Lumpable`), as the root function of the chain
@@ -54,7 +54,8 @@ def Lumpable (Q : Cfg → ℝ) : Prop :=
 
 /-- A merge of the chain merges the lineages of two atoms apart exactly when it is their pair of
 labels. -/
-private theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ mergePairs univ b) (a a' : Fin 4) :
+private theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ mergePairs univ b)
+    (a a' : Fin 4) :
     mergeCfg b p a = mergeCfg b p a' ↔
       b a = b a' ∨ p = (min (b a) (b a'), max (b a) (b a')) := by
   obtain ⟨hlt, -, -, -, -⟩ := mem_mergePairs.1 hp
@@ -109,7 +110,8 @@ private theorem mergeCfg_eq_iff {b : Cfg} {p : Fin 4 × Fin 4} (hp : p ∈ merge
           exact h1 h.2.symm
 
 /-- A split of the chain changes neither status of the pairs, for a canonical configuration. -/
-private theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4} (hl : l ∈ splitLabels univ b) :
+private theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4}
+    (hl : l ∈ splitLabels univ b) :
     (splitCfg b l 0 = splitCfg b l 1 ↔ b 0 = b 1) ∧
       (splitCfg b l 2 = splitCfg b l 3 ↔ b 2 = b 3) := by
   obtain ⟨hl2, -, -, -⟩ := mem_splitLabels.1 hl
@@ -147,7 +149,8 @@ private theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4} (hl : l
 
 /-! ### The events of the root population that merge a pair -/
 
-private theorem mem_lineagePairs_iff {n : ℕ} {p : ℕ × ℕ} : p ∈ lineagePairs n ↔ p.1 < p.2 ∧ p.2 < n := by
+private theorem mem_lineagePairs_iff {n : ℕ} {p : ℕ × ℕ} :
+    p ∈ lineagePairs n ↔ p.1 < p.2 ∧ p.2 < n := by
   constructor
   · exact mem_lineagePairs
   · rintro ⟨h1, h2⟩
@@ -169,8 +172,8 @@ private theorem nodup_lineagePairs (n : ℕ) : (lineagePairs n).Nodup := by
   exact hjj' h.2.symm
 
 /-- A sum over a list without repeats of a function that vanishes away from one of its entries. -/
-private theorem sum_map_ite_eq_of_mem {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup) {a : α}
-    (ha : a ∈ l) (c : ℝ) : (l.map fun x => if x = a then c else 0).sum = c := by
+private theorem sum_map_ite_eq_of_mem {α : Type*} [DecidableEq α] {l : List α} (hl : l.Nodup)
+    {a : α} (ha : a ∈ l) (c : ℝ) : (l.map fun x => if x = a then c else 0).sum = c := by
   induction l with
   | nil => simp at ha
   | cons b l ih =>
@@ -347,7 +350,7 @@ private theorem sum_mergePairs_merge {b : Cfg} (hb : Canonical b) {a a' : Fin 4}
 lumping**: for a lumpable function, the events of a valid state covering all the species, read
 through the configuration after settling, add up as the moves of the chain with all the atoms
 active. -/
-private theorem State.sum_events_cfg_root {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
+theorem State.sum_events_cfg_root {R : ℝ} (hs : s.Valid) (hcov : s.Covers univ)
     (t : ℝ) {Q : Cfg → ℝ} (hQ : Lumpable Q) :
     ((events (fun _ => R) s).map fun p => p.2 * Q (((s.apply p.1 t).settle).cfg sp)).sum =
       jumps univ R Q (s.cfg sp) + (rate (fun _ => R) s - evRate univ R (s.cfg sp)) *

@@ -66,7 +66,7 @@ private theorem profile_height {T : TimedTree X} {C : Finset X} (hC : C ∈ T.tr
 
 /-- **The SU distance on a built tree** fitting the species tree is its path length along the
 lineages of the two taxa. -/
-private theorem profileDist_built (σ : SpeciesTree X) {ρ : MSCRateField X} (hρ0 : ∀ D h, 0 ≤ ρ D h)
+theorem profileDist_built (σ : SpeciesTree X) {ρ : MSCRateField X} (hρ0 : ∀ D h, 0 ≤ ρ D h)
     (hloc : ∀ x a b, IntervalIntegrable (fun h => ρ (mscBranchAt σ {x} h) h) volume a b)
     {T : TimedTree X} (hT : T.Built) (hl : T.tree.leafSet = univ)
     (hfit : ∀ C ∈ T.tree.clusters, speciesHeight σ C ≤ T.height C) {x y : X} (hxy : x ≠ y) :

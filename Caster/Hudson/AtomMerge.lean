@@ -101,13 +101,14 @@ private theorem sub_root {c : Finset X} (hc : c ∈ F.1.1) {C : Finset X} (hC : 
   · exact absurd (hCc' hxC) (Finset.disjoint_left.1 (hF.disj c hc c' hc' h) hxc)
 
 /-- The smallest cluster holding two species of one tree is in the tree. -/
-private theorem mrcaClus_subset {c : Finset X} (hc : c ∈ F.1.1) {x y : X} (hx : x ∈ c) (hy : y ∈ c) :
+private theorem mrcaClus_subset {c : Finset X} (hc : c ∈ F.1.1) {x y : X} (hx : x ∈ c)
+    (hy : y ∈ c) :
     mrcaClus F {x, y} ⊆ c :=
   Finset.inf_le (f := id) (mem_filter.2 ⟨hF.root c hc, insert_subset hx (by simpa using hy)⟩)
 
 /-- **A coalescence in a good forest**: the merge heights after the trees `c₁ ≠ c₂` coalesce at
 height `t`. -/
-private theorem mergeHt_merge {c₁ c₂ : Finset X} (h₁ : c₁ ∈ F.1.1) (h₂ : c₂ ∈ F.1.1) (h12 : c₁ ≠ c₂)
+theorem mergeHt_merge {c₁ c₂ : Finset X} (h₁ : c₁ ∈ F.1.1) (h₂ : c₂ ∈ F.1.1) (h12 : c₁ ≠ c₂)
     (t : ℝ) (x y : X) :
     mergeHt (F.merge {c₁, c₂} t) x y =
       if TogetherF F x y then mergeHt F x y

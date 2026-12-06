@@ -113,7 +113,7 @@ variable [Nonempty X] (sp : Fin 4 → X)
 species `Q` of the quartet, below the next node `Q'`, whose rate along the lineage of `e q` is
 that of the segments `ss` from the node of `Q`, the killed functional is the transfer of the
 chain. -/
-private theorem fk_qpath (hρ0 : ∀ D h, 0 ≤ ρ D h) (hρi : ∀ D a b, IntervalIntegrable (ρ D) volume a b)
+theorem fk_qpath (hρ0 : ∀ D h, 0 ≤ ρ D h) (hρi : ∀ D a b, IntervalIntegrable (ρ D) volume a b)
     {R : ℝ} (hR : 0 ≤ R) {lam : ℝ} (hlam : 0 ≤ lam) {Λ : ℝ} (hΛ : 6 + 2 * R ≤ Λ)
     (hΛs : ∀ s : State X 2, s.Valid → rate (fun _ => R) s ≤ Λ) {Q Q' : Finset (Fin 4)}
     (hQ : Q.Nonempty) (hQQ' : Q ⊆ Q') (hQ' : ¬ Q' ⊆ Q) {q : Fin 4} (hq : q ∈ Q)
@@ -224,7 +224,7 @@ private theorem alone_of_quartetIn (harr : IsArrangement x y z w) {B : Finset X}
   (arrIdx_bijective harr).1 (mem_singleton.1 (hB (arrSp_mem_iff.1 ha')))
 
 /-- **Peeling a path of the quartet** from its top `K` down to its node. -/
-private theorem qpathPeel (hρi : ∀ D a b, IntervalIntegrable (ρ D) volume a b) {R : ℝ} (hR : 0 ≤ R)
+theorem qpathPeel (hρi : ∀ D a b, IntervalIntegrable (ρ D) volume a b) {R : ℝ} (hR : 0 ≤ R)
     (lam : ℝ) {Q : Finset (Fin 4)} (hQ : Q.Nonempty) (hNQ : qnode σ e Q ∈ qpath σ e Q)
     {K : Finset X} (hK : K ∈ qpath σ e Q) (hKtop : ∀ D ∈ qpath σ e Q, D ⊆ K)
     {ζ : Type*} [MeasurableSpace ζ] {G : ζ → Cfg → ℝ → ℝ}

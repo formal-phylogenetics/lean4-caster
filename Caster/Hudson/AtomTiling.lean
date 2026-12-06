@@ -77,8 +77,9 @@ private theorem clampPop_eq (σ : SpeciesTree X) (D : Finset X) (m : ℝ) :
   unfold clampPop popEnd
   split_ifs <;> rfl
 
-private theorem branch_eq_of_lt_popEnd (σ : SpeciesTree X) {x : X} {D : Finset X} (hD : D ∈ σ.clusters)
-    (hxD : x ∈ D) {m h : ℝ} (h1 : speciesHeight σ D ≤ h) (h2 : h < popEnd σ D m) :
+private theorem branch_eq_of_lt_popEnd (σ : SpeciesTree X) {x : X} {D : Finset X}
+    (hD : D ∈ σ.clusters) (hxD : x ∈ D) {m h : ℝ} (h1 : speciesHeight σ D ≤ h)
+    (h2 : h < popEnd σ D m) :
     mscBranchAt σ {x} h = D := by
   refine mscBranchAt_eq_of_mem σ hD hxD h1 fun hu => ?_
   unfold popEnd at h2
