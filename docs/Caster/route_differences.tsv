@@ -19,3 +19,5 @@ eq:S33	-eq:S35	As for prop2: lambda of eq. S35 is the definition of f84Lambda.
 thm1:premises	+main:lm-seven	Premise 3 on n taxa rests on the pulley principle and the marginalization of the site law, which need reversible rate matrices: the LM models are GTR (main:lm-seven), which the paper takes from the models' definitions.
 thm1:premises	+main:lm1-tn93	As for main:lm-seven: F84 is reversible as a TN93 model (main:lm1-tn93).
 thm1:premises	+supp:S9	The F84 weights are bounded (premise 2) and symmetric through their product form (supp:S9); the paper reads premise 2 off the weight table.
+supp:hudson	+main:lm-seven	Through premise 3 (thm1:premises), whose proof needs reversible rate matrices (the LM models are GTR).
+supp:hudson	+main:lm1-tn93	Through premise 3 (thm1:premises): F84 is reversible as a TN93 model.
