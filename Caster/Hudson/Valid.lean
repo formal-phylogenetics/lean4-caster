@@ -64,17 +64,17 @@ namespace Lineage
 def siteTree (l : Lineage X k) (j : Fin k) : Option (TimedTree X) :=
   if j ∈ l.sites then some (l.tree j) else none
 
-theorem siteTree_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k) :
+private theorem siteTree_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k) :
     (u.coalesce v t).siteTree j = joinOpt (u.siteTree j) (v.siteTree j) t := by
   unfold siteTree coalesce
   by_cases hu : j ∈ u.sites <;> by_cases hv : j ∈ v.sites <;> simp [hu, hv, joinOpt]
 
-theorem siteTree_left_append_right (l : Lineage X k) (b : ℕ) (j : Fin k) :
+private theorem siteTree_left_append_right (l : Lineage X k) (b : ℕ) (j : Fin k) :
     ((l.left b).siteTree j).toList ++ ((l.right b).siteTree j).toList = (l.siteTree j).toList := by
   unfold siteTree left right
   by_cases hj : j ∈ l.sites <;> by_cases hb : (j : ℕ) ≤ b <;> simp [hj, hb]
 
-theorem siteTree_settle (l : Lineage X k) (j : Fin k) :
+private theorem siteTree_settle (l : Lineage X k) (j : Fin k) :
     l.settle.siteTree j = if l.Complete j then none else l.siteTree j := by
   unfold siteTree settle
   by_cases hj : j ∈ l.sites <;> by_cases hc : l.Complete j <;> simp [hj, hc]
@@ -82,7 +82,7 @@ theorem siteTree_settle (l : Lineage X k) (j : Fin k) :
 end Lineage
 
 /-- The taxa of a joined pair of optional trees. -/
-theorem hudson_toList_joinOpt (a b : Option (TimedTree X)) (t : ℝ) :
+private theorem hudson_toList_joinOpt (a b : Option (TimedTree X)) (t : ℝ) :
     (lineageTaxa (joinOpt a b t).toList).Perm (lineageTaxa (a.toList ++ b.toList)) := by
   rcases a with _ | a <;> rcases b with _ | b <;>
     simp [joinOpt, lineageTaxa, TimedTree.join, GeneTree.leaves]
@@ -168,7 +168,7 @@ theorem perm_forest_coalesce_of_none {s : State X k} {a b : ℕ} (hab : a < b)
       exact List.perm_append_comm
 
 /-- The trees of a site of a list of lineages, the first lineage first. -/
-theorem hudson_filterMap_cons (l : Lineage X k) (L : List (Lineage X k)) (j : Fin k) :
+private theorem hudson_filterMap_cons (l : Lineage X k) (L : List (Lineage X k)) (j : Fin k) :
     (l :: L).filterMap (fun l => l.siteTree j) =
       (l.siteTree j).toList ++ L.filterMap (fun l => l.siteTree j) := by
   rw [List.filterMap_cons]
@@ -188,7 +188,7 @@ theorem perm_forest_recombine {s : State X k} {a : ℕ} (ha : a < s.lins.length)
   exact List.Perm.append_right _ List.perm_append_comm
 
 /-- The filter of the lineages with some material does not change the trees of a site. -/
-theorem hudson_filterMap_filter (L : List (Lineage X k)) (j : Fin k) :
+private theorem hudson_filterMap_filter (L : List (Lineage X k)) (j : Fin k) :
     ((L.map Lineage.settle).filter fun l => l.sites.Nonempty).filterMap (fun l => l.siteTree j) =
       L.filterMap fun l => l.settle.siteTree j := by
   induction L with
@@ -272,7 +272,7 @@ structure Valid (s : State X k) : Prop where
 def Covers (s : State X k) (A : Finset X) : Prop :=
   ∀ j, (lineageTaxa (s.forest j)).Perm A.toList
 
-theorem Covers.validForest {s : State X k} {A : Finset X} (h : s.Covers A) (j : Fin k) :
+private theorem Covers.validForest {s : State X k} {A : Finset X} (h : s.Covers A) (j : Fin k) :
     ValidForest (s.forest j) :=
   (h j).nodup_iff.2 (nodup_toList A)
 
@@ -290,7 +290,8 @@ theorem lineageTaxa_forest_apply {s : State X k} {e : Event} (he : s.IsEvent e) 
   · exact (perm_forest_recombine he b j).flatMap_right _
 
 /-- An event keeps the recorded trees. -/
-theorem found_apply (s : State X k) (e : Event) (t : ℝ) : (s.apply e t).found = s.found := by
+private theorem found_apply (s : State X k) (e : Event) (t : ℝ) :
+    (s.apply e t).found = s.found := by
   rcases e with ⟨a, b⟩ | ⟨a, b⟩
   · show (s.coalesce a b t).found = _
     unfold coalesce
@@ -301,7 +302,7 @@ theorem found_apply (s : State X k) (e : Event) (t : ℝ) : (s.apply e t).found 
 
 /-- **Settling gives a valid state** from forests with distinct taxa and recorded trees that hold
 all the species. -/
-theorem valid_settle {s : State X k} (hf : ∀ j, ValidForest (s.forest j))
+private theorem valid_settle {s : State X k} (hf : ∀ j, ValidForest (s.forest j))
     (hc : ∀ j T, s.found j = some T → T.tree.leafSet = univ) : s.settle.Valid where
   nonempty l hl := by simpa using (List.mem_filter.1 hl).2
   forest j := by rw [forest_settle (hf j)]; exact hf j
@@ -331,7 +332,7 @@ theorem Covers.apply_settle {s : State X k} {A : Finset X} (hs : s.Covers A) {e 
   exact (lineageTaxa_forest_apply he t j).trans (hs j)
 
 /-- The number of lineages carrying `j` is the number of their trees of `j`. -/
-theorem length_filter_eq (s : State X k) (j : Fin k) :
+private theorem length_filter_eq (s : State X k) (j : Fin k) :
     (s.lins.filter fun l => j ∈ l.sites).length =
       (s.lins.filterMap fun l => l.siteTree j).length := by
   induction s.lins with
@@ -351,7 +352,7 @@ theorem Valid.length_carriers_le {s : State X k} (hs : s.Valid) (j : Fin k) :
 
 /-- The number of lineages is at most the sum over the sites of the number of lineages carrying
 them. -/
-theorem hudson_length_le_sum (L : List (Lineage X k)) (hL : ∀ l ∈ L, l.sites.Nonempty) :
+private theorem hudson_length_le_sum (L : List (Lineage X k)) (hL : ∀ l ∈ L, l.sites.Nonempty) :
     L.length ≤ ∑ j : Fin k, (L.filter fun l => j ∈ l.sites).length := by
   induction L with
   | nil => simp
@@ -379,7 +380,7 @@ theorem Valid.length_lins_le {s : State X k} (hs : s.Valid) :
     _ = k * Fintype.card X := by simp
 
 /-- The union of two states, the first with no recorded tree of `j`. -/
-theorem forest_append {s s' : State X k} {j : Fin k} (h : s.found j = none) :
+private theorem forest_append {s s' : State X k} {j : Fin k} (h : s.found j = none) :
     (s.append s').forest j = s.forest j ++ s'.forest j := by
   simp only [forest_eq, append, h, Option.none_or, List.filterMap_append, Option.toList_none,
     List.append_nil, List.append_assoc]
@@ -390,7 +391,7 @@ end State
 /-! ### Steps of a population -/
 
 /-- The event picked from a list of events is one of them. -/
-theorem mem_of_pickEvent {α : Type*} : ∀ {l : List (α × ℝ)} {x : ℝ} {e : α},
+private theorem mem_of_pickEvent {α : Type*} : ∀ {l : List (α × ℝ)} {x : ℝ} {e : α},
     pickEvent l x = some e → e ∈ l.map Prod.fst
   | [], _, _, h => by simp [pickEvent] at h
   | (e', w) :: rest, x, e, h => by
@@ -434,7 +435,7 @@ theorem runPop_spec (r : ℕ → ℝ) (top : WithTop ℝ) (P : State X k → Pro
     · exact h
 
 /-- The state leaving a population is one of the states of its run. -/
-theorem outPop_spec (r : ℕ → ℝ) (top : WithTop ℝ) (P : State X k → Prop)
+private theorem outPop_spec (r : ℕ → ℝ) (top : WithTop ℝ) (P : State X k → Prop)
     (hP : ∀ s e t, P s → s.IsEvent e → P ((s.apply e t).settle)) (st : State X k × ℝ)
     (ω : ℕ → ℝ × ℝ) (h : P st.1) : P (outPop r top st ω) := by
   unfold outPop
@@ -452,7 +453,7 @@ theorem leavingState_eq (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset X �
   rw [leavingState, enteringState, List.attach_map_val (f := fun B => leavingState σ r η B)]
 
 /-- The recorded trees of a state covering a set of species other than all of them are none. -/
-theorem State.found_eq_none {s : State X k} {A : Finset X} (hs : s.Valid) (hA : s.Covers A)
+private theorem State.found_eq_none {s : State X k} {A : Finset X} (hs : s.Valid) (hA : s.Covers A)
     (hne : A ≠ univ) (j : Fin k) : s.found j = none := by
   rcases h : s.found j with _ | T
   · rfl
@@ -465,7 +466,7 @@ theorem State.found_eq_none {s : State X k} {A : Finset X} (hs : s.Valid) (hA : 
     exact Finset.mem_toList.1 ((hA j).mem_iff.1 this)
 
 /-- The forest of a union of states with no recorded tree of `j`. -/
-theorem hudson_forest_foldr (l : List (State X k)) (j : Fin k)
+private theorem hudson_forest_foldr (l : List (State X k)) (j : Fin k)
     (h : ∀ s ∈ l, s.found j = none) :
     (l.foldr State.append State.empty).forest j = (l.flatMap fun s => s.forest j) ∧
       (l.foldr State.append State.empty).found j = none := by
@@ -620,7 +621,7 @@ theorem forest_enteringState (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset
     (hspec.2.1.nodup_iff.2 (Finset.nodup_toList A)), hspec.1]
 
 /-- The states of the run of the population of a cluster are valid and cover the cluster. -/
-theorem valid_covers_runPop (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ)
+private theorem valid_covers_runPop (σ : SpeciesTree X) (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ)
     {A : Finset X} (hA : A ∈ σ.clusters) (n : ℕ) :
     (runPop r (populationTop σ A) n (enteringState (k := k) σ r η A, speciesHeight σ A)
       (η A)).1.Valid ∧

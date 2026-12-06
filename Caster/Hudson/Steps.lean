@@ -93,7 +93,7 @@ def evObs (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) (st : State X k × �
   forestObs ((runPop r top (evIdx r top j st ω) st ω).1.forest j)
 
 /-- At `evIdx` the number of trees of `j` is least. -/
-theorem evIdx_spec (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) (st : State X k × ℝ)
+private theorem evIdx_spec (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) (st : State X k × ℝ)
     (ω : ℕ → ℝ × ℝ) (m : ℕ) :
     ((runPop r top (evIdx r top j st ω) st ω).1.forest j).length ≤
       ((runPop r top m st ω).1.forest j).length := by
@@ -128,7 +128,7 @@ theorem runPop_forest_step (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) :
 
 /-- Along a run from a valid state, the number of trees of `j` does not increase, and while it
 does not change neither does the forest. -/
-theorem runPop_forest_mono (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) {st : State X k × ℝ}
+private theorem runPop_forest_mono (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) {st : State X k × ℝ}
     (hst : st.1.Valid) (ω : ℕ → ℝ × ℝ) (n : ℕ) :
     ∀ d, ((runPop r top (n + d) st ω).1.forest j).length ≤
         ((runPop r top n st ω).1.forest j).length ∧
@@ -200,7 +200,7 @@ theorem evObs_of_length_le_one (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k)
 /-! ### Sums over the events -/
 
 /-- A sum over a list is a sum over its positions. -/
-theorem hudson_sum_map_eq {α M : Type*} [AddCommMonoid M] (l : List α) (f : α → M) (d : α) :
+private theorem hudson_sum_map_eq {α M : Type*} [AddCommMonoid M] (l : List α) (f : α → M) (d : α) :
     (l.map f).sum = ∑ q ∈ range l.length, f (l.getD q d) := by
   induction l with
   | nil => simp

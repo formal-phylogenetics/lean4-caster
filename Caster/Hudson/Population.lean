@@ -37,7 +37,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 
 /-! ### Measurability -/
 
-theorem hudson_measurableSet_le_nat {Ω : Type*} [MeasurableSpace Ω] {f g : Ω → ℕ}
+private theorem hudson_measurableSet_le_nat {Ω : Type*} [MeasurableSpace Ω] {f g : Ω → ℕ}
     (hf : ∀ n, MeasurableSet {ω | f ω = n}) (hg : ∀ n, MeasurableSet {ω | g ω = n}) :
     MeasurableSet {ω | f ω ≤ g ω} := by
   have hN : ∀ b : ℕ × ℕ, MeasurableSet {ω | (f ω, g ω) = b} := by
@@ -47,7 +47,7 @@ theorem hudson_measurableSet_le_nat {Ω : Type*} [MeasurableSpace Ω] {f g : Ω 
   have := measurableSet_preimage_of_countable_fibers hN {b | b.1 ≤ b.2}
   simpa using this
 
-theorem evIdx_eq_iff (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) (st : State X k × ℝ)
+private theorem evIdx_eq_iff (r : ℕ → ℝ) (top : WithTop ℝ) (j : Fin k) (st : State X k × ℝ)
     (ω : ℕ → ℝ × ℝ) (n : ℕ) :
     evIdx r top j st ω = n ↔
       (∀ m, ((runPop r top n st ω).1.forest j).length ≤
@@ -236,7 +236,7 @@ theorem hudson_eq_zero_of_le_mul {S q : ℝ≥0∞} (hS : S ≠ ⊤) (hq : q < 1
 /-- The first-step bound: if the values `F` after the events are at most the values `G` plus `S`
 on the events that keep the forest, of total rate `λ - c`, then the first-step integral of `F` is
 at most that of `G` plus `(λ - c) / λ` times `S`. -/
-theorem hudson_lintegral_le {lam c : ℝ} (hlam : 0 < lam) (top : WithTop ℝ)
+private theorem hudson_lintegral_le {lam c : ℝ} (hlam : 0 < lam) (top : WithTop ℝ)
     (t : ℝ) (a : ℝ≥0∞) (l : List (Event × ℝ)) (F G D : Event × ℝ → ℝ → ℝ≥0∞) (S : ℝ≥0∞)
     (hFG : ∀ p ∈ l, ∀ w, F p w ≤ G p w + D p w * S)
     (hD : ∀ w, (l.map fun p => ENNReal.ofReal p.2 * D p w).sum = ENNReal.ofReal (lam - c)) :
@@ -428,7 +428,7 @@ theorem law_evObs [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (top : 
 
 /-- A step that happens: the total rate is positive, the height grows by the clock over the rate,
 and the new height is below the top. -/
-theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : ℝ × ℝ}
+private theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : ℝ × ℝ}
     {st st' : State X k × ℝ} (h : stepPop r top p st = some st') :
     0 < rate r st.1 ∧ st'.2 = st.2 + p.1 / rate r st.1 ∧ ((st'.2 : ℝ) : WithTop ℝ) < top := by
   unfold stepPop at h
@@ -437,7 +437,7 @@ theorem stepPop_eq_some_spec {r : ℕ → ℝ} {top : WithTop ℝ} {p : ℝ × �
   exact ⟨hc.1, rfl, hc.2⟩
 
 /-- Before the lineages leave, the run after `n + 1` steps is the state after the step `n`. -/
-theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
+private theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
     ∀ (n : ℕ) (st : State X k × ℝ) (ω : ℕ → ℝ × ℝ),
       (∀ m < n, stepPop r top (ω m) (runPop r top m st ω) ≠ none) →
       ∀ st'', stepPop r top (ω n) (runPop r top n st ω) = some st'' →
@@ -460,7 +460,7 @@ theorem runPop_succ_of_not_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
       exact h
 
 /-- After the lineages leave the population, the state stays the same. -/
-theorem runPop_of_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
+private theorem runPop_of_stopped (r : ℕ → ℝ) (top : WithTop ℝ) :
     ∀ (N : ℕ) (st : State X k × ℝ) (ω : ℕ → ℝ × ℝ),
       stepPop r top (ω N) (runPop r top N st ω) = none →
       (∀ m < N, stepPop r top (ω m) (runPop r top m st ω) ≠ none) →

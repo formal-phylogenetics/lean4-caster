@@ -32,7 +32,7 @@ namespace Caster.Hudson
 /-! ### Picking an event -/
 
 /-- The event picked by a value `x` in `[0, ∑ w)` is the `i`-th with probability `w i`. -/
-theorem lintegral_Ico_pickEvent {α : Type*} :
+private theorem lintegral_Ico_pickEvent {α : Type*} :
     ∀ (l : List (α × ℝ)), (∀ p ∈ l, 0 ≤ p.2) → ∀ g : Option α → ℝ≥0∞,
       ∫⁻ x in Set.Ico 0 (l.map Prod.snd).sum, g (pickEvent l x) =
         (l.map fun p => ENNReal.ofReal p.2 * g (some p.1)).sum
@@ -201,7 +201,7 @@ theorem popSourceLaw_eq_lintegral {S : Set (ℕ → ℝ × ℝ)} (hS : Measurabl
 /-! ### The clocks add up to infinity -/
 
 /-- The law of one clock. -/
-theorem map_clock (i : ℕ) : popSourceLaw.map (fun ω => (ω i).1) = expMeasure 1 := by
+private theorem map_clock (i : ℕ) : popSourceLaw.map (fun ω => (ω i).1) = expMeasure 1 := by
   have := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
   have h1 : (fun ω : ℕ → ℝ × ℝ => (ω i).1) = Prod.fst ∘ fun ω => ω i := rfl
   rw [h1, ← Measure.map_map measurable_fst (measurable_pi_apply i), popSourceLaw,

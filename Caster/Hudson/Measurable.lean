@@ -35,34 +35,34 @@ def maskF {α : Type*} : List Bool → List α → List α
   | b :: m, a :: l => if b then a :: maskF m l else maskF m l
   | _, _ => []
 
-theorem hudson_maskF_cons {α : Type*} (b : Bool) (m : List Bool) (L : List α) (d : α) :
+private theorem hudson_maskF_cons {α : Type*} (b : Bool) (m : List Bool) (L : List α) (d : α) :
     maskF (b :: m) L =
       if L = [] then [] else (if b then [L.getD 0 d] else []) ++ maskF m (L.eraseIdx 0) := by
   cases L with
   | nil => rfl
   | cons a l => cases b <;> simp [maskF]
 
-theorem hudson_filterMap_eq_maskF {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
+private theorem hudson_filterMap_eq_maskF {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
     L.filterMap (fun a => if p a then some (f a) else none) = maskF (L.map p) (L.map f) := by
   induction L with
   | nil => rfl
   | cons a l ih => cases h : p a <;> simp [maskF, h, ih]
 
-theorem hudson_filterMap_eq_maskF' {α β : Type*} (L : List α) (p : α → Prop) [DecidablePred p]
-    (f : α → β) :
+private theorem hudson_filterMap_eq_maskF' {α β : Type*} (L : List α) (p : α → Prop)
+    [DecidablePred p] (f : α → β) :
     L.filterMap (fun a => if p a then some (f a) else none) =
       maskF (L.map fun a => decide (p a)) (L.map f) := by
   induction L with
   | nil => rfl
   | cons a l ih => by_cases h : p a <;> simp [maskF, h, ih]
 
-theorem hudson_map_filter_eq_maskF {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
+private theorem hudson_map_filter_eq_maskF {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
     (L.filter p).map f = maskF (L.map p) (L.map f) := by
   induction L with
   | nil => rfl
   | cons a l ih => cases h : p a <;> simp [maskF, h, ih]
 
-theorem hudson_map_find? {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
+private theorem hudson_map_find? {α β : Type*} (L : List α) (p : α → Bool) (f : α → β) :
     (L.find? p).map f = (L.filterMap fun a => if p a then some (f a) else none).head? := by
   induction L with
   | nil => rfl
@@ -70,15 +70,14 @@ theorem hudson_map_find? {α β : Type*} (L : List α) (p : α → Bool) (f : α
 
 variable {Ω : Type*} [MeasurableSpace Ω] {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 
-theorem hudson_goodForest_ite_nil {L : Ω → List (TimedTree X)} (hL : GoodForest L) :
+private theorem hudson_goodForest_ite_nil {L : Ω → List (TimedTree X)} (hL : GoodForest L) :
     MeasurableSet {ω | L ω = []} := by
   have := hL.measurableSet_trees fun s => s = []
   simpa using this
 
 /-- Filtering a good forest by a fixed mask keeps it good. -/
-theorem hudson_goodForest_maskF (x : X) :
-    ∀ (m : List Bool) {L : Ω → List (TimedTree X)}, GoodForest L →
-      GoodForest fun ω => maskF m (L ω)
+private theorem hudson_goodForest_maskF (x : X) :
+    ∀ (m : List Bool) {L : Ω → List (TimedTree X)}, GoodForest L → GoodForest fun ω => maskF m (L ω)
   | [], L, _ => by simpa [maskF] using GoodForest.const (Ω := Ω) ([] : List (TimedTree X))
   | b :: m, L, hL => by
     simp_rw [hudson_maskF_cons b m _ (TimedTree.leaf x 0)]
@@ -107,7 +106,7 @@ namespace GoodState
 
 variable {S : Ω → State X k × ℝ}
 
-theorem measurableSet_skel (hS : GoodState S)
+private theorem measurableSet_skel (hS : GoodState S)
     (b : List (Finset (Fin k)) × (Fin k → List (GeneTree X))) :
     MeasurableSet {ω | skel (S ω).1 = b} := by
   have : {ω | skel (S ω).1 = b} = {ω | (S ω).1.lins.map Lineage.sites = b.1} ∩
@@ -118,14 +117,8 @@ theorem measurableSet_skel (hS : GoodState S)
   rw [this]
   exact (hS.sites _).inter (MeasurableSet.iInter fun i => (hS.trees i).tree _)
 
-/-- Any property of the discrete part of a good state defines a measurable set. -/
-theorem measurableSet_skel_preimage (hS : GoodState S)
-    (P : List (Finset (Fin k)) × (Fin k → List (GeneTree X)) → Prop) :
-    MeasurableSet {ω | P (skel (S ω).1)} :=
-  measurableSet_preimage_of_countable_fibers hS.measurableSet_skel {b | P b}
-
 /-- Any property of the materials of a good state defines a measurable set. -/
-theorem measurableSet_sites_preimage (hS : GoodState S) (P : List (Finset (Fin k)) → Prop) :
+private theorem measurableSet_sites_preimage (hS : GoodState S) (P : List (Finset (Fin k)) → Prop) :
     MeasurableSet {ω | P ((S ω).1.lins.map Lineage.sites)} :=
   measurableSet_preimage_of_countable_fibers hS.sites {b | P b}
 
@@ -134,7 +127,7 @@ theorem const (st : State X k × ℝ) : GoodState fun _ : Ω => st :=
     measurable_const⟩
 
 /-- A state chosen among countably many good states along measurable fibers is good. -/
-theorem comp_countable {β : Type*} [Countable β] {N : Ω → β}
+private theorem comp_countable {β : Type*} [Countable β] {N : Ω → β}
     (hN : ∀ b, MeasurableSet {ω | N ω = b}) {S : β → Ω → State X k × ℝ}
     (hS : ∀ b, GoodState (S b)) : GoodState fun ω => S (N ω) ω :=
   ⟨fun ms => measurableSet_of_countable_fibers hN fun b => (hS b).sites ms,
@@ -166,17 +159,17 @@ end GoodState
 /-- A lineage carrying nothing, the default entry of a list of lineages. -/
 def nilLineage (x : X) : Lineage X k := ⟨∅, fun _ => TimedTree.leaf x 0⟩
 
-theorem hudson_getD_tree (L : List (Lineage X k)) (a : ℕ) (x : X) (i : Fin k) :
+private theorem hudson_getD_tree (L : List (Lineage X k)) (a : ℕ) (x : X) (i : Fin k) :
     (L.getD a (nilLineage x)).tree i = (L.map fun l => l.tree i).getD a (TimedTree.leaf x 0) := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases L[a]? <;> rfl
 
-theorem hudson_getD_sites (L : List (Lineage X k)) (a : ℕ) (x : X) :
+private theorem hudson_getD_sites (L : List (Lineage X k)) (a : ℕ) (x : X) :
     (L.getD a (nilLineage x)).sites = (L.map Lineage.sites).getD a ∅ := by
   rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases L[a]? <;> rfl
 
-theorem State.coalesce_eq_ite (s : State X k) (a b : ℕ) (t : ℝ) (x : X) :
+private theorem State.coalesce_eq_ite (s : State X k) (a b : ℕ) (t : ℝ) (x : X) :
     s.coalesce a b t = if a < s.lins.length ∧ b < s.lins.length then
       ⟨(s.lins.eraseIdx b).eraseIdx a ++
         [(s.lins.getD a (nilLineage x)).coalesce (s.lins.getD b (nilLineage x)) t], s.found⟩
@@ -191,7 +184,7 @@ theorem State.coalesce_eq_ite (s : State X k) (a b : ℕ) (t : ℝ) (x : X) :
     · rw [List.getElem?_eq_none (not_lt.1 h)]
       cases s.lins[a]? <;> rfl
 
-theorem State.recombine_eq_ite (s : State X k) (a b : ℕ) (x : X) :
+private theorem State.recombine_eq_ite (s : State X k) (a b : ℕ) (x : X) :
     s.recombine a b = if a < s.lins.length then
       ⟨s.lins.eraseIdx a ++ [(s.lins.getD a (nilLineage x)).left b,
         (s.lins.getD a (nilLineage x)).right b], s.found⟩ else s := by
@@ -206,7 +199,7 @@ namespace GoodState
 variable {S : Ω → State X k × ℝ}
 
 /-- The material of the lineage at a fixed position of a good state has measurable fibers. -/
-theorem measurableSet_mem_sites (hS : GoodState S) (a : ℕ) (x : X) (i : Fin k) :
+private theorem measurableSet_mem_sites (hS : GoodState S) (a : ℕ) (x : X) (i : Fin k) :
     MeasurableSet {ω | i ∈ ((S ω).1.lins.getD a (nilLineage x)).sites} := by
   simp_rw [hudson_getD_sites]
   exact hS.measurableSet_sites_preimage fun ms => i ∈ ms.getD a ∅
@@ -298,10 +291,8 @@ def settleShape (p : Finset (Fin k) × (Fin k → GeneTree X)) :
     Finset (Fin k) × (Fin k → GeneTree X) :=
   (p.1.filter fun i => ¬ (p.2 i).leafSet = univ, p.2)
 
-theorem Lineage.shape_settle (l : Lineage X k) : l.settle.shape = settleShape l.shape := rfl
-
-theorem hudson_eq_of_map (L : List (Lineage X k)) (b : List (Finset (Fin k) × (Fin k → GeneTree X)))
-    (h1 : L.map Lineage.sites = b.map Prod.fst)
+private theorem hudson_eq_of_map (L : List (Lineage X k))
+    (b : List (Finset (Fin k) × (Fin k → GeneTree X))) (h1 : L.map Lineage.sites = b.map Prod.fst)
     (h2 : ∀ i, (L.map fun l => (l.tree i).tree) = b.map fun p => p.2 i) :
     L.map Lineage.shape = b := by
   induction L generalizing b with
@@ -319,7 +310,7 @@ namespace GoodState
 variable {S : Ω → State X k × ℝ}
 
 /-- The shapes of the lineages of a good state have measurable fibers. -/
-theorem measurableSet_shape (hS : GoodState S)
+private theorem measurableSet_shape (hS : GoodState S)
     (b : List (Finset (Fin k) × (Fin k → GeneTree X))) :
     MeasurableSet {ω | (S ω).1.lins.map Lineage.shape = b} := by
   have : {ω | (S ω).1.lins.map Lineage.shape = b} = {ω | (S ω).1.lins.map Lineage.sites =
@@ -338,7 +329,7 @@ theorem measurableSet_shape (hS : GoodState S)
   exact (hS.sites _).inter (MeasurableSet.iInter fun i => (hS.trees i).tree _)
 
 /-- Any property of the shapes of the lineages of a good state defines a measurable set. -/
-theorem measurableSet_shape_preimage (hS : GoodState S)
+private theorem measurableSet_shape_preimage (hS : GoodState S)
     (P : List (Finset (Fin k) × (Fin k → GeneTree X)) → Prop) :
     MeasurableSet {ω | P ((S ω).1.lins.map Lineage.shape)} :=
   measurableSet_preimage_of_countable_fibers hS.measurableSet_shape {b | P b}
@@ -418,19 +409,19 @@ def eventsOf (r : ℕ → ℝ) (ms : List (Finset (Fin k))) : List (Event × ℝ
     ms.zipIdx.flatMap fun ma => (breaksOf ma.1).map fun b => (Sum.inr (ma.2, b), r b)
 
 /-- The events of a state depend only on the materials of its lineages. -/
-theorem events_eq (r : ℕ → ℝ) (s : State X k) :
+private theorem events_eq (r : ℕ → ℝ) (s : State X k) :
     events r s = eventsOf r (s.lins.map Lineage.sites) := by
   unfold events eventsOf
   rw [List.length_map, List.zipIdx_map, List.flatMap_map]
   rfl
 
 /-- The total rate of a state depends only on the materials of its lineages. -/
-theorem rate_eq (r : ℕ → ℝ) (s : State X k) :
+private theorem rate_eq (r : ℕ → ℝ) (s : State X k) :
     rate r s = ((eventsOf r (s.lins.map Lineage.sites)).map Prod.snd).sum := by
   rw [rate, events_eq]
 
 /-- The values `x` that pick a given event are a measurable set. -/
-theorem measurableSet_pickEvent {α : Type*} :
+private theorem measurableSet_pickEvent {α : Type*} :
     ∀ (l : List (α × ℝ)) (oe : Option α), MeasurableSet {x : ℝ | pickEvent l x = oe}
   | [], oe => by
     simp only [pickEvent]
@@ -550,7 +541,7 @@ theorem runPop (x : X) (r : ℕ → ℝ) (top : WithTop ℝ) :
     exact GoodState.ite hst.1 (runPop x r top n hst.2 hsh) hS
 
 /-- Whether the run leaves the population at the step `n` is a measurable event. -/
-theorem measurableSet_stop (hS : GoodState S) (x : X) (r : ℕ → ℝ) (top : WithTop ℝ)
+private theorem measurableSet_stop (hS : GoodState S) (x : X) (r : ℕ → ℝ) (top : WithTop ℝ)
     {W : Ω → ℕ → ℝ × ℝ} (hW : Measurable W) (n : ℕ) :
     MeasurableSet {ω | Caster.Hudson.stepPop r top (W ω n)
       (Caster.Hudson.runPop r top n (S ω) (W ω)) = none} := by
@@ -690,7 +681,7 @@ theorem goodState_enteringState_leavingState (x : X) :
     (measurable_pi_apply A) measurable_const
 
 /-- The steps of the root population are good functions of the sources. -/
-theorem goodState_rootRun (x : X) (m : ℕ) :
+private theorem goodState_rootRun (x : X) (m : ℕ) :
     GoodState fun η : Finset X → ℕ → ℝ × ℝ => rootRun (k := k) σ r η m :=
   GoodState.runPop x r _ m ((goodState_enteringState_leavingState σ r x _ rfl).1.withTime
     measurable_const) (measurable_pi_apply univ)

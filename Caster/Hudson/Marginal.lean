@@ -38,7 +38,7 @@ variable {X : Type*} [Fintype X] [DecidableEq X] {k : ℕ}
 /-- No lineage carries a site whose tree holds all the species. -/
 def State.Settled (s : State X k) : Prop := ∀ l ∈ s.lins, ∀ i ∈ l.sites, ¬ l.Complete i
 
-theorem State.settled_settle (s : State X k) : s.settle.Settled := by
+private theorem State.settled_settle (s : State X k) : s.settle.Settled := by
   intro l hl i hi
   simp only [State.settle, List.mem_filter, List.mem_map] at hl
   obtain ⟨⟨l₀, -, rfl⟩, -⟩ := hl
@@ -47,7 +47,7 @@ theorem State.settled_settle (s : State X k) : s.settle.Settled := by
 /-- **A single tree holding all the species is recorded**: in a valid settled state whose forests
 carry all the species, a site whose forest is a single tree has found its most recent common
 ancestor, and that tree is recorded. -/
-theorem State.found_of_length_eq_one {s : State X k} (hset : s.Settled)
+private theorem State.found_of_length_eq_one {s : State X k} (hset : s.Settled)
     (hcov : s.Covers univ) {j : Fin k} (h1 : (s.forest j).length = 1) :
     ∃ T, s.found j = some T ∧ s.forest j = [T] := by
   obtain ⟨T, hT⟩ := List.length_eq_one_iff.1 h1
@@ -76,7 +76,7 @@ variable [Nonempty X] (σ : SpeciesTree X) {r : ℕ → ℝ}
 
 /-- The steps of the root population are valid, settled, and their forests carry all the
 species. -/
-theorem rootRun_spec (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ) (n : ℕ) :
+private theorem rootRun_spec (r : ℕ → ℝ) (η : Finset X → ℕ → ℝ × ℝ) (n : ℕ) :
     (rootRun (k := k) σ r η n).1.Valid ∧ (rootRun (k := k) σ r η n).1.Settled ∧
       (rootRun (k := k) σ r η n).1.Covers univ := by
   have h := valid_covers (k := k) σ r η _ rfl σ.univ_mem
@@ -177,7 +177,7 @@ theorem ae_found (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) 
 
 /-- The clusters and heights of the gene tree of the multispecies coalescent, from the forest
 leaving the root population. -/
-theorem profile_mscGeneTree (ω : MSCSources X) :
+private theorem profile_mscGeneTree (ω : MSCSources X) :
     (mscGeneTree σ ω).profile = profileOfObs (forestObs (mscLineages σ ω univ)) := by
   obtain ⟨T, hT⟩ := mscLineages_univ_eq_singleton σ ω
   rw [mscGeneTree, hT, List.headD_cons, profileOfObs_forestObs]

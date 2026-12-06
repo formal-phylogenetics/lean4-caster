@@ -45,7 +45,7 @@ theorem hudson_measurable_forestObs_popRun {Ω : Type*} [MeasurableSpace Ω] {N 
 
 /-- **The law of the coalescent depends only on the forest** (exchangeability): two forests with
 distinct taxa and the same observation give the same law. -/
-theorem hudson_popLaw_map_eq {N : ℕ} :
+private theorem hudson_popLaw_map_eq {N : ℕ} :
     ∀ (m : ℕ) {L₁ L₂ : List (TimedTree X)}, L₁.length = m → m ≤ N + 1 → ValidForest L₁ →
       ValidForest L₂ → forestObs L₁ = forestObs L₂ → ∀ (top : WithTop ℝ) (t : ℝ),
       (popLaw N).map (fun s => forestObs (popRun top t L₁ s)) =
@@ -204,6 +204,73 @@ theorem hudson_lintegral_expMeasure_mix {a r : ℝ} (ha : 0 < a) (har : a ≤ r)
     refine lintegral_congr fun w => ?_
     rw [mul_comm, ENNReal.mul_div_cancel_right hr0 ENNReal.ofReal_ne_top]
 
+/-- **The first step of Kingman's coalescent on a forest**: with `m ≥ 2` trees, after an
+exponential time of rate `C(m, 2)`, if it comes before the top, a uniformly chosen pair of trees
+coalesces and the coalescent goes on; otherwise the forest leaves the population unchanged. -/
+theorem kLaw_apply_eq_lintegral_rate [Nonempty X] {N : ℕ} {L : List (TimedTree X)}
+    (hL : ValidForest L) (hN : L.length ≤ N + 1) (h2 : 2 ≤ L.length) (top : WithTop ℝ) (t : ℝ)
+    {B : Set (ForestObs X)} (hB : MeasurableSet B) :
+    kLaw N t top (forestObs L) B = ∫⁻ w, (if ((t + w : ℝ) : WithTop ℝ) < top then
+        (∑ P ∈ (forestObs L).1.1.powersetCard 2,
+          kLaw N (t + w) top ((forestObs L).merge P (t + w)) B) /
+          ((L.length.choose 2 : ℕ) : ℝ≥0∞)
+      else B.indicator 1 (forestObs L)) ∂expMeasure ((L.length.choose 2 : ℕ) : ℝ) := by
+  obtain ⟨x⟩ := ‹Nonempty X›
+  set o := forestObs L with ho
+  set c := L.length.choose 2 with hc
+  have hc0 : 0 < c := Nat.choose_pos h2
+  have hmeas : ∀ (t' : ℝ) (M : List (TimedTree X)),
+      Measurable fun s : PopSources N => forestObs (popRun top t' M s) := fun t' M =>
+    GoodForest.measurable_forestObs (GoodForest.popRun measurable_id top x measurable_const
+      (GoodForest.const M))
+  have hΦ : ∀ q : ℕ, Measurable fun p : ℝ × PopSources N =>
+      forestObs (popRun top (t + p.1) (mergeLineages L (pairAt L.length q).1
+        (pairAt L.length q).2 (t + p.1)) p.2) := fun q =>
+    hudson_measurable_forestObs_popRun (Ω := ℝ) ((GoodForest.const L).merge _ _
+      (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top x
+  rw [ho, kLaw_forestObs hL hN, Measure.map_apply (hmeas _ _) hB]
+  rw [show popLaw N ((fun s => forestObs (popRun top t L s)) ⁻¹' B) =
+    popLaw N {s | forestObs (popRun top t L s) ∈ B} from rfl,
+    popLaw_setOf_popRun top t h2 hN (fun M => forestObs M) hΦ hB]
+  refine lintegral_congr fun w => ?_
+  split_ifs with hw
+  · congr 1
+    have hq : ∀ q ∈ range c, popLaw N {s | forestObs (popRun top (t + w) (mergeLineages L
+        (pairAt L.length q).1 (pairAt L.length q).2 (t + w)) s) ∈ B} =
+        kLaw N (t + w) top (forestObs (mergeLineages L (pairAt L.length q).1
+          (pairAt L.length q).2 (t + w))) B := by
+      intro q hq
+      have hp := pairAt_lt (Finset.mem_range.1 hq)
+      have hv := (lineageTaxa_mergeLineages_perm hp.1 hp.2 (t + w)).nodup_iff.2 hL
+      rw [kLaw_forestObs hv (by rw [length_mergeLineages hp.1 hp.2]; omega),
+        Measure.map_apply (hmeas _ _) hB]
+      rfl
+    rw [Finset.sum_congr rfl hq]
+    exact sum_forestObs_mergeLineages hL (t + w) (fun o' => kLaw N (t + w) top o' B)
+  · exact sum_range_const_div hc0.ne' _
+
+/-- From a height at or above the top, the forest leaves the population unchanged. -/
+theorem kLaw_of_not_lt [Nonempty X] {N : ℕ} {L : List (TimedTree X)} (hL : ValidForest L)
+    (hN : L.length ≤ N + 1) (top : WithTop ℝ) {t : ℝ} (ht : ¬ ((t : WithTop ℝ) < top)) :
+    kLaw N t top (forestObs L) = Measure.dirac (forestObs L) := by
+  by_cases h2 : 2 ≤ L.length
+  · ext B hB
+    have hcR : (0 : ℝ) < ((L.length.choose 2 : ℕ) : ℝ) := by exact_mod_cast Nat.choose_pos h2
+    have := isProbabilityMeasure_expMeasure hcR
+    rw [kLaw_apply_eq_lintegral_rate hL hN h2 top t hB, Measure.dirac_apply' _ hB,
+      lintegral_congr_ae (g := fun _ => B.indicator 1 (forestObs L)) ?_, lintegral_const,
+      measure_univ, mul_one]
+    filter_upwards [ae_nonneg_expMeasure ((L.length.choose 2 : ℕ) : ℝ)] with w hw
+    rw [ite_eq_right]
+    intro h
+    exact ht (lt_of_le_of_lt (WithTop.coe_le_coe.2 (by linarith)) h)
+  · rw [kLaw_forestObs hL hN]
+    have e : (fun s : PopSources N => forestObs (popRun top t L s)) =
+        fun _ => forestObs L := by
+      funext s
+      rw [popRun_of_length_le_one top t (by omega)]
+    rw [e, Measure.map_const, measure_univ, one_smul]
+
 /-- **The first step of Kingman's coalescent on a forest, against a clock of rate `λ`**: with
 `m ≥ 2` trees and `λ ≥ C(m, 2)`, after an exponential time of rate `λ`, if it comes before the top,
 each pair of trees coalesces with probability `1 / λ`, and with probability `(λ - C(m, 2)) / λ`
@@ -218,7 +285,6 @@ theorem kLaw_eq_lintegral [Nonempty X] {N : ℕ} {L : List (TimedTree X)} (hL : 
           ENNReal.ofReal (lam - (L.length.choose 2 : ℕ)) * kLaw N (t + w) top (forestObs L) B) /
           ENNReal.ofReal lam
       else B.indicator 1 (forestObs L)) ∂expMeasure lam := by
-  obtain ⟨x⟩ := ‹Nonempty X›
   set o := forestObs L with ho
   set c := L.length.choose 2 with hc
   have hc0 : 0 < c := Nat.choose_pos h2
@@ -232,52 +298,12 @@ theorem kLaw_eq_lintegral [Nonempty X] {N : ℕ} {L : List (TimedTree X)} (hL : 
     refine Measurable.ite (measurableSet_coe_lt_top measurable_id top) ?_ measurable_const
     refine Measurable.div_const (Finset.measurable_sum _ fun P _ => ?_) _
     exact measurable_kLaw_apply measurable_id (hudson_measurable_merge o P) top hB
-  have hmeas : ∀ (t' : ℝ) (M : List (TimedTree X)),
-      Measurable fun s : PopSources N => forestObs (popRun top t' M s) := fun t' M =>
-    GoodForest.measurable_forestObs (GoodForest.popRun measurable_id top x measurable_const
-      (GoodForest.const M))
-  -- the law from any height, as an integral against the clock of rate `C(m, 2)`
-  have hA : ∀ t', kLaw N t' top o B = ∫⁻ w, ψ (t' + w) ∂expMeasure (c : ℝ) := by
-    intro t'
-    have hΦ : ∀ q : ℕ, Measurable fun p : ℝ × PopSources N =>
-        forestObs (popRun top (t' + p.1) (mergeLineages L (pairAt L.length q).1
-          (pairAt L.length q).2 (t' + p.1)) p.2) := fun q =>
-      hudson_measurable_forestObs_popRun (Ω := ℝ) ((GoodForest.const L).merge _ _
-        (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top x
-    rw [ho, kLaw_forestObs hL hN, Measure.map_apply (hmeas _ _) hB]
-    rw [show popLaw N ((fun s => forestObs (popRun top t' L s)) ⁻¹' B) =
-      popLaw N {s | forestObs (popRun top t' L s) ∈ B} from rfl,
-      popLaw_setOf_popRun top t' h2 hN (fun M => forestObs M) hΦ hB]
-    refine lintegral_congr fun w => ?_
-    simp only [ψ]
-    split_ifs with hw
-    · congr 1
-      have hq : ∀ q ∈ range c, popLaw N {s | forestObs (popRun top (t' + w) (mergeLineages L
-          (pairAt L.length q).1 (pairAt L.length q).2 (t' + w)) s) ∈ B} =
-          kLaw N (t' + w) top (forestObs (mergeLineages L (pairAt L.length q).1
-            (pairAt L.length q).2 (t' + w))) B := by
-        intro q hq
-        have hp := pairAt_lt (Finset.mem_range.1 hq)
-        have hv := (lineageTaxa_mergeLineages_perm hp.1 hp.2 (t' + w)).nodup_iff.2 hL
-        rw [kLaw_forestObs hv (by rw [length_mergeLineages hp.1 hp.2]; omega),
-          Measure.map_apply (hmeas _ _) hB]
-        rfl
-      rw [Finset.sum_congr rfl hq]
-      exact sum_forestObs_mergeLineages hL (t' + w) (fun o' => kLaw N (t' + w) top o' B)
-    · exact sum_range_const_div hc0.ne' _
+  have hA : ∀ t', kLaw N t' top o B = ∫⁻ w, ψ (t' + w) ∂expMeasure (c : ℝ) := fun t' =>
+    kLaw_apply_eq_lintegral_rate hL hN h2 top t' hB
   have hK : ∀ w', ¬ (((t + w' : ℝ) : WithTop ℝ) < top) →
       kLaw N (t + w') top o B = B.indicator 1 o := by
     intro w' hw'
-    have := isProbabilityMeasure_expMeasure hcR
-    rw [hA, lintegral_congr_ae (g := fun _ => B.indicator 1 o) ?_, lintegral_const, measure_univ,
-      mul_one]
-    filter_upwards [ae_nonneg_expMeasure (c : ℝ)] with w'' hw''
-    simp only [ψ]
-    rw [ite_eq_right]
-    intro h
-    apply hw'
-    refine lt_of_le_of_lt ?_ h
-    exact WithTop.coe_le_coe.2 (by linarith)
+    rw [ho, kLaw_of_not_lt hL hN top hw', Measure.dirac_apply' _ hB]
   rw [hA t, hudson_lintegral_expMeasure_mix (φ := fun w => ψ (t + w)) hcR hlam
     (hψ.comp (measurable_const_add t))]
   refine lintegral_congr fun w => ?_

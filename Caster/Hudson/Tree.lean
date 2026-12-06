@@ -15,13 +15,13 @@ eventual forest of `j` has the law of the lineages leaving the root population (
 
 By induction on the clusters, as `Wastral.quartetForestLaw_eq`. The sources of distinct
 populations are independent, so the forest entering the population of `A` is the union of
-independent forests, one for each child (`pi_map_foldr_union`), whose laws agree by induction. In
+independent forests, one for each child (`pi_map_foldr`), whose laws agree by induction. In
 the population of `A`, the forest of `j` then evolves as Kingman's coalescent on its trees
 (`law_outPop`, `law_evObs`), as the forest of lineages does under the multispecies coalescent
 (`kLaw_forestObs`).
 
 The dependence on the sources (`leavingState_congr`), the independence of the children
-(`pi_map_foldr_union`) and the populations fed by independent populations
+(`pi_map_foldr`) and the populations fed by independent populations
 (`hudson_map_population`, `msc_map_population`) are adapted from
 `Wastral/Length/MSCTimes/Lineages.lean`, `Wastral/Length/MSCTimes/QuartetForests.lean` and
 `Wastral/Length/MSCTimes/Kingman.lean` of lean4-wastral (commit f3f51d3, Apache-2.0).
@@ -71,7 +71,7 @@ theorem leavingState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Fins
   rw [leavingState_eq, leavingState_eq, hent, h A hA subset_rfl]
 
 /-- The state entering the population of `A` does not depend on its sources. -/
-theorem enteringState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Finset X → ℕ → ℝ × ℝ}
+private theorem enteringState_congr (σ : SpeciesTree X) (r : ℕ → ℝ) {η η' : Finset X → ℕ → ℝ × ℝ}
     {A : Finset X} (h : ∀ C ∈ σ.clusters, C ⊂ A → η C = η' C) :
     enteringState (k := k) σ r η A = enteringState σ r η' A := by
   unfold enteringState
@@ -92,61 +92,66 @@ theorem hudson_measurable_union :
       ((measurable_fst.comp measurable_fst).prodMk (measurable_fst.comp measurable_snd))
   · exact (measurable_snd.comp measurable_fst).add (measurable_snd.comp measurable_snd)
 
-/-- The law of the union of independent forests with the laws `μs`. -/
-def unionLaw : List (Measure (ForestObs X)) → Measure (ForestObs X)
-  | [] => Measure.dirac ((∅, ∅), 0)
-  | μ :: μs => (μ.prod (unionLaw μs)).map fun p => p.1.union p.2
+/-- The law of the combination by `op` of independent variables with the laws `μs`, starting
+from `e`. -/
+def foldLaw {β : Type*} [MeasurableSpace β] (op : β → β → β) (e : β) :
+    List (Measure β) → Measure β
+  | [] => Measure.dirac e
+  | μ :: μs => (μ.prod (foldLaw op e μs)).map fun p => op p.1 p.2
 
-/-- A union of forests over a list of clusters depends only on the coordinates of the clusters
+/-- A combination over a list of clusters depends only on the coordinates of the clusters
 contained in those of the list. -/
-theorem hudson_foldr_congr {α : Finset X → Type*} (σ : SpeciesTree X)
-    (F : Finset X → (∀ i, α i) → ForestObs X) :
+private theorem hudson_foldr_congr {α : Finset X → Type*} {β : Type*} (σ : SpeciesTree X)
+    (op : β → β → β) (e : β) (F : Finset X → (∀ i, α i) → β) :
     ∀ l : List (Finset X),
       (∀ B ∈ l, ∀ x y, (∀ C ∈ σ.clusters, C ⊆ B → x C = y C) → F B x = F B y) →
       ∀ x y, (∀ C ∈ l.toFinset.biUnion fun B => σ.clusters.filter (· ⊆ B), x C = y C) →
-        l.foldr (fun B o => (F B x).union o) ((∅, ∅), 0) =
-          l.foldr (fun B o => (F B y).union o) ((∅, ∅), 0)
+        l.foldr (fun B o => op (F B x) o) e = l.foldr (fun B o => op (F B y) o) e
   | [], _, _, _, _ => rfl
   | B :: l, hdep, x, y, h => by
     simp only [List.foldr_cons]
     congr 1
     · exact hdep B List.mem_cons_self x y fun C hC hCB =>
         h C (Finset.mem_biUnion.2 ⟨B, by simp, Finset.mem_filter.2 ⟨hC, hCB⟩⟩)
-    · refine hudson_foldr_congr σ F l (fun B' hB' => hdep B' (List.mem_cons_of_mem _ hB')) x y
-        fun C hC => h C ?_
+    · refine hudson_foldr_congr σ op e F l (fun B' hB' => hdep B' (List.mem_cons_of_mem _ hB'))
+        x y fun C hC => h C ?_
       obtain ⟨B', hB', hC'⟩ := Finset.mem_biUnion.1 hC
       exact Finset.mem_biUnion.2 ⟨B', by simp [List.mem_toFinset.1 hB'], hC'⟩
 
-/-- A union of measurable forests over a list is measurable. -/
-theorem hudson_measurable_foldr {Ω : Type*} [MeasurableSpace Ω] (F : Finset X → Ω → ForestObs X) :
+/-- A combination by a measurable operation of measurable variables over a list is
+measurable. -/
+theorem hudson_measurable_foldr {Ω β : Type*} [MeasurableSpace Ω] [MeasurableSpace β]
+    {op : β → β → β} (hop : Measurable fun p : β × β => op p.1 p.2) (e : β)
+    (F : Finset X → Ω → β) :
     ∀ l : List (Finset X), (∀ B ∈ l, Measurable (F B)) →
-      Measurable fun x => l.foldr (fun B o => (F B x).union o) ((∅, ∅), 0)
+      Measurable fun x => l.foldr (fun B o => op (F B x) o) e
   | [], _ => measurable_const
   | B :: l, hm => by
     simp only [List.foldr_cons]
-    exact hudson_measurable_union.comp ((hm B List.mem_cons_self).prodMk
-      (hudson_measurable_foldr F l fun B' h => hm B' (List.mem_cons_of_mem _ h)))
+    exact hop.comp ((hm B List.mem_cons_self).prodMk
+      (hudson_measurable_foldr hop e F l fun B' h => hm B' (List.mem_cons_of_mem _ h)))
 
-/-- **Independent forests**: under a product measure, the union of forests that depend on
-disjoint sets of coordinates, one for each cluster of a list of disjoint clusters, has the law of
-the union of independent forests. -/
-theorem pi_map_foldr_union {α : Finset X → Type*} [∀ i, MeasurableSpace (α i)]
-    {ν : ∀ i, Measure (α i)} [∀ i, IsProbabilityMeasure (ν i)] (σ : SpeciesTree X)
-    (F : Finset X → (∀ i, α i) → ForestObs X) :
+/-- **Independent variables**: under a product measure, the combination by a measurable
+operation of variables that depend on disjoint sets of coordinates, one for each cluster of a list
+of disjoint clusters, has the law of the combination of independent variables. -/
+theorem pi_map_foldr {α : Finset X → Type*} [∀ i, MeasurableSpace (α i)] {β : Type*}
+    [MeasurableSpace β] {ν : ∀ i, Measure (α i)} [∀ i, IsProbabilityMeasure (ν i)]
+    (σ : SpeciesTree X) {op : β → β → β} (hop : Measurable fun p : β × β => op p.1 p.2) (e : β)
+    (F : Finset X → (∀ i, α i) → β) :
     ∀ l : List (Finset X), (∀ B ∈ l, B ∈ σ.clusters) → l.Pairwise (fun B C => Disjoint B C) →
       (∀ B ∈ l, Measurable (F B)) →
       (∀ B ∈ l, ∀ x y, (∀ C ∈ σ.clusters, C ⊆ B → x C = y C) → F B x = F B y) →
-      (Measure.pi ν).map (fun x => l.foldr (fun B o => (F B x).union o) ((∅, ∅), 0)) =
-        unionLaw (l.map fun B => (Measure.pi ν).map (F B))
+      (Measure.pi ν).map (fun x => l.foldr (fun B o => op (F B x) o) e) =
+        foldLaw op e (l.map fun B => (Measure.pi ν).map (F B))
   | [], _, _, _, _ => by
-    simp only [List.foldr_nil, List.map_nil, unionLaw]
+    simp only [List.foldr_nil, List.map_nil, foldLaw]
     rw [Measure.map_const, measure_univ, one_smul]
   | B :: l, hcl, hdisj, hm, hdep => by
     have hm' : ∀ B' ∈ l, Measurable (F B') := fun B' h => hm B' (List.mem_cons_of_mem _ h)
     have hdep' := fun B' h => hdep B' (List.mem_cons_of_mem _ h)
-    have ih := pi_map_foldr_union (ν := ν) σ F l (fun B' h => hcl B' (List.mem_cons_of_mem _ h))
-      (List.pairwise_cons.1 hdisj).2 hm' hdep'
-    have hG := hudson_measurable_foldr F l hm'
+    have ih := pi_map_foldr (ν := ν) σ hop e F l
+      (fun B' h => hcl B' (List.mem_cons_of_mem _ h)) (List.pairwise_cons.1 hdisj).2 hm' hdep'
+    have hG := hudson_measurable_foldr hop e F l hm'
     have hFB := hm B List.mem_cons_self
     have hST : Disjoint (σ.clusters.filter (· ⊆ B))
         (l.toFinset.biUnion fun B' => σ.clusters.filter (· ⊆ B')) := by
@@ -160,10 +165,10 @@ theorem pi_map_foldr_union {α : Finset X → Type*} [∀ i, MeasurableSpace (α
     have hind := indepFun_of_dependsOn (ν := ν) hFB hG hST
       (fun x y h => hdep B List.mem_cons_self x y fun C hC hCB =>
         h C (Finset.mem_filter.2 ⟨hC, hCB⟩))
-      (hudson_foldr_congr σ F l hdep')
-    simp only [List.foldr_cons, List.map_cons, unionLaw]
+      (hudson_foldr_congr σ op e F l hdep')
+    simp only [List.foldr_cons, List.map_cons, foldLaw]
     rw [← ih, ← (indepFun_iff_map_prod_eq_prod_map_map hFB.aemeasurable hG.aemeasurable).1 hind,
-      Measure.map_map hudson_measurable_union (hFB.prodMk hG)]
+      Measure.map_map hop (hFB.prodMk hG)]
     rfl
 
 /-! ### One population -/
@@ -174,6 +179,39 @@ theorem hudson_forestObs_flatMap {α : Type*} (l : List α) (f : α → List (Ti
   induction l with
   | nil => exact forestObs_nil
   | cons a l ih => rw [List.flatMap_cons, forestObs_append, ih, List.foldr_cons]
+
+/-- **The sources of a population are independent of the state entering it**: the law of a
+variable `Φ` of the state entering the population of `A` and of the sources of that population is
+the mixture over the entering state of the laws of `Φ` under fresh sources. -/
+theorem hudson_map_population_apply (σ : SpeciesTree X) (r : ℕ → ℝ) (A : Finset X) (t : ℝ)
+    {β : Type*} [MeasurableSpace β] (Φ : State X k × ℝ → (ℕ → ℝ × ℝ) → β)
+    (hΦm : Measurable fun q : (ℕ → ℝ × ℝ) × (Finset X → ℕ → ℝ × ℝ) =>
+      Φ (enteringState (k := k) σ r q.2 A, t) q.1)
+    {B : Set β} (hB : MeasurableSet B) :
+    (hudsonLaw X).map (fun η => Φ (enteringState (k := k) σ r η A, t) (η A)) B =
+      ∫⁻ η, popSourceLaw {ω | Φ (enteringState (k := k) σ r η A, t) ω ∈ B} ∂hudsonLaw X := by
+  have hLm : Measurable fun η : Finset X → ℕ → ℝ × ℝ =>
+      Φ (enteringState (k := k) σ r η A, t) (η A) :=
+    have hf : Measurable fun η : Finset X → ℕ → ℝ × ℝ => (η A, η) :=
+      (measurable_pi_apply A).prodMk measurable_id
+    hΦm.comp hf
+  rw [Measure.map_apply hLm hB]
+  have key := measure_setOf_eq_lintegral_of_indepFun' (μ := hudsonLaw X)
+    (Z := fun η => η A) (W := fun η => Function.update η A (fun _ => (0, 0)))
+    (measurable_pi_apply A) measurable_update_left
+    (by unfold hudsonLaw; exact indepFun_eval_update A _)
+    (Ψ := fun q => Φ (enteringState (k := k) σ r q.2 A, t) q.1) hΦm
+    (fun z η => by
+      simp only
+      rw [enteringState_congr σ r fun C _ hCA =>
+        Function.update_of_ne (ne_of_lt hCA) _ _]) hB
+  simp only at key
+  rw [show (fun η : Finset X → ℕ → ℝ × ℝ => Φ (enteringState (k := k) σ r η A, t) (η A)) ⁻¹' B =
+    {η | Φ (enteringState (k := k) σ r η A, t) (η A) ∈ B} from rfl, key]
+  have hmap : (hudsonLaw X).map (fun η => η A) = popSourceLaw := by
+    unfold hudsonLaw
+    exact (measurePreserving_eval (fun _ : Finset X => popSourceLaw) A).map_eq
+  rw [hmap]
 
 /-- **A population of the coalescent with recombination, fed by independent populations**: when
 the forest `Φ` of the site `j` leaving the population of `A`, from a state entering it, has the law
@@ -194,32 +232,11 @@ theorem hudson_map_population [Nonempty X] (σ : SpeciesTree X) (r : ℕ → ℝ
       forestObs ((enteringState (k := k) σ r η A).forest j) :=
     GoodForest.measurable_forestObs
       ((goodState_enteringState_leavingState σ r x _ rfl).1.forest x j)
-  have hLm : Measurable fun η : Finset X → ℕ → ℝ × ℝ =>
-      Φ (enteringState (k := k) σ r η A, t) (η A) :=
-    have hf : Measurable fun η : Finset X → ℕ → ℝ × ℝ => (η A, η) :=
-      (measurable_pi_apply A).prodMk measurable_id
-    hΦm.comp hf
   ext B hB
   have hk : Measurable fun o : ForestObs X => kLaw (Fintype.card X) t top o B :=
     (Measure.measurable_coe hB).comp (measurable_kLaw _ _ _)
-  rw [Measure.map_apply hLm hB, Measure.bind_apply hB (measurable_kLaw _ _ _).aemeasurable,
-    lintegral_map hk hEm]
-  have key := measure_setOf_eq_lintegral_of_indepFun' (μ := hudsonLaw X)
-    (Z := fun η => η A) (W := fun η => Function.update η A (fun _ => (0, 0)))
-    (measurable_pi_apply A) measurable_update_left
-    (by unfold hudsonLaw; exact indepFun_eval_update A _)
-    (Ψ := fun q => Φ (enteringState (k := k) σ r q.2 A, t) q.1) hΦm
-    (fun z η => by
-      simp only
-      rw [enteringState_congr σ r fun C _ hCA =>
-        Function.update_of_ne (ne_of_lt hCA) _ _]) hB
-  simp only at key
-  rw [show (fun η : Finset X → ℕ → ℝ × ℝ => Φ (enteringState (k := k) σ r η A, t) (η A)) ⁻¹' B =
-    {η | Φ (enteringState (k := k) σ r η A, t) (η A) ∈ B} from rfl, key]
-  have hmap : (hudsonLaw X).map (fun η => η A) = popSourceLaw := by
-    unfold hudsonLaw
-    exact (measurePreserving_eval (fun _ : Finset X => popSourceLaw) A).map_eq
-  rw [hmap]
+  rw [hudson_map_population_apply σ r A t Φ hΦm hB,
+    Measure.bind_apply hB (measurable_kLaw _ _ _).aemeasurable, lintegral_map hk hEm]
   exact lintegral_congr fun η => hlaw η B hB
 
 /-- **A population of the multispecies coalescent, fed by independent populations**: the forest
@@ -305,7 +322,7 @@ theorem hudson_pairwise_children {A : Finset X} :
 
 /-- **The forests entering a population agree in law** when the forests leaving its children
 do. -/
-theorem map_entering_eq (r : ℕ → ℝ) (j : Fin k) {A : Finset X} (hA : A ∈ σ.clusters)
+private theorem map_entering_eq (r : ℕ → ℝ) (j : Fin k) {A : Finset X} (hA : A ∈ σ.clusters)
     (hIH : ∀ B ∈ childClusters σ.clusters A,
       (hudsonLaw X).map (fun η => forestObs ((leavingState (k := k) σ r η B).forest j)) =
         (Measure.pi fun _ : Finset X => popLaw (Fintype.card X)).map
@@ -340,14 +357,16 @@ theorem map_entering_eq (r : ℕ → ℝ) (j : Fin k) {A : Finset X} (hA : A ∈
     funext η
     rw [enteringLineages, forestObs_append, hudson_forestObs_flatMap]
     rfl
-  rw [eH, eM, ← Measure.map_map hU (hudson_measurable_foldr FH l hFH),
-    ← Measure.map_map hU (hudson_measurable_foldr FM l hFM)]
+  rw [eH, eM, ← Measure.map_map hU (hudson_measurable_foldr hudson_measurable_union _ FH l hFH),
+    ← Measure.map_map hU (hudson_measurable_foldr hudson_measurable_union _ FM l hFM)]
   congr 1
-  have h1 := pi_map_foldr_union (ν := fun _ : Finset X => popSourceLaw) σ FH l hcl
+  have h1 := pi_map_foldr (ν := fun _ : Finset X => popSourceLaw) σ hudson_measurable_union
+    ((∅, ∅), 0) FH l hcl
     (hudson_pairwise_children σ) hFH fun B hB η η' h => by
       simp only [FH]
       rw [(leavingState_congr σ r _ rfl (hcl B hB) h).2]
-  have h2 := pi_map_foldr_union (ν := fun _ : Finset X => popLaw N) σ FM l hcl
+  have h2 := pi_map_foldr (ν := fun _ : Finset X => popLaw N) σ hudson_measurable_union
+    ((∅, ∅), 0) FM l hcl
     (hudson_pairwise_children σ) hFM fun B hB η η' h => by
       simp only [FM]
       rw [(mscLineages_congr σ (ω := ofPopSources η) (ω' := ofPopSources η') _ rfl (hcl B hB)
