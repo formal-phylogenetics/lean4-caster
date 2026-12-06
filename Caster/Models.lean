@@ -150,8 +150,10 @@ private theorem withDiagonal_relabel {σ : Nucleotide → Nucleotide} (hσ : Fun
     rw [this]
   · rw [withDiagonal_of_ne _ hxy, withDiagonal_of_ne _ (hσ.injective.ne hxy)]
 
+/-- Exchanging `G` and `T` twice is the identity. -/
 private theorem swapGT_involutive : Function.Involutive swapGT := fun x => by cases x <;> rfl
 
+/-- Exchanging `G` and `C` twice is the identity. -/
 private theorem swapGC_involutive : Function.Involutive swapGC := fun x => by cases x <;> rfl
 
 /-- Relabelling the states of a positive distribution by an involution gives a positive
@@ -160,9 +162,11 @@ private theorem isPosDistribution_comp {σ : Nucleotide → Nucleotide} (hσ : F
     {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : IsPosDistribution (π ∘ σ) :=
   ⟨fun x => hπ.1 (σ x), (Equiv.sum_comp (hσ.toPerm σ) π).trans hπ.2⟩
 
+/-- The purines of a positive distribution have positive frequency. -/
 private theorem piR_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piR π :=
   add_pos (hπ.1 A) (hπ.1 G)
 
+/-- The pyrimidines of a positive distribution have positive frequency. -/
 private theorem piY_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piY π :=
   add_pos (hπ.1 C) (hπ.1 T)
 
@@ -175,12 +179,18 @@ private theorem lm1Rate_relabel {σ : Nucleotide → Nucleotide} (hσ : Function
   funext x y
   exact withDiagonal_relabel hσ _ x y
 
+/-- LM2 is the matrix with the off-diagonal rates of LM1 relabelled by the exchange of `G` and
+`T`. -/
 private theorem lm2Rate_eq (π : Nucleotide → ℝ) (α β γ δ : ℝ) :
-    lm2Rate π α β γ δ = withDiagonal (fun x y => lm1Off (π ∘ swapGT) α β γ δ (swapGT x) (swapGT y)) :=
+    lm2Rate π α β γ δ =
+      withDiagonal (fun x y => lm1Off (π ∘ swapGT) α β γ δ (swapGT x) (swapGT y)) :=
   lm1Rate_relabel swapGT_involutive π α β γ δ
 
+/-- LM3 is the matrix with the off-diagonal rates of LM1 relabelled by the exchange of `G` and
+`C`. -/
 private theorem lm3Rate_eq (π : Nucleotide → ℝ) (α β γ δ : ℝ) :
-    lm3Rate π α β γ δ = withDiagonal (fun x y => lm1Off (π ∘ swapGC) α β γ δ (swapGC x) (swapGC y)) :=
+    lm3Rate π α β γ δ =
+      withDiagonal (fun x y => lm1Off (π ∘ swapGC) α β γ δ (swapGC x) (swapGC y)) :=
   lm1Rate_relabel swapGC_involutive π α β γ δ
 
 /-- **Remark 1** (`rem1`). When `β = 0`, LM1 reduces to TN93. -/
@@ -340,10 +350,12 @@ private def lm1Exch (π : Nucleotide → ℝ) (α β γ δ : ℝ) : Nucleotide �
   | G, T | T, G => α - β - lmOmega π * β
   | _, _ => 1
 
+/-- The exchangeabilities of LM1 are symmetric. -/
 private theorem lm1Exch_symm (π : Nucleotide → ℝ) (α β γ δ : ℝ) (x y : Nucleotide) :
     lm1Exch π α β γ δ x y = lm1Exch π α β γ δ y x := by
   cases x <;> cases y <;> rfl
 
+/-- Off the diagonal, the rates of LM1 are `q_xy = π_y s_xy`. -/
 private theorem lm1Off_eq {π : Nucleotide → ℝ} {α β γ δ : ℝ} {x y : Nucleotide} (h : x ≠ y) :
     lm1Off π α β γ δ x y = π y * lm1Exch π α β γ δ x y := by
   cases x <;> cases y <;> first | rfl | exact absurd rfl h
@@ -359,9 +371,11 @@ private theorem lm1Exch_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : I
 private theorem isPosDistribution_uniformFreq : IsPosDistribution uniformFreq :=
   ⟨fun _ => by norm_num [uniformFreq], by rw [sum_nucleotide]; norm_num [uniformFreq]⟩
 
+/-- With equal frequencies, `Ω = 0`. -/
 private theorem lmOmega_uniformFreq : lmOmega uniformFreq = 0 := by
   simp [lmOmega, uniformFreq]
 
+/-- With equal frequencies, `Φ = 0`. -/
 private theorem lmPhi_uniformFreq : lmPhi uniformFreq = 0 := by
   simp [lmPhi, uniformFreq]
 
@@ -552,8 +566,7 @@ private theorem f84_smul_isTN93 {π : Nucleotide → ℝ} {κ μ : ℝ} (hπ : I
 theorem isTN93_of_isF84 {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
     (h : IsF84 π Q) : IsTN93 π Q := by
   obtain ⟨hπ, κ, μ, hκ, hμ, rfl⟩ := h
-  rw [← Nat.cast_smul_eq_nsmul ℝ]
-  exact f84_smul_isTN93 hπ hκ (Nat.cast_pos.2 hμ)
+  exact f84_smul_isTN93 hπ hκ hμ
 
 /-- With equal frequencies and `κ = 0`, the normalization of F84 is `λ = 4/3` and F84 is JC69:
 off-diagonal rates `λ / 4 = 1/3`, diagonal `-3 λ / 4 = -1`. -/

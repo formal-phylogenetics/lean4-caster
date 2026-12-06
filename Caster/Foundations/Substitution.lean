@@ -169,7 +169,7 @@ def gtrRate (π : Nucleotide → ℝ) (s : Nucleotide → Nucleotide → ℝ) :
 def IsPosDistribution (π : Nucleotide → ℝ) : Prop := (∀ x, 0 < π x) ∧ ∑ x, π x = 1
 
 /-- `Q` is a JC69 rate matrix up to its overall rate. -/
-def IsJC69 (Q : Matrix Nucleotide Nucleotide ℝ) : Prop := ∃ μ, 0 < μ ∧ Q = μ • jc69Rate
+def IsJC69 (Q : Matrix Nucleotide Nucleotide ℝ) : Prop := ∃ μ : ℝ, 0 < μ ∧ Q = μ • jc69Rate
 
 /-- `Q` is an F81 rate matrix with frequencies `π`. -/
 def IsF81 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Prop :=
@@ -177,7 +177,7 @@ def IsF81 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Pro
 
 /-- `Q` is an F84 rate matrix with frequencies `π`, up to its overall rate. -/
 def IsF84 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Prop :=
-  IsPosDistribution π ∧ ∃ κ μ, 0 ≤ κ ∧ 0 < μ ∧ Q = μ • f84Rate π κ
+  IsPosDistribution π ∧ ∃ κ μ : ℝ, 0 ≤ κ ∧ 0 < μ ∧ Q = μ • f84Rate π κ
 
 /-- `Q` is a TN93 rate matrix with frequencies `π`. -/
 def IsTN93 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Prop :=
