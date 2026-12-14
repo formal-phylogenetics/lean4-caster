@@ -13,26 +13,26 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "3fcabfd7d191990dda268b0b3968d945b65eb59a"
+rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
 
 # The hub of this paper: Species tree estimation.
 [[require]]
 name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
-rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
+rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
 
 # wASTRAL (Zhang, Mirarab 2022), which this paper builds on.
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "f3f51d358c25d9c38dd13174068099213f166707"
+rev = "eb12949c1f174c014cdd202946d471529670bd20"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on: the four-taxon theorem of the
 # multispecies coalescent.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "c11115348625d6d5ef6ddac4ccaf24526cc93424"
+rev = "453397afa0eefdaa97c90135fdc6456ec14335ce"
 
 [[require]]
 name = "mathlib"
