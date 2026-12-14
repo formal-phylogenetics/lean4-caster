@@ -25,7 +25,7 @@ rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "d8d53f926d27df0494ca3233de0b6a8f44719bd0"
+rev = "82b30f367cc800fb1da1eca1e2d9b3d14f51247b"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on: the four-taxon theorem of the
 # multispecies coalescent.
