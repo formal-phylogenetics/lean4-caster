@@ -72,81 +72,31 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 omit [Fintype X] in
 /-- A rooted binary tree on `C` has, for every set `T` of at least two of its species, a cluster
 meeting `T` in exactly two species. -/
+@[deprecated "use `Phylogenetics.IsBinaryClusterTree.exists_card_inter_eq_two`"
+  (since := "2026-12-14")]
 theorem cons_exists_card_inter_eq_two {𝒞 : Finset (Finset X)} {C : Finset X}
     {R : Finset (Finset X)} (h : IsBinaryClusterTree 𝒞 C R) :
-    ∀ T ⊆ C, 2 ≤ T.card → ∃ D ∈ R, (D ∩ T).card = 2 := by
-  induction h with
-  | leaf x =>
-    intro T hT h2
-    have := card_le_card hT
-    rw [card_singleton] at this
-    omega
-  | @node A B RA RB _ _ hAB hRA hRB ihA ihB =>
-    intro T hT h2
-    by_cases hA : 2 ≤ (T ∩ A).card
-    · obtain ⟨D, hD, hD2⟩ := ihA (T ∩ A) inter_subset_right hA
-      refine ⟨D, mem_insert_of_mem (mem_union_left _ hD), ?_⟩
-      rwa [← inter_assoc, inter_eq_left.2 (inter_subset_left.trans (hRA.subset D hD))] at hD2
-    · by_cases hB : 2 ≤ (T ∩ B).card
-      · obtain ⟨D, hD, hD2⟩ := ihB (T ∩ B) inter_subset_right hB
-        refine ⟨D, mem_insert_of_mem (mem_union_right _ hD), ?_⟩
-        rwa [← inter_assoc, inter_eq_left.2 (inter_subset_left.trans (hRB.subset D hD))] at hD2
-      · refine ⟨A ∪ B, mem_insert_self _ _, ?_⟩
-        rw [inter_eq_right.2 hT]
-        have hT' : T = (T ∩ A) ∪ (T ∩ B) := by
-          rw [← inter_union_distrib_left, inter_eq_left.2 hT]
-        have hc := card_union_le (T ∩ A) (T ∩ B)
-        rw [← hT'] at hc
-        omega
+    ∀ T ⊆ C, 2 ≤ T.card → ∃ D ∈ R, (D ∩ T).card = 2 :=
+  fun _ hT h2 => h.exists_card_inter_eq_two hT h2
 
 /-- A rooted binary tree on `C` displays a quartet tree on every set of four of its species. -/
-theorem cons_exists_displays {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)}
-    (h : IsBinaryClusterTree 𝒞 C R) {Q : Finset X} (hQ : Q ⊆ C) (hQ4 : Q.card = 4) :
-    ∃ s ∈ treesOn Q, Displays R s := by
-  obtain ⟨D, hD, hD2⟩ := cons_exists_card_inter_eq_two h Q hQ (by omega)
-  refine ⟨quartetOfCherry Q (D ∩ Q) hQ4 inter_subset_right hD2, ?_, D, hD, ?_⟩
-  · rw [mem_treesOn, quartetOfCherry_taxa]
-  · rw [quartetOfCherry_taxa, quartetOfCherry_val]
-    exact mem_insert_self _ _
+@[deprecated (since := "2026-12-14")] alias cons_exists_displays :=
+  Phylogenetics.IsBinaryClusterTree.exists_displays
 
-omit [Fintype X] in
 /-- A laminar family of clusters displays at most one quartet tree on each set of four
 species. -/
-theorem cons_displays_unique {R : Finset (Finset X)}
-    (hR : ∀ U ∈ R, ∀ V ∈ R, U ⊆ V ∨ V ⊆ U ∨ Disjoint U V) {s s' : QuartetTree X}
-    (hs : Displays R s) (hs' : Displays R s') (h : s.taxa = s'.taxa) : s = s' := by
-  obtain ⟨A, hA, hAs⟩ := hs
-  obtain ⟨A', hA', hAs'⟩ := hs'
-  rw [← h] at hAs'
-  have hc := s.card_of_mem hAs
-  have hc' := s'.card_of_mem hAs'
-  have hq := s.card_taxa
-  rcases hR A hA A' hA' with hsub | hsub | hdis
-  · have : A ∩ s.taxa = A' ∩ s.taxa :=
-      eq_of_subset_of_card_le (inter_subset_inter_right hsub) (by omega)
-    exact QuartetTree.eq_of_taxa_eq_of_mem h hAs (this ▸ hAs')
-  · have : A' ∩ s.taxa = A ∩ s.taxa :=
-      eq_of_subset_of_card_le (inter_subset_inter_right hsub) (by omega)
-    exact QuartetTree.eq_of_taxa_eq_of_mem h (this ▸ hAs) hAs'
-  · have hsd := s.sdiff_mem hAs
-    have : A' ∩ s.taxa = s.taxa \ (A ∩ s.taxa) := by
-      refine eq_of_subset_of_card_le (fun x hx => ?_) ?_
-      · rw [Finset.mem_sdiff]
-        exact ⟨(mem_inter.1 hx).2, fun hx' =>
-          disjoint_left.1 hdis (mem_inter.1 hx').1 (mem_inter.1 hx).1⟩
-      · rw [card_sdiff_of_subset inter_subset_right]
-        omega
-    exact QuartetTree.eq_of_taxa_eq_of_mem h hsd (this ▸ hAs')
+@[deprecated (since := "2026-12-14")] alias cons_displays_unique :=
+  Phylogenetics.displays_eq_of_nested_or_disjoint
 
 /-- **A rooted binary tree on `L` displays exactly one quartet tree on each set of four of its
 species** (`eq:1`). -/
 theorem cons_existsUnique_displays {𝒞 : Finset (Finset X)} {L : Finset X}
     {R : Finset (Finset X)} (h : IsBinaryClusterTree 𝒞 L R) {Q : Finset X} (hQ : Q ⊆ L)
     (hQ4 : Q.card = 4) : ∃! s, s ∈ treesOn Q ∧ Displays R s := by
-  obtain ⟨s, hs, hD⟩ := cons_exists_displays h hQ hQ4
+  obtain ⟨s, hs, hD⟩ := h.exists_displays hQ hQ4
   refine ⟨s, ⟨hs, hD⟩, fun s' ⟨hs', hD'⟩ => ?_⟩
   rw [mem_treesOn] at hs hs'
-  exact cons_displays_unique h.laminar hD' hD (hs'.trans hs.symm)
+  exact Phylogenetics.displays_eq_of_nested_or_disjoint h.laminar hD' hD (hs'.trans hs.symm)
 
 /-! ### The expected difference of the scores -/
 
@@ -196,15 +146,15 @@ theorem cons_quartetSupport_lt {𝒞 : Finset (Finset X)} {L : Finset X}
   obtain ⟨q, hqL, hq⟩ := hdiff
   refine Finset.sum_lt_sum (fun Q _ => ?_) ⟨q.taxa, mem_univ _, ?_⟩
   · by_cases hQ : Q ⊆ L ∧ Q.card = 4
-    · obtain ⟨r, hr, hDr⟩ := cons_exists_displays hR hQ.1 hQ.2
-      obtain ⟨t, ht, hDt⟩ := cons_exists_displays hS hQ.1 hQ.2
+    · obtain ⟨r, hr, hDr⟩ := hR.exists_displays hQ.1 hQ.2
+      obtain ⟨t, ht, hDt⟩ := hS.exists_displays hQ.1 hQ.2
       rw [hval R hR Q hQ.1 r hr hDr, hval S hS Q hQ.1 t ht hDt]
       rcases hle Q hQ.1 r hr hDr t ht hDt with h' | h'
       · rw [h']
       · exact h'.le
     · rw [hzero R Q hQ, hzero S Q hQ]
-  · obtain ⟨r, hr, hDr⟩ := cons_exists_displays hR hqL q.card_taxa
-    obtain ⟨t, ht, hDt⟩ := cons_exists_displays hS hqL q.card_taxa
+  · obtain ⟨r, hr, hDr⟩ := hR.exists_displays hqL q.card_taxa
+    obtain ⟨t, ht, hDt⟩ := hS.exists_displays hqL q.card_taxa
     rw [hval R hR _ hqL r hr hDr, hval S hS _ hqL t ht hDt]
     rcases hle _ hqL r hr hDr t ht hDt with h' | h'
     · exfalso

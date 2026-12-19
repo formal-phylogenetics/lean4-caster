@@ -396,7 +396,6 @@ import all Wastral.External.BerryEsseen.Leaves
 import all Wastral.External.BerryEsseen.Statement
 import all Wastral.External.BerryEsseen.Uniform
 import all Wastral.External.Degnan2013.FourTaxa
-import all Wastral.External.Mirarab2014.NPHard
 import all Wastral.Length.Coalescent
 import all Wastral.Length.Densities
 import all Wastral.Length.Evaluation
@@ -507,7 +506,7 @@ meta def externalResults : List (String × Name) :=
 /-- The claims of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
   [("eq:1", ``Caster.eq1),
-   ("eq:1, unique", ``Caster.existsUnique_displays),
+   ("eq:1, unique", ``Phylogenetics.IsBinaryTree.existsUnique_displays),
    ("main:jc69-informative", ``Caster.jcWeight_informative),
    ("main:f84-signs", ``Caster.f84Weight_signs),
    ("fig1c:example", ``Caster.fig1c),

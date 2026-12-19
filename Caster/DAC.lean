@@ -311,7 +311,7 @@ private theorem dac_thm1 (hS : IsBinaryTree Sstar)
   have hRu : ∀ s s', Displays R s → Displays R s' → s.taxa = s'.taxa → s = s' :=
     fun _ _ h h' e => Phylogenetics.displays_eq_of_nested_or_disjoint hR.laminar h h' e
   exact (quartetSupport_restrictWeight_lt
-    (fun q hq h4 => exists_displays_of_isBinaryClusterTree hR hq h4) hRu
+    (fun q hq h4 => hR.exists_displays hq h4) hRu
     (fun q _ h4 => hS.exists_displays h4)
     (fun s s' h h' e => hS.isUnrootedTree.displays_unique h h' e)
     (fun s _ hs r hr => h6 s hs r hr)).2 (exists_of_not_agrees hS hRu hn)
@@ -334,7 +334,7 @@ private theorem dac_placement_spec {L : Finset X} {S O e : Finset (Finset X)} {a
   obtain ⟨U, hU, rfl⟩ := mem_image.1 hmem
   have hY : L ∪ {a} = insert a L := union_singleton a L
   have hbin : IsBinaryClusterTree univ (L ∪ {a}) (place R U a) :=
-    hY ▸ isBinaryClusterTree_place_insert hR hU ha
+    hY ▸ hR.place ha hU
   refine ⟨ha, R, U, hR, hRS, hU, rfl, by rw [he, attachNode_place_of_mem hR hU ha], hbin, ?_⟩
   by_contra hnot
   obtain ⟨U', hU'R, hU'⟩ := exists_place_agrees hS hR ha hRS
@@ -626,7 +626,7 @@ private theorem dac_root_placement {LS : Finset X} {R : Finset (Finset X)}
       IsBinaryClusterTree univ (LS ∪ {a}) (place R LS a) ∧
       childClusters (place R LS a) (LS ∪ {a}) = {LS, {a}} := by
   have hb : IsBinaryClusterTree univ (LS ∪ {a}) (place R LS a) :=
-    union_singleton a LS ▸ isBinaryClusterTree_place_insert hR hR.self_mem ha
+    union_singleton a LS ▸ hR.place ha hR.self_mem
   obtain ⟨v, hv⟩ := isTableTree_of_mem_placements hR ha
     (W := casterTable (fun _ : Fin 1 => jcWeight) (dacConst X) R LS a)
     (fun t ht => (search_casterTable_isSome t).2 ht) (mem_image_of_mem _ hR.self_mem)

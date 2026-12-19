@@ -441,7 +441,7 @@ private theorem om_run₁ : ∃ R, IsGreedyRun (fun _ : Fin 4 => jcWeight) omM [
   have h₁ := IsGreedyRun.step h₀ ha₁ hR₀ (fun _ _ => Iff.rfl) ⟨2, by decide, by decide⟩ hO₁
   have hR₁ : IsBinaryClusterTree univ ({0, 1, 2} ∪ {3}) O₁ := by
     rw [e₁, union_singleton]
-    exact isBinaryClusterTree_place_insert hR₀ (by decide) ha₁
+    exact hR₀.place ha₁ (by decide)
   have ha₂ : (4 : Fin 5) ∉ ({0, 1, 2} ∪ {3} : Finset (Fin 5)) := by decide
   obtain ⟨O₂, hO₂⟩ := search_exists_traceback (fun _ : Fin 4 => jcWeight) omM hR₁ ha₂
   have e₂ : O₂ = place O₁ {0} 4 :=
@@ -467,7 +467,7 @@ private theorem om_run₂ : ∃ R, IsGreedyRun (fun _ : Fin 4 => jcWeight) omM [
   have h₁ := IsGreedyRun.step h₀ ha₁ hR₀ (fun _ _ => Iff.rfl) ⟨3, by decide, by decide⟩ hO₁
   have hR₁ : IsBinaryClusterTree univ ({4, 3, 2} ∪ {1}) O₁ := by
     rw [e₁, union_singleton]
-    exact isBinaryClusterTree_place_insert hR₀ (by decide) ha₁
+    exact hR₀.place ha₁ (by decide)
   have ha₂ : (0 : Fin 5) ∉ ({4, 3, 2} ∪ {1} : Finset (Fin 5)) := by decide
   obtain ⟨O₂, hO₂⟩ := search_exists_traceback (fun _ : Fin 4 => jcWeight) omM hR₁ ha₂
   have e₂ : O₂ = place O₁ {1} 0 :=
@@ -521,7 +521,7 @@ theorem search_isGreedyRun_agrees {ι : Type*} [Fintype ι] {w : ι → α → �
     obtain ⟨U, hUR, hU⟩ := exists_place_agrees hS hR' ha hR'S
     obtain ⟨U', hU'R, rfl⟩ := mem_image.1 hmem
     have hbin : IsBinaryClusterTree univ (LS ∪ {a}) (place R' U' a) :=
-      hY ▸ isBinaryClusterTree_place_insert hR' hU'R ha
+      hY ▸ hR'.place ha hU'R
     refine ⟨hbin, ?_⟩
     by_contra hnot
     have hlt := hthm1 _ _ _ hbin (hY ▸ hU) hnot
@@ -578,9 +578,8 @@ theorem search_eq_of_thm1 {ι : Type*} [Fintype ι] {w : ι → α → α → α
   linarith
 
 /-- The unrooted tree of a binary species tree is a binary tree. -/
-theorem search_isBinaryTree_unroot {σ : SpeciesTree X} (hσ : σ.IsBinary) :
-    IsBinaryTree (unroot σ.clusters) :=
-  ⟨σ.clusters, σ.isHierarchy, rfl, σ.isBinary_iff_card_childClusters.1 hσ⟩
+@[deprecated (since := "2026-12-14")] alias search_isBinaryTree_unroot :=
+  Phylogenetics.SpeciesTree.isBinaryTree_unroot
 
 /-- **Theorem 1 on every set of species** (`thm1`, `consistent_of_quartetGaps`). Let the units
 of data be independent with law `μ`, unit `e` weighting the quartet tree `q` by `w e q`,
@@ -664,7 +663,7 @@ theorem theorem2_site {σ : SpeciesTree X} (hσ : σ.IsBinary)
   have hb : ∀ (e : (MSCSources X × Ω') × (X → Nucleotide)) q,
       |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 2 := fun e q =>
     abs_quartetWeight_le (by norm_num) (abs_siteWeight_le (hs.caster _)) q e.2
-  have hS := search_isBinaryTree_unroot hσ
+  have hS := Phylogenetics.SpeciesTree.isBinaryTree_unroot hσ
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (search_tendsto_thm1 hm hb hS fun q hq r hr => premise3_site hσ hρ hs hq hr)
     tendsto_const_nhds (fun k => measure_mono fun g hg => ?_) fun k => prob_le_one
@@ -696,7 +695,7 @@ theorem theorem2_pair {σ : SpeciesTree X} (hσ : σ.IsBinary)
   have hb : ∀ (e : (MSCSources X × Ω') × (X → Nucleotide × Nucleotide)) q,
       |quartetWeight (s e.1.2).w q e.2| ≤ Fintype.card (X × X × X × X) * 2 := fun e q =>
     abs_quartetWeight_le (by norm_num) (abs_pairWeight_le (hs.caster _)) q e.2
-  have hS := search_isBinaryTree_unroot hσ
+  have hS := Phylogenetics.SpeciesTree.isBinaryTree_unroot hσ
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le
     (search_tendsto_thm1 hm hb hS fun q hq r hr => premise3_pair hσ hρ hs hq hr)
     tendsto_const_nhds (fun k => measure_mono fun g hg => ?_) fun k => prob_le_one

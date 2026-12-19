@@ -84,7 +84,7 @@ theorem sum_treesOn_displays {T : Finset (Finset X)} (hT : IsBinaryTree T) (w : 
     ∑ s ∈ treesOn q, (if Displays T s then w s else 0) = w s₀ := by
   have hq : q.card = 4 := hs₀ ▸ s₀.card_taxa
   have hmem : s₀ ∈ treesOn q := mem_filter.2 ⟨mem_univ _, hs₀⟩
-  obtain ⟨t, -, ht⟩ := existsUnique_displays hT hq
+  obtain ⟨t, -, ht⟩ := hT.existsUnique_displays hq
   rw [sum_eq_single_of_mem s₀ hmem fun s hs hne => ?_, ite_eq_left hd]
   rw [ite_eq_right]
   intro hds

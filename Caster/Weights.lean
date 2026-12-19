@@ -3,7 +3,8 @@ module
 public import Caster.Models
 public import Phylogenetics.Models.SiteLaw
 public import Phylogenetics.Tree.Defs
-import Phylogenetics.Tree.Splits
+public import Phylogenetics.Tree.Splits
+import Phylogenetics.ForMathlib.Data.Finset.Basic
 
 /-!
 # CASTER's weights and its objective
@@ -291,12 +292,6 @@ def quartetWeight (w : α → α → α → α → ℝ) (s : QuartetTree X) (m :
         abcd.2.2.1 ≠ abcd.2.2.2 ∧ ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2})
     then w (m abcd.1) (m abcd.2.1) (m abcd.2.2.1) (m abcd.2.2.2) else 0
 
-omit [Fintype X] in
-/-- Two pairs are equal exactly when their elements agree in some order. -/
-private theorem weights_pair_eq_pair {x y u v : X} :
-    ({x, y} : Finset X) = {u, v} ↔ (x = u ∧ y = v) ∨ (x = v ∧ y = u) := by
-  rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
-
 /-- For a symmetric weight, the weight of the quartet tree `ab|cd` is
 `w (m a) (m b) (m c) (m d)`. -/
 theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSymmetric w) {s : QuartetTree X}
@@ -308,7 +303,7 @@ theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSy
     List.nodup_nil, and_true] at hne
   obtain ⟨⟨hab', hac, had⟩, ⟨hbc, hbd⟩, hcd'⟩ := hne
   have hpair : ({a, b} : Finset X) ≠ {c, d} := by
-    rw [Ne, weights_pair_eq_pair]; tauto
+    rw [Ne, Finset.pair_eq_pair_iff]; tauto
   have hs : s.val = {{a, b}, {c, d}} := by
     symm
     apply eq_of_subset_of_card_le
@@ -320,7 +315,7 @@ theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSy
   have hmem : ∀ x y : X, ({x, y} : Finset X) ∈ s.val ↔
       ((x = a ∧ y = b) ∨ (x = b ∧ y = a)) ∨ ((x = c ∧ y = d) ∨ (x = d ∧ y = c)) := by
     intro x y
-    rw [hs, mem_insert, mem_singleton, weights_pair_eq_pair, weights_pair_eq_pair]
+    rw [hs, mem_insert, mem_singleton, Finset.pair_eq_pair_iff, Finset.pair_eq_pair_iff]
   -- the eight listings of the cherries of `s`
   let L : Finset (X × X × X × X) := {(a, b, c, d), (b, a, c, d), (a, b, d, c), (b, a, d, c),
     (c, d, a, b), (d, c, a, b), (c, d, b, a), (d, c, b, a)}
@@ -329,7 +324,7 @@ theorem quartetWeight_eq {w : α → α → α → α → ℝ} (hw : IsQuartetSy
       abcd.2.2.1 ≠ abcd.2.2.2 ∧
       ({abcd.1, abcd.2.1} : Finset X) ≠ {abcd.2.2.1, abcd.2.2.2}) = L := by
     ext ⟨x, y, u, v⟩
-    simp only [mem_filter, mem_univ, true_and, hmem, Ne, weights_pair_eq_pair, L, mem_insert,
+    simp only [mem_filter, mem_univ, true_and, hmem, Ne, Finset.pair_eq_pair_iff, L, mem_insert,
       mem_singleton, Prod.mk.injEq]
     constructor
     · rintro ⟨(⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩),
@@ -399,14 +394,9 @@ theorem eq1 {ι : Type*} [Fintype ι] (w : ι → α → α → α → α → �
     (fun s _ => by simp [mem_powersetCard, s.card_taxa]) _
 
 /-- A binary tree displays exactly one quartet tree on each four-element set of species, so that
-Eq. 1 sums one weight per quartet and column (`eq:1`). -/
-theorem existsUnique_displays {S : Finset (Finset X)} (hS : IsBinaryTree S) {q : Finset X}
-    (hq : q.card = 4) : ∃! s, s ∈ treesOn q ∧ Displays S s := by
-  obtain ⟨s, hs, hd⟩ := hS.exists_displays hq
-  refine ⟨s, ⟨hs, hd⟩, fun s' hs' => ?_⟩
-  obtain ⟨H, hH, hHS, -⟩ := hS
-  exact IsUnrootedTree.displays_unique ⟨H, hH, hHS⟩ hs'.2 hd
-    (by rw [mem_treesOn.1 hs'.1, mem_treesOn.1 hs])
+Eq. 1 sums one weight per quartet and column. -/
+@[deprecated (since := "2026-12-14")] alias existsUnique_displays :=
+  Phylogenetics.IsBinaryTree.existsUnique_displays
 
 end Objective
 

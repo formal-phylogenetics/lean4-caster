@@ -251,7 +251,7 @@ private theorem cost_isCP_of_mem {t : GeneTree X} (hnd : t.leaves.Nodup) {t₁ t
   · exact Or.inl h1
   · exact Or.inr h1
   · exact absurd h1 (not_subset_of_ssubset hWs)
-  · obtain ⟨y, hy⟩ := GeneTreeClusters.nonempty_of_mem_clusters hW
+  · obtain ⟨y, hy⟩ := Phylogenetics.GeneTree.nonempty_of_mem_clusters hW
     exact absurd (subset_of_ssubset hWs hy) (disjoint_left.1 h1 hy)
 
 omit [Fintype X] in
@@ -448,7 +448,7 @@ theorem wrEntries_eq {t : GeneTree X} {x a : X} {L : Finset X} (ht : t.leafSet =
     (mem_sdiff.1 (hsub W hW h)).2 (mem_singleton_self x)
   have haW : ∀ W ∈ t.clusters, a ∉ W := fun W hW h => ha (mem_sdiff.1 (hsub W hW h)).1
   have hneW : ∀ W ∈ t.clusters, W.Nonempty := fun W hW =>
-    GeneTreeClusters.nonempty_of_mem_clusters hW
+    Phylogenetics.GeneTree.nonempty_of_mem_clusters hW
   have hRt : ∀ W ∈ t.clusters, W ∈ R := fun W hW => hmemR.2 (Or.inr (Or.inl hW))
   have hLR : L ∈ R := hmemR.2 (Or.inl rfl)
   have hxR : {x} ∈ R := hmemR.2 (Or.inr (Or.inr rfl))
@@ -592,7 +592,7 @@ theorem wrEntries_eq {t : GeneTree X} {x a : X} {L : Finset X} (ht : t.leafSet =
     intro hT
     obtain ⟨e, he, rfl⟩ := mem_image.1 hT
     rcases cost_mem_wrEntries.1 he with ⟨y, hy, rfl⟩ | ⟨t₁, t₂, hn, he⟩
-    · exact P1 {y} (GeneTreeClusters.singleton_mem_clusters (GeneTree.mem_leafSet.2 hy))
+    · exact P1 {y} (Phylogenetics.GeneTree.singleton_mem_clusters (GeneTree.mem_leafSet.2 hy))
     · have hcp := cost_isCP_of_mem hnd hn
       have hcp' := cost_IsCP_symm hcp
       rcases cost_heightOrder_cases t₁ t₂ with h | h <;>

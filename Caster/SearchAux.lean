@@ -240,53 +240,12 @@ theorem search_exists_rootedAt {T : Finset (Finset X)} (hT : IsBinaryTree T)
 
 /-! ### Quartet trees on four given species -/
 
-omit [Fintype X] in
 /-- The three quartet trees on four species are distinct. -/
-theorem search_quartetTree_ne {a b c d : X} (h₁ : ({a, b, c, d} : Finset X).card = 4)
-    (h₂ : ({a, c, b, d} : Finset X).card = 4) (h₃ : ({a, d, b, c} : Finset X).card = 4) :
-    quartetTree a b c d h₁ ≠ quartetTree a c b d h₂ ∧
-      quartetTree a b c d h₁ ≠ quartetTree a d b c h₃ ∧
-      quartetTree a c b d h₂ ≠ quartetTree a d b c h₃ := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h₁
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
-  · have h1 : ({a, b} : Finset X) ∈ (quartetTree a c b d h₂).val := h ▸ (by simp)
-    simp only [quartetTree_val, mem_insert, mem_singleton] at h1
-    rcases h1 with h1 | h1
-    · have : b ∈ ({a, c} : Finset X) := h1 ▸ (by simp)
-      simp [Ne.symm hab, hbc] at this
-    · have : a ∈ ({b, d} : Finset X) := h1 ▸ (by simp)
-      simp [hab, had] at this
-  · have h1 : ({a, b} : Finset X) ∈ (quartetTree a d b c h₃).val := h ▸ (by simp)
-    simp only [quartetTree_val, mem_insert, mem_singleton] at h1
-    rcases h1 with h1 | h1
-    · have : b ∈ ({a, d} : Finset X) := h1 ▸ (by simp)
-      simp [Ne.symm hab, hbd] at this
-    · have : a ∈ ({b, c} : Finset X) := h1 ▸ (by simp)
-      simp [hab, hac] at this
-  · have h1 : ({a, c} : Finset X) ∈ (quartetTree a d b c h₃).val := h ▸ (by simp)
-    simp only [quartetTree_val, mem_insert, mem_singleton] at h1
-    rcases h1 with h1 | h1
-    · have : c ∈ ({a, d} : Finset X) := h1 ▸ (by simp)
-      simp [Ne.symm hac, hcd] at this
-    · have : a ∈ ({b, c} : Finset X) := h1 ▸ (by simp)
-      simp [hab, hac] at this
+@[deprecated (since := "2026-12-14")] alias search_quartetTree_ne :=
+  Phylogenetics.quartetTree_three_ne
 
 /-- The quartet trees on the species `a, b, c, d`: `ab|cd`, `ac|bd` and `ad|bc`. -/
-theorem search_treesOn_eq {a b c d : X} (h₁ : ({a, b, c, d} : Finset X).card = 4)
-    (h₂ : ({a, c, b, d} : Finset X).card = 4) (h₃ : ({a, d, b, c} : Finset X).card = 4) :
-    treesOn ({a, b, c, d} : Finset X) =
-      {quartetTree a b c d h₁, quartetTree a c b d h₂, quartetTree a d b c h₃} := by
-  obtain ⟨h12, h13, h23⟩ := search_quartetTree_ne h₁ h₂ h₃
-  have hsub : ({quartetTree a b c d h₁, quartetTree a c b d h₂, quartetTree a d b c h₃} :
-      Finset (QuartetTree X)) ⊆ treesOn {a, b, c, d} := by
-    intro r hr
-    simp only [mem_insert, mem_singleton] at hr
-    rw [mem_treesOn]
-    rcases hr with rfl | rfl | rfl <;> rw [quartetTree_taxa] <;> ext x <;> simp <;> tauto
-  have hcard : ({quartetTree a b c d h₁, quartetTree a c b d h₂, quartetTree a d b c h₃} :
-      Finset (QuartetTree X)).card = 3 := by
-    rw [card_insert_of_notMem (by simp [h12, h13]), card_pair h23]
-  exact (eq_of_subset_of_card_le hsub (by rw [card_treesOn h₁, hcard])).symm
+@[deprecated (since := "2026-12-14")] alias search_treesOn_eq := Phylogenetics.treesOn_eq_three
 
 /-- What a tree contributes on the four species `a, b, c, d`: the weights of the quartet trees
 on them that it displays. -/
@@ -297,8 +256,8 @@ theorem search_quartetPart_eq (w : QuartetTree X → ℝ) (T : Finset (Finset X)
       (if Displays T (quartetTree a b c d h₁) then w (quartetTree a b c d h₁) else 0) +
       (if Displays T (quartetTree a c b d h₂) then w (quartetTree a c b d h₂) else 0) +
       (if Displays T (quartetTree a d b c h₃) then w (quartetTree a d b c h₃) else 0) := by
-  obtain ⟨h12, h13, h23⟩ := search_quartetTree_ne h₁ h₂ h₃
-  rw [quartetPart, search_treesOn_eq h₁ h₂ h₃, sum_insert (by simp [h12, h13]),
+  obtain ⟨h12, h13, h23⟩ := Phylogenetics.quartetTree_three_ne h₁ h₂ h₃
+  rw [quartetPart, Phylogenetics.treesOn_eq_three h₁ h₂ h₃, sum_insert (by simp [h12, h13]),
     sum_pair h23, add_assoc]
 
 /-- A family of clusters displays the quartet tree `ab|cd` exactly when some cluster separates
@@ -380,6 +339,6 @@ theorem search_exists_agrees {T : Finset (Finset X)} (hT : IsBinaryTree T) {L : 
   · obtain ⟨S, hS, hST⟩ := ih
     obtain ⟨U, hU, hag⟩ := exists_place_agrees hT hS ha hST
     rw [cons_eq_insert]
-    exact ⟨_, isBinaryClusterTree_place_insert hS hU ha, hag⟩
+    exact ⟨_, hS.place ha hU, hag⟩
 
 end Caster

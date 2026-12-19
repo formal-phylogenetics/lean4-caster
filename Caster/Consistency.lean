@@ -155,12 +155,7 @@ lengths `len`: the sum of the lengths of the edges above the clusters separating
 def cons_pathLength (H : Finset (Finset Y)) (len : Finset Y → ℝ) (P : Finset Y) : ℝ :=
   ∑ C ∈ (H.erase univ).filter (fun C => (C ∩ P).card = 1), len C
 
-omit [Fintype Y] in
-theorem cons_card_inter_pair (C : Finset Y) {x y : Y} (hxy : x ≠ y) :
-    (C ∩ {x, y}).card = (if x ∈ C then 1 else 0) + (if y ∈ C then 1 else 0) := by
-  have : C ∩ {x, y} = ({x, y} : Finset Y).filter (· ∈ C) := by
-    ext z; simp only [mem_inter, mem_filter]; tauto
-  rw [this, card_filter, sum_pair hxy]
+@[deprecated (since := "2026-12-14")] alias cons_card_inter_pair := Finset.card_inter_pair
 
 variable {a b c d : Y}
 
@@ -220,8 +215,8 @@ theorem cons_coeff_quartet (hX : (univ : Finset Y) = {a, b, c, d}) (hd : [a, b, 
     exact h
   rw [cons_subset_iff_four hX C, cons_subset_iff_four hX C, cons_subset_iff_four hX _ C,
     cons_subset_iff_four hX _ C] at hcomp
-  rw [cons_card_inter_pair C hab, cons_card_inter_pair C hcd, cons_card_inter_pair C hac,
-    cons_card_inter_pair C hbd, cons_card_inter_pair C had, cons_card_inter_pair C hbc]
+  rw [Finset.card_inter_pair C hab, Finset.card_inter_pair C hcd, Finset.card_inter_pair C hac,
+    Finset.card_inter_pair C hbd, Finset.card_inter_pair C had, Finset.card_inter_pair C hbc]
   simp only [cons_eq_iff_four hX C]
   simp only [mem_insert, mem_singleton, mem_compl, hab, hac, had, hbc, hbd, hcd, hab.symm,
     hac.symm, had.symm, hbc.symm, hbd.symm, hcd.symm, or_false, not_false_eq_true,
@@ -383,7 +378,7 @@ theorem cons_topology (hX : (univ : Finset Y) = {a, b, c, d}) (hd : [a, b, c, d]
     isBinaryClusterTree_univ_iff.2 ⟨hH'.1, hH'.2, fun _ _ _ => mem_univ _⟩
   have h4 : (univ : Finset Y).card = 4 := by
     rw [hX]; simp [hab, hac, had, hbc, hbd, hcd]
-  obtain ⟨D, hD, hD2⟩ := cons_exists_card_inter_eq_two hT univ subset_rfl (by omega)
+  obtain ⟨D, hD, hD2⟩ := hT.exists_card_inter_eq_two subset_rfl (by omega)
   rw [inter_univ] at hD2
   obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.1 hD2
   have hne : ∀ A : Finset Y, A.card = 2 → A ≠ univ := fun A hA h => by

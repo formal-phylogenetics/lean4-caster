@@ -2,6 +2,7 @@ module
 
 public import Caster.Weights
 public import Phylogenetics.Tree.AstralDP
+import Phylogenetics.ForMathlib.Data.Finset.Basic
 import Mathlib.Data.Nat.Choose.Cast
 
 /-!
@@ -48,12 +49,6 @@ def tripWeight {ι : Type*} [Fintype ι] (w : ι → α → α → α → α →
     sideWeight (w j) (M j) P₃ P₁ P₂)
 
 /-! ### The quartet trees around a tripartition -/
-
-omit [Fintype X] in
-/-- Two pairs are equal exactly when their elements agree in some order. -/
-private theorem scoring_pair_eq_pair {x y u v : X} :
-    ({x, y} : Finset X) = {u, v} ↔ (x = u ∧ y = v) ∨ (x = v ∧ y = u) := by
-  rw [← Finset.coe_inj, Finset.coe_pair, Finset.coe_pair, Set.pair_eq_pair_iff]
 
 /-- The quartet tree `ad|bc` with the cherry `ad` (two taxa) and the cherry `{b, c}`, for `b ≠ c`
 outside `ad`. -/
@@ -126,7 +121,7 @@ private theorem scoring_sideWeight_eq_sum {w : α → α → α → α → ℝ} 
       hv ▸ mem_insert_of_mem (mem_singleton_self _)
     rcases mem_insert.1 hbc with h1 | h1
     · exact absurd (hsub' (h1 ▸ mem_insert_self b {c})) (disjoint_right.1 h₁₂ hb)
-    · rcases scoring_pair_eq_pair.1 (mem_singleton.1 h1) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rcases Finset.pair_eq_pair_iff.1 (mem_singleton.1 h1) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rw [had]
       · exact absurd hc' (disjoint_left.1 h₂₃ hb)
   · intro s hs
@@ -356,12 +351,6 @@ private theorem scoring_sideWeight_letters {β : Type*} [Fintype β] (w : β →
           exact scoring_sum_count P₁ m (fun y => w x y u v)
         · exact scoring_sum_count P₁ m (fun x => w x x u v)
 
-/-- A sum over the four letters. -/
-private theorem scoring_sum_nucleotide (F : Nucleotide → ℝ) : ∑ x, F x = F A + F G + F C + F T := by
-  rw [show (univ : Finset Nucleotide) = {A, G, C, T} from rfl, sum_insert (by decide),
-    sum_insert (by decide), sum_insert (by decide), sum_singleton]
-  ring
-
 omit [Fintype X] in
 /-- **Eq. S8** (`supp:S8`): for JC69, from the counters `cⱼ = count Pⱼ m`,
 `W(P₁; P₂, P₃) = Σ_X C(c₁ X, 2) Σ_{Y ≠ X} c₂ Y c₃ Y
@@ -392,7 +381,7 @@ theorem eq_S8 (m : X → Nucleotide) (P₁ P₂ P₃ : Finset X) :
     rw [show ((univ : Finset Nucleotide).erase T).powersetCard 2 = {{A, G}, {A, C}, {G, C}} by
       decide, sum_insert (by decide), sum_insert (by decide), sum_singleton, add_assoc]
   rw [scoring_sideWeight_letters]
-  simp only [scoring_sum_nucleotide, Nat.cast_choose_two, pA, pG, pC, pT, Finset.sum_erase_eq_sub,
+  simp only [Nucleotide.sum_univ, Nat.cast_choose_two, pA, pG, pC, pT, Finset.sum_erase_eq_sub,
     Finset.erase_idem, Finset.mem_univ, Finset.mem_erase, ne_eq, reduceCtorEq, not_false_eq_true,
     and_self, and_true, Finset.prod_insert, Finset.mem_singleton, Finset.prod_singleton, jcWeight,
     not_true_eq_false, true_and, and_false, false_and, or_false, false_or, ↓reduceIte]
@@ -416,7 +405,7 @@ theorem eq_S9 (π : Nucleotide → ℝ) (m : X → Nucleotide) (P₁ P₂ P₃ :
   intro c ch
   simp only [c, ch]
   rw [scoring_sideWeight_letters]
-  simp only [f84Weight_eq_phi, scoring_sum_nucleotide, Nat.cast_choose_two, phiR, phiY, isR, isY,
+  simp only [f84Weight_eq_phi, Nucleotide.sum_univ, Nat.cast_choose_two, phiR, phiY, isR, isY,
     Nucleotide.IsPurine, reduceCtorEq, and_self, and_true, and_false, ↓reduceIte,
     Bool.true_eq_false, Bool.false_eq_true]
   ring

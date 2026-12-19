@@ -157,15 +157,12 @@ end TwoLeaves
 section Differ
 
 /-- A sum over the four nucleotides, term by term. -/
-theorem sum_nucleotide_four {M : Type*} [AddCommMonoid M] (f : Nucleotide → M) :
-    ∑ x, f x = f .A + f .G + f .C + f .T := by
-  rw [show (univ : Finset Nucleotide) = {.A, .G, .C, .T} by ext x; cases x <;> simp]
-  simp only [mem_insert, mem_singleton, reduceCtorEq, or_self, not_false_eq_true,
-    sum_insert, sum_singleton, add_assoc]
+@[deprecated (since := "2026-12-14")] alias sum_nucleotide_four :=
+  Phylogenetics.Nucleotide.sum_univ
 
 /-- `π_Y = 1 - π_R` for frequencies summing to one. -/
 theorem piY_eq_one_sub_piR {π : Nucleotide → ℝ} (h : ∑ x, π x = 1) : piY π = 1 - piR π := by
-  rw [sum_nucleotide_four] at h
+  rw [Nucleotide.sum_univ] at h
   unfold piR piY
   linarith
 
@@ -304,7 +301,7 @@ theorem profileDist_eq_pathLength {X : Type*} [Fintype X] [DecidableEq X] (σ : 
   have hf : P.1.2.filter (fun C => (x ∈ C ∧ y ∉ C) ∨ (y ∈ C ∧ x ∉ C)) =
       (P.1.2.erase univ).filter (fun C => (C ∩ {x, y}).card = 1) := by
     ext C
-    simp only [mem_filter, mem_erase, cons_card_inter_pair C hxy]
+    simp only [mem_filter, mem_erase, Finset.card_inter_pair C hxy]
     constructor
     · rintro ⟨hC, h⟩
       refine ⟨⟨fun hu => ?_, hC⟩, ?_⟩
@@ -740,7 +737,7 @@ theorem lumpRate1_lm1Rate {π : Nucleotide → ℝ} {α β γ δ : ℝ} (hp : Is
   obtain ⟨-, h1, h2, -⟩ := lemma1 (α := α) (β := β) (γ := γ) (δ := δ) hp.1
   have hRT := congrFun (congrFun (prop2_lumpedRate_eq hp.1 α β) true) false
   have hTR := congrFun (congrFun (prop2_lumpedRate_eq hp.1 α β) false) true
-  rw [rateToClass, sum_filter, sum_nucleotide_four] at h1 h2
+  rw [rateToClass, sum_filter, Nucleotide.sum_univ] at h1 h2
   simp only [classRY, Nucleotide.IsPurine, Bool.false_eq_true, Bool.true_eq_false, ite_false,
     ite_true, add_zero, zero_add] at h1 h2
   simp only [Matrix.smul_apply, prop2_two, smul_eq_mul, Bool.false_eq_true, Bool.true_eq_false,
@@ -766,20 +763,20 @@ theorem lumpRate3_lm3Rate {π : Nucleotide → ℝ} {α β γ δ : ℝ}
 /-- The classes of LM1 have the frequencies `Π*` of eq. S3. -/
 theorem sum_classRY (π : Nucleotide → ℝ) (c : Bool) :
     ∑ x ∈ univ.filter (classRY · = c), π x = lumpedFreq π c := by
-  rw [sum_filter, sum_nucleotide_four]
+  rw [sum_filter, Nucleotide.sum_univ]
   cases c <;> simp [classRY, Nucleotide.IsPurine, lumpedFreq, piR, piY]
 
 /-- The classes of LM2 have the frequencies `Π*` of LM1 at the frequencies `π ∘ swapGT`. -/
 theorem sum_classWS (π : Nucleotide → ℝ) (c : Bool) :
     ∑ x ∈ univ.filter (classWS · = c), π x = lumpedFreq (π ∘ swapGT) c := by
-  rw [sum_filter, sum_nucleotide_four]
+  rw [sum_filter, Nucleotide.sum_univ]
   cases c <;> simp [classWS, swapGT, Nucleotide.IsPurine, lumpedFreq, piR, piY]
   ring
 
 /-- The classes of LM3 have the frequencies `Π*` of LM1 at the frequencies `π ∘ swapGC`. -/
 theorem sum_classMK (π : Nucleotide → ℝ) (c : Bool) :
     ∑ x ∈ univ.filter (classMK · = c), π x = lumpedFreq (π ∘ swapGC) c := by
-  rw [sum_filter, sum_nucleotide_four]
+  rw [sum_filter, Nucleotide.sum_univ]
   cases c <;> simp [classMK, swapGC, Nucleotide.IsPurine, lumpedFreq, piR, piY]
 
 variable {X : Type} [Fintype X] [DecidableEq X]

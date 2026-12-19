@@ -1,6 +1,7 @@
 module
 
 public import Caster.Consistency
+import Phylogenetics.Tree.GeneTree.Quartets
 import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
@@ -207,63 +208,6 @@ private theorem multi_slln {E : Type*} [MeasurableSpace E] (μ : Measure E)
 
 /-! ### The law of the pattern of a site on a tree -/
 
-omit [Fintype X] in
-/-- The clusters of a gene tree with distinct leaf labels contain the singletons of its leaves, are
-nonempty, and are pairwise nested or disjoint. -/
-private theorem multi_clusters_laminar (t : GeneTree X) (ht : t.leaves.Nodup) :
-    (∀ x ∈ t.leafSet, {x} ∈ t.clusters) ∧ (∀ A ∈ t.clusters, A.Nonempty) ∧
-      ∀ A ∈ t.clusters, ∀ B ∈ t.clusters, A ⊆ B ∨ B ⊆ A ∨ Disjoint A B := by
-  induction t with
-  | leaf x =>
-    refine ⟨fun y hy => ?_, fun A hA => ?_, fun A hA B hB => ?_⟩
-    · rw [GeneTree.leafSet_leaf, mem_singleton] at hy
-      subst hy
-      simp [GeneTree.clusters]
-    · rw [GeneTree.clusters, mem_singleton] at hA
-      subst hA
-      exact singleton_nonempty x
-    · rw [GeneTree.clusters, mem_singleton] at hA hB
-      subst hA hB
-      exact Or.inl subset_rfl
-  | node l r ihl ihr =>
-    rw [GeneTree.leaves, List.nodup_append] at ht
-    obtain ⟨hl, hr, hlr⟩ := ht
-    have hdisj : Disjoint l.leafSet r.leafSet := by
-      refine Finset.disjoint_left.2 fun a ha hb => ?_
-      rw [GeneTree.mem_leafSet] at ha hb
-      exact hlr a ha a hb rfl
-    obtain ⟨hl1, hl2, hl3⟩ := ihl hl
-    obtain ⟨hr1, hr2, hr3⟩ := ihr hr
-    have hsubl : ∀ C ∈ l.clusters, C ⊆ l.leafSet ∪ r.leafSet := fun C hC =>
-      (GeneTree.subset_leafSet_of_mem_clusters hC).trans subset_union_left
-    have hsubr : ∀ C ∈ r.clusters, C ⊆ l.leafSet ∪ r.leafSet := fun C hC =>
-      (GeneTree.subset_leafSet_of_mem_clusters hC).trans subset_union_right
-    refine ⟨fun y hy => ?_, fun A hA => ?_, fun A hA B hB => ?_⟩
-    · rw [GeneTree.leafSet_node, mem_union] at hy
-      simp only [GeneTree.clusters, mem_insert, mem_union]
-      rcases hy with hy | hy
-      · exact Or.inr (Or.inl (hl1 y hy))
-      · exact Or.inr (Or.inr (hr1 y hy))
-    · simp only [GeneTree.clusters, mem_insert, mem_union] at hA
-      rcases hA with rfl | hA | hA
-      · obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil _ l.leaves_ne_nil
-        exact ⟨y, mem_union_left _ (GeneTree.mem_leafSet.2 hy)⟩
-      · exact hl2 A hA
-      · exact hr2 A hA
-    · simp only [GeneTree.clusters, mem_insert, mem_union] at hA hB
-      rcases hA with rfl | hA | hA <;> rcases hB with rfl | hB | hB
-      · exact Or.inl subset_rfl
-      · exact Or.inr (Or.inl (hsubl B hB))
-      · exact Or.inr (Or.inl (hsubr B hB))
-      · exact Or.inl (hsubl A hA)
-      · exact hl3 A hA B hB
-      · exact Or.inr (Or.inr (hdisj.mono (GeneTree.subset_leafSet_of_mem_clusters hA)
-          (GeneTree.subset_leafSet_of_mem_clusters hB)))
-      · exact Or.inl (hsubr A hA)
-      · exact Or.inr (Or.inr (hdisj.mono (GeneTree.subset_leafSet_of_mem_clusters hB)
-          (GeneTree.subset_leafSet_of_mem_clusters hA)).symm)
-      · exact hr3 A hA B hB
-
 
 section TreeSum
 
@@ -448,12 +392,6 @@ end TreeSum
 
 /-! ### The substitution models of CASTER-site -/
 
-/-- A sum over the four nucleotides, term by term. -/
-private theorem multi_sum_nucleotide (f : Nucleotide → ℝ) :
-    ∑ x, f x = f .A + f .G + f .C + f .T := by
-  rw [show (univ : Finset Nucleotide) = {.A, .G, .C, .T} by ext x; cases x <;> simp]
-  simp [add_assoc]
-
 /-- The rows of `withDiagonal q` sum to zero. -/
 private theorem multi_withDiagonal_row_sum (q : Nucleotide → Nucleotide → ℝ) (x : Nucleotide) :
     ∑ y, withDiagonal q x y = 0 := by
@@ -469,15 +407,15 @@ private theorem multi_scheme_facts {s : SiteScheme} (hs : s.IsCaster) :
       ∀ x y, x ≠ y → 0 ≤ s.Q x y := by
   rcases hs with ⟨hπ, hQ, -⟩ | ⟨κ, hκ, hπ, hQ, -⟩
   · refine ⟨fun i => by rw [hπ, uniformFreq]; norm_num, by
-      rw [hπ, multi_sum_nucleotide]; norm_num [uniformFreq], ?_, fun x y hxy => ?_⟩
+      rw [hπ, Nucleotide.sum_univ]; norm_num [uniformFreq], ?_, fun x y hxy => ?_⟩
     · funext x
       simp only [hQ, Matrix.mulVec, dotProduct, mul_one, Pi.zero_apply]
-      rw [multi_sum_nucleotide]
+      rw [Nucleotide.sum_univ]
       cases x <;> norm_num [jc69Rate]
     · simp only [hQ, jc69Rate, hxy, ↓reduceIte]
       norm_num
   · obtain ⟨hpos, hsum⟩ := hπ
-    rw [multi_sum_nucleotide] at hsum
+    rw [Nucleotide.sum_univ] at hsum
     have hA := hpos .A
     have hG := hpos .G
     have hC := hpos .C
@@ -489,7 +427,7 @@ private theorem multi_scheme_facts {s : SiteScheme} (hs : s.IsCaster) :
         nlinarith [mul_pos hA hG, mul_pos hA hC, mul_pos hA hT, mul_pos hG hC, mul_pos hG hT,
           mul_pos hC hT]
       positivity
-    refine ⟨fun i => (hpos i).le, by rw [multi_sum_nucleotide]; exact hsum, ?_,
+    refine ⟨fun i => (hpos i).le, by rw [Nucleotide.sum_univ]; exact hsum, ?_,
       fun x y hxy => ?_⟩
     · funext x
       simp only [hQ, f84Rate, Matrix.mulVec, dotProduct, mul_one, Pi.zero_apply,
@@ -519,8 +457,7 @@ variable {Ω' : Type*} [MeasurableSpace Ω']
 private theorem multi_isHierarchy_mscGeneTree (σ : SpeciesTree X) (ω : MSCSources X) :
     IsHierarchy (mscGeneTree σ ω).tree.clusters := by
   obtain ⟨hnd, hleaf⟩ := mscGeneTree_leaves σ ω
-  obtain ⟨h1, h2, h3⟩ := multi_clusters_laminar _ hnd
-  exact ⟨hleaf ▸ GeneTree.leafSet_mem_clusters _, fun x => h1 x (hleaf ▸ mem_univ x), h2, h3⟩
+  exact Phylogenetics.GeneTree.isHierarchy_clusters hnd hleaf
 
 /-- On a built gene tree with positive rates, the length in substitution units of the edge above a
 cluster other than the root is nonnegative: the parent is not lower than its child. -/

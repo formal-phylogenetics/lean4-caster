@@ -70,11 +70,6 @@ def farris (x r : ℝ) : ℝ :=
 
 /-! ### The closed forms of the gaps -/
 
-/-- A sum over the four nucleotides, written out. -/
-private theorem figS1_sum_nuc (f : Nucleotide → ℝ) : ∑ x, f x = f A + f G + f C + f T := by
-  simp [Finset.sum, Finset.univ, Fintype.elems, Nucleotide.enumList]
-  ring
-
 set_option maxHeartbeats 1000000 in
 /-- **The JC69 gap of the weights `jcWeightX x`** on the quartet tree `ab|cd` with pendant lengths
 `ℓa, ℓb, ℓc, ℓd` and internal length `ℓx`: writing `p_i = e^{-4/3 ℓ_i}`,
@@ -92,10 +87,10 @@ theorem figS1_gap (x ℓa ℓb ℓc ℓd ℓx : ℝ) :
           Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓd) *
           (1 - Real.exp (-(4 / 3) * ℓx)))) := by
   simp only [expectedSiteWeight, ← Finset.sum_sub_distrib, ← mul_sub]
-  simp only [figS1_sum_nuc, toACBD, jcWeightX, reduceCtorEq, ne_eq, not_true_eq_false,
+  simp only [Nucleotide.sum_univ, toACBD, jcWeightX, reduceCtorEq, ne_eq, not_true_eq_false,
     not_false_eq_true, and_true, and_false, true_and, false_and, or_false, false_or, ↓reduceIte,
     sub_self, sub_zero, zero_sub, mul_zero, add_zero, zero_add, mul_neg]
-  simp only [quartetPatternProb, figS1_sum_nuc, eq_S22, uniformFreq, ↓reduceIte, reduceCtorEq]
+  simp only [quartetPatternProb, Nucleotide.sum_univ, eq_S22, uniformFreq, ↓reduceIte, reduceCtorEq]
   generalize Real.exp (-(4 / 3) * ℓa) = pa
   generalize Real.exp (-(4 / 3) * ℓb) = pb
   generalize Real.exp (-(4 / 3) * ℓc) = pc

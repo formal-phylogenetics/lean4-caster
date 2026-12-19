@@ -35,7 +35,7 @@ Status of the formalization:
   ([`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61)). For CASTER-pair, whose two sites of a pair may
   recombine, premise 3 holds for a pair at every recombination rate when the two sites share their
   substitution process, and CASTER-pair is consistent too
-  ([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1155); E5).
+  ([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1152); E5).
 - The results that the paper's proofs cite are proved (Section 2): Kemeny and Snell's Theorem 6.3.2
   in [`Caster/External/KemenySnell1976/`](../../Caster/External/KemenySnell1976) by their argument;
   the four-taxon theorem of the multispecies coalescent from lean4-astral; the coalescent with
@@ -77,11 +77,11 @@ Status of the formalization:
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
 | A finite Markov chain is lumpable with respect to a partition if and only if, for any two blocks, the probability of moving into the second is the same from every state of the first (`kemenysnell:thm6.3.2`) | Lemma 1 (p. S4; proof p. S26: "we conclude this CTMC lumpable into two states `R` and `Y` using Theorem 6.3.2"); the analogues for LM2, LM3 and "all strongly 2-lumpable models" (p. S4) | Kemeny, Snell, *Finite Markov Chains* (Van Nostrand 1960; Springer 1976), Theorem 6.3.2 (ref. 44, cited as "(43)", E11) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139), with [`External.KemenySnell1976.IsLumpable`](../../Caster/External/KemenySnell1976/Lumpability.lean#L44) (Definition 6.3.1) and [`External.KemenySnell1976.lumped_eq_toBlock`](../../Caster/External/KemenySnell1976/Lumpability.lean#L160) | Kemeny and Snell's proof: sufficiency by induction on the length of the path, necessity by starting the chain at one state |
-| Under the multispecies coalescent, every quartet tree of a binary species tree is strictly more probable, as the quartet tree of a gene tree, than either alternative (`astral:thm2:quartet`) | main text p. 2: "for any four species (a quartet), the most likely gene tree is the species tree under the multi-species coalescent (MSC)" (refs. 35-38) | Allman, Degnan, Rhodes 2011 (ref. 38) | [`External.Astral.quartet_prob_lt`](../../Caster/External/Astral/Quartet.lean#L26) | lean4-astral's [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Coalescent.lean#L288): Degnan's four-taxon probabilities with Lemma 5 of Allman, Degnan, Rhodes 2011 |
+| Under the multispecies coalescent, every quartet tree of a binary species tree is strictly more probable, as the quartet tree of a gene tree, than either alternative (`astral:thm2:quartet`) | main text p. 2: "for any four species (a quartet), the most likely gene tree is the species tree under the multi-species coalescent (MSC)" (refs. 35-38) | Allman, Degnan, Rhodes 2011 (ref. 38) | [`External.Astral.quartet_prob_lt`](../../Caster/External/Astral/Quartet.lean#L26) | lean4-astral's [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Coalescent.lean#L288): Degnan's four-taxon probabilities with Lemma 5 of Allman, Degnan, Rhodes 2011 |
 
 The paper uses only the statements of these results. The four-taxon theorem gives context: the
 proofs of Proposition 1 and Theorem 1 do not use it, and it enters the formalization only in
-[`Caster.main_msc_quartet`](../../Caster/Consistency.lean#L1549).
+[`Caster.main_msc_quartet`](../../Caster/Consistency.lean#L1544).
 
 ### Used from the formalizations that this repository requires
 
@@ -92,12 +92,12 @@ on a rooted tree. The library uses them directly.
 
 | Result | Where the paper uses it | Source | In the formalizations required | In this formalization |
 | --- | --- | --- | --- | --- |
-| The multispecies coalescent with coalescence times on any number of species, built from independent sources (for each population and each number `m` of lineages, an exponential clock of rate `C(m, 2)` and a uniform pair), with the lengths in substitution units of a rate field | Models and notations (p. S2): the gene trees "are generated independently at random from the true species tree S under the multi-species coalescent (MSC) process (86)" | Degnan, Rosenberg 2009 (ref. 86); Kingman's coalescent in each population | [`Phylogenetics.mscGeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/Times/Defs.lean#L304), [`Phylogenetics.mscSourcesLaw`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/Times/Defs.lean#L81), [`Wastral.MSCRateField`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/MSCTimes/Variable.lean#L51), [`Wastral.mscSuGeneTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/MSCTimes/Variable.lean#L66) | the model of Theorem 1 and of its Challenge statement |
-| The restriction of that coalescent to four species is the coalescent on the induced quartet species tree | the proof of Theorem 1, premise 3 (E2), without statement | the consistency of Kingman's coalescent under sampling, population by population | [`Wastral.marginal_quartet`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/MSCTimes/Marginal.lean#L50) | premise 3 on `n` species ([`Caster.premise3_site`](../../Caster/Consistency.lean#L2439), [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2454)) |
-| The four-species trees in their two rooted shapes, and the measure-preserving involutions of the sources that exchange two species in the choices of the coalescing pairs | Proposition 1: the coalescent histories with the same times and different topologies (pp. S29-S33) | lean4-wastral's symmetries of the coalescent with times | [`Wastral.QuartetSpeciesTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/Coalescent.lean#L647), [`Wastral.catSwapBC`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/Proposition3/SymCaterpillar.lean#L38), [`Wastral.balSwapBC`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/Proposition3/SymBalanced.lean#L25), [`Wastral.catSwapAB`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/Proposition3/SymAlternatives.lean#L23), [`Wastral.balSwapAB`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/Proposition3/SymAlternatives.lean#L49) | Proposition 1 ([`Caster.prop1_site`](../../Caster/Consistency.lean#L1559), [`Caster.prop1_pair`](../../Caster/Consistency.lean#L1576)) |
-| The dynamic program over tripartitions, whose search space for the table of a placement is the set of placements, and whose value is twice the score | Algorithm 1, line 9, and Algorithm 2; "an algorithmic trick inspired by (weighted) ASTRAL (48, 50)" (p. S9) | Zhang, Mirarab 2022, Theorem 3 | [`Wastral.optimalTreeDP`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DP.lean#L92), [`Wastral.IsDPTraceback`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DP.lean#L83), [`Wastral.mem_placements_of_isTableTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/Place.lean#L1243), [`Wastral.isTableTree_of_mem_placements`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/Place.lean#L1266), [`Wastral.IsTableTree.value_eq`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DP.lean#L521) | [`Caster.greedy_placement`](../../Caster/Search.lean#L171), [`Caster.alg2_optimal`](../../Caster/Search.lean#L250) |
-| The placement of a species that agrees with a tree | the proof of Theorem 2 (p. S40) | Zhang, Mirarab 2022, proof of Theorem 4 | [`Wastral.exists_place_agrees`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/NaivePlacement.lean#L752), on the placements [`PhyloAstral.place`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Placement.lean#L60) | [`Caster.theorem2_site`](../../Caster/Search.lean#L651), [`Caster.theorem2_pair`](../../Caster/Search.lean#L683) |
-| The running time of the two-step search under condition (6), and the size of the clusters it forms | p. S11: "using weighted ASTRAL's divide-and-conquer (i.e., two-step) approach" | Zhang, Mirarab 2022, Theorem 5 and Proposition 8 | [`Wastral.twoStepPlacement_cost`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DAC.lean#L3505), [`Wastral.subsampleProb_exists_pathSpecies_le_exp`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DAC.lean#L3354), [`Wastral.subsampleProb_card_ge_le`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DAC.lean#L3276) | [`Caster.dac_cost`](../../Caster/DAC.lean#L842), which follows the proof of Theorem 5 with CASTER's placements (E7) |
+| The multispecies coalescent with coalescence times on any number of species, built from independent sources (for each population and each number `m` of lineages, an exponential clock of rate `C(m, 2)` and a uniform pair), with the lengths in substitution units of a rate field | Models and notations (p. S2): the gene trees "are generated independently at random from the true species tree S under the multi-species coalescent (MSC) process (86)" | Degnan, Rosenberg 2009 (ref. 86); Kingman's coalescent in each population | [`Phylogenetics.mscGeneTree`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/Times/Defs.lean#L304), [`Phylogenetics.mscSourcesLaw`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/MSC/Times/Defs.lean#L81), [`Wastral.MSCRateField`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/MSCTimes/Variable.lean#L51), [`Wastral.mscSuGeneTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/MSCTimes/Variable.lean#L66) | the model of Theorem 1 and of its Challenge statement |
+| The restriction of that coalescent to four species is the coalescent on the induced quartet species tree | the proof of Theorem 1, premise 3 (E2), without statement | the consistency of Kingman's coalescent under sampling, population by population | [`Wastral.marginal_quartet`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/MSCTimes/Marginal.lean#L50) | premise 3 on `n` species ([`Caster.premise3_site`](../../Caster/Consistency.lean#L2434), [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2449)) |
+| The four-species trees in their two rooted shapes, and the measure-preserving involutions of the sources that exchange two species in the choices of the coalescing pairs | Proposition 1: the coalescent histories with the same times and different topologies (pp. S29-S33) | lean4-wastral's symmetries of the coalescent with times | [`Wastral.QuartetSpeciesTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/Coalescent.lean#L647), [`Wastral.catSwapBC`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/Proposition3/SymCaterpillar.lean#L38), [`Wastral.balSwapBC`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/Proposition3/SymBalanced.lean#L25), [`Wastral.catSwapAB`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/Proposition3/SymAlternatives.lean#L23), [`Wastral.balSwapAB`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/Proposition3/SymAlternatives.lean#L49) | Proposition 1 ([`Caster.prop1_site`](../../Caster/Consistency.lean#L1554), [`Caster.prop1_pair`](../../Caster/Consistency.lean#L1571)) |
+| The dynamic program over tripartitions, whose search space for the table of a placement is the set of placements, and whose value is twice the score | Algorithm 1, line 9, and Algorithm 2; "an algorithmic trick inspired by (weighted) ASTRAL (48, 50)" (p. S9) | Zhang, Mirarab 2022, Theorem 3 | [`Wastral.optimalTreeDP`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DP.lean#L92), [`Wastral.IsDPTraceback`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DP.lean#L83), [`Wastral.mem_placements_of_isTableTree`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/Place.lean#L1243), [`Wastral.isTableTree_of_mem_placements`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/Place.lean#L1266), [`Wastral.IsTableTree.value_eq`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DP.lean#L463) | [`Caster.greedy_placement`](../../Caster/Search.lean#L171), [`Caster.alg2_optimal`](../../Caster/Search.lean#L250) |
+| The placement of a species that agrees with a tree | the proof of Theorem 2 (p. S40) | Zhang, Mirarab 2022, proof of Theorem 4 | [`Wastral.exists_place_agrees`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/NaivePlacement.lean#L643), on the placements [`PhyloAstral.place`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/Placement.lean#L60) | [`Caster.theorem2_site`](../../Caster/Search.lean#L650), [`Caster.theorem2_pair`](../../Caster/Search.lean#L682) |
+| The running time of the two-step search under condition (6), and the size of the clusters it forms | p. S11: "using weighted ASTRAL's divide-and-conquer (i.e., two-step) approach" | Zhang, Mirarab 2022, Theorem 5 and Proposition 8 | [`Wastral.twoStepPlacement_cost`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DAC.lean#L3507), [`Wastral.subsampleProb_exists_pathSpecies_le_exp`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DAC.lean#L3356), [`Wastral.subsampleProb_card_ge_le`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DAC.lean#L3278) | [`Caster.dac_cost`](../../Caster/DAC.lean#L842), which follows the proof of Theorem 5 with CASTER's placements (E7) |
 
 Some proofs are adapted, with a notice in their docstrings, from other formalizations of the
 collection (Apache-2.0): the closed forms of the F84 and JC69 transition probabilities and the
@@ -125,12 +125,12 @@ independent sources, as Section 6 describes.
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| The strong law of large numbers | proof of Theorem 1: "by the law of large numbers" (eq. S15, p. S27) | `ProbabilityTheory.strong_law_ae_real`, in [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L232), with lean4-astral's passage from "almost surely for all large `k`" to a limit of probabilities ([`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem2.lean#L117)) |
+| The strong law of large numbers | proof of Theorem 1: "by the law of large numbers" (eq. S15, p. S27) | `ProbabilityTheory.strong_law_ae_real`, in [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L182), with lean4-astral's passage from "almost surely for all large `k`" to a limit of probabilities ([`Astral.tendsto_measure_of_ae_eventually`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L119)) |
 | The pattern law on a tree (eq. S24) and Felsenstein's pruning recursion | Proposition 2 | [`Phylogenetics.quartetPatternProb`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L49), [`Phylogenetics.treePatternProb`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L68) |
 | Summing out the leaves outside a set gives the pattern law on the induced tree, with the lengths of the merged edges added | proof of Theorem 1, premise 3 (E2) | [`Phylogenetics.treePatternProb_marginal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L156) |
 | The pulley principle: under a reversible model the pattern law on four leaves depends only on the unrooted tree | Proposition 2 ("irrespective of the species tree topology"), Proposition 1 | [`Phylogenetics.treePatternProb_quartet`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L555) |
 | A rate `μ(t) Q` along a branch gives the transition matrix `exp ((∫ μ) • Q)`; the closed forms of eq. S22, S34 and S36 solve the forward equation | Models and notations, Proposition 2 | [`Phylogenetics.transition_of_rate`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/Substitution.lean#L115), [`Caster.transition_eq`](../../Caster/Model.lean#L78), [`Matrix.exp_smul_eq_of_hasDerivAt`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/ForMathlib/Analysis/MatrixExponential.lean#L79) |
-| A binary tree is determined by its quartet trees, so that `ΔQ` is not empty for `S* ≠ S` | eq. S14 | [`Phylogenetics.subset_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L1074), in [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L232) |
+| A binary tree is determined by its quartet trees, so that `ΔQ` is not empty for `S* ≠ S` | eq. S14 | [`Phylogenetics.subset_of_forall_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L1074), in [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L182) |
 
 ### Does the paper use each cited result correctly?
 
@@ -163,7 +163,7 @@ representative table of the proof of Proposition 2 (p. S37, eq. S31, introduced 
 Fig. 1D") use the product form `φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`, where
 `φ_R(x, y)` is `2 π_A π_G` for two equal purines, `-(π_A² + π_G²)` for two distinct purines and `0`
 otherwise, and `φ_Y` the same for pyrimidines. It gives these two kinds of columns each other's
-weights ([`Caster.f84Printed_ne`](../../Caster/Weights.lean#L122), [`Caster.f84Weight_eq_phi`](../../Caster/Weights.lean#L94)). The two tables agree exactly when
+weights ([`Caster.f84Printed_ne`](../../Caster/Weights.lean#L123), [`Caster.f84Weight_eq_phi`](../../Caster/Weights.lean#L95)). The two tables agree exactly when
 `π_A π_G / π_R² = π_C π_T / π_Y²`: in particular for equal frequencies within the classes, and for
 strand-symmetric frequencies (`π_A = π_T`, `π_C = π_G`).
 
@@ -172,7 +172,7 @@ Take `(π_A, π_C, π_G, π_T) = (2/5, 1/5, 1/10, 3/10)`, `κ = 0` (F81), and a 
 `e^{-λℓ} = 19/20` on the pendant edges of `a` and `b`, `3/5` on those of `c` and `d`, and `99/100`
 on the internal edge. The printed weights give `ab|cd` the expected weight `-44627/2500000000`,
 below the common value `-9957/1250000000` of `ac|bd` and `ad|bc`; the product form gives
-`9747/625000000`, `0` and `0` ([`Caster.printed_not_prop2`](../../Caster/Prop2.lean#L1418), in the Challenge as
+`9747/625000000`, `0` and `0` ([`Caster.printed_not_prop2`](../../Caster/Prop2.lean#L1416), in the Challenge as
 [`CasterChallenge.printed_not_prop2`](../../palomar/Caster/Challenge.lean#L705)). With `e^{-λℓ} = 19/20, 3/5, 19/20, 3/5` on `a, b, c, d` and
 `99/100` on the internal edge, the printed weights also give the two alternatives different
 expected weights, by `4851/200000000`, so the equality in eq. S21 fails as well (computed for
@@ -181,8 +181,8 @@ incomplete lineage sorting whose gene trees concentrate near this gene tree, The
 fails with the printed weights (an argument by continuity, not formalized).
 
 The proof computes with the product form, and with it Proposition 2 and Theorem 1 hold
-([`Caster.prop2_f84`](../../Caster/Prop2.lean#L1330), [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2506)): the figure and the table misstate the weights. The
-formalization uses the weights of eq. S9 and S31 ([`Caster.f84Weight`](../../Caster/Weights.lean#L68)). The same exchange is in
+([`Caster.prop2_f84`](../../Caster/Prop2.lean#L1328), [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2501)): the figure and the table misstate the weights. The
+formalization uses the weights of eq. S9 and S31 ([`Caster.f84Weight`](../../Caster/Weights.lean#L69)). The same exchange is in
 the Fig. 1D of the 2023 preprint; ASTER's implementation uses the product form. No correction was
 found (Section 10).
 
@@ -195,14 +195,14 @@ species two facts carry it to each quartet:
 
 - the gene tree restricted to the four species is a gene tree of the multispecies coalescent with
   coalescence times on the quartet species tree that `S` induces, with the induced rates
-  (lean4-wastral's [`Wastral.marginal_quartet`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/MSCTimes/Marginal.lean#L50));
+  (lean4-wastral's [`Wastral.marginal_quartet`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/MSCTimes/Marginal.lean#L50));
 - the pattern of a site at the four species has the law on the induced tree, whose edges carry
   the sums of the lengths of the edges they merge ([`Phylogenetics.treePatternProb_marginal`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L156), by
   stationarity), and this law depends only on the unrooted tree
   ([`Phylogenetics.treePatternProb_quartet`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Models/SiteLaw.lean#L555), by reversibility).
 
 Neither is stated in the paper. Both hold, and premise 3 follows as the paper says
-([`Caster.premise3_site`](../../Caster/Consistency.lean#L2439), [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2454)). Theorem 1 stands.
+([`Caster.premise3_site`](../../Caster/Consistency.lean#L2434), [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2449)). Theorem 1 stands.
 
 ### E3. Theorem 1: the law of large numbers needs identically distributed genes (pp. S2, S26-S27)
 
@@ -226,8 +226,8 @@ strong law of large numbers applies to the per-gene differences of eq. S14. Read
 distribution for each gene, uniformly bounded, the example above satisfies it, and it is not
 enough. The formalization states Theorem 1 with independent, identically distributed genes, their
 parameters drawn from a law `ν` that satisfies the other conditions of Remark 2
-([`Caster.IsRateLaw`](../../Caster/Consistency.lean#L1597), [`Caster.IsSiteSchemeLaw`](../../Caster/Consistency.lean#L1606), [`Caster.IsPairSchemeLaw`](../../Caster/Consistency.lean#L1613)), and with this reading
-Theorem 1 holds ([`Caster.theorem1_site`](../../Caster/Consistency.lean#L2506), [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2518)). A uniform positive lower bound
+([`Caster.IsRateLaw`](../../Caster/Consistency.lean#L1592), [`Caster.IsSiteSchemeLaw`](../../Caster/Consistency.lean#L1601), [`Caster.IsPairSchemeLaw`](../../Caster/Consistency.lean#L1608)), and with this reading
+Theorem 1 holds ([`Caster.theorem1_site`](../../Caster/Consistency.lean#L2501), [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2513)). A uniform positive lower bound
 on the expected gaps of the genes would serve as well. Eq. S15 also writes a limit of
 probabilities as an equality.
 
@@ -300,7 +300,7 @@ one gene tree: premise 3 for a pair unit under the coalescent with recombination
 its own, which the paper does not consider. It holds. For each quartet tree of the species tree
 and each alternative, the expected LM pair weight of a pair of sites with any recombination rate
 `R` between them, sharing their substitution process, favours the quartet tree by a margin that
-does not depend on `R` ([`Caster.Hudson.premise3_pairLaw`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1109)). The proof runs on the chain of the four
+does not depend on `R` ([`Caster.Hudson.premise3_pairLaw`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1106)). The proof runs on the chain of the four
 relevant pieces of ancestral material on the quartet: whether a pair has merged is a two-state
 chain of its own whatever `R`; below the top of the internal branch the pair of the quartet tree
 stays apart with the least probability; and every configuration of an alternative is worth at most
@@ -311,7 +311,7 @@ equilibrium of two pairs ([`Caster.Hudson.hudson_equilibrium_pairs`](../../Caste
 species tree's branch lengths) and the reduction for units of different laws
 ([`Caster.consistent_of_linked_family`](../../Caster/Linkage.lean#L305)), CASTER-pair is consistent along a genome of pairs, with
 any recombination inside the pairs and rates between pairs bounded below
-([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1155)). The shared substitution process is needed
+([`Caster.Hudson.caster_pair_consistent_hudson_full`](../../Caster/Hudson/PairUnit/BridgeH3.lean#L1152)). The shared substitution process is needed
 (Section 6).
 
 ### E6. CASTER-pair's switching rule (main text p. 8; pp. S11-S12)
@@ -376,8 +376,8 @@ weights. On one five-leaf gene tree in Felsenstein's zone, the rule without grou
 `E[w(ab|cd)] - E[w(ad|bc)] ≈ -0.00324`. These values are computations for this audit, not in Lean.
 
 The statement that holds is that of the summed weights `LM1 + LM2 + LM3` on every pair, consistent
-under F81 and K81 ([`Caster.theorem1_pair_sum`](../../Caster/Consistency.lean#L2642)), beside the LM1 weights alone under LM1
-([`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2518)). ASTER's current implementation decides the weights by another rule, not
+under F81 and K81 ([`Caster.theorem1_pair_sum`](../../Caster/Consistency.lean#L2637)), beside the LM1 weights alone under LM1
+([`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2513)). ASTER's current implementation decides the weights by another rule, not
 examined here.
 
 ### E7. The running time of the two-step search (pp. S10-S11)
@@ -410,8 +410,8 @@ the following patterns and weights", lists representative patterns (eq. S28-S29)
 "`E[w_i(ab|cd) - w_i(ac|bd) | G_i] = (1/8) e^{-4/3 (l_a + l_b + l_c + l_d)} (1 - e^{-4/3 l_x})`"
 (eq. S30). That is the gap of the representative patterns, written with the notation of the
 weights. Each representative stands for six terms of the weights of Fig. 1C, and their gap is
-`(3/4) e^{-4/3 (l_a + l_b + l_c + l_d)} (1 - e^{-4/3 l_x})`, six times eq. S30 ([`Caster.eq_S30`](../../Caster/Prop2.lean#L870),
-[`Caster.prop2_jc69`](../../Caster/Prop2.lean#L921)). Proposition 2 asserts only some `α, β, γ > 0`, so it stands, with `γ = 3/4`
+`(3/4) e^{-4/3 (l_a + l_b + l_c + l_d)} (1 - e^{-4/3 l_x})`, six times eq. S30 ([`Caster.eq_S30`](../../Caster/Prop2.lean#L867),
+[`Caster.prop2_jc69`](../../Caster/Prop2.lean#L919)). Proposition 2 asserts only some `α, β, γ > 0`, so it stands, with `γ = 3/4`
 for JC69; the constant matters to any use of the gap, such as a bound on the number of sites.
 
 ### E9. Eq. S33, the F84 gap (p. S37)
@@ -423,7 +423,7 @@ the representative weights. The weights of eq. S9 and S31 are the sum of four pi
 `χ ∈ {a, g}` and `ψ ∈ {c, t}`; relabelling the bases and the frequencies together maps each piece
 to the representative one without changing eq. S33, so their gap is
 `8 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)(l_a + l_b + l_c + l_d)} (1 - e^{-λ l_x})`, four times eq. S33
-([`Caster.eq_S33`](../../Caster/Prop2.lean#L1137), [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1330)). Proposition 2 stands, as in E8.
+([`Caster.eq_S33`](../../Caster/Prop2.lean#L1135), [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1328)). Proposition 2 stands, as in E8.
 
 ### E10. The caption of fig. S1 (p. S41)
 
@@ -433,11 +433,11 @@ true quartet tree and an incorrect one, when the patterns `XX|YZ` and `YZ|XX` ge
 the only weight `x` that leads to positive gap scores for both Felsenstein and Farris trees across
 all `r` values." On `1 ≤ r < 12` this is false: the weights with positive gaps on both trees for
 every such `r` form an interval, about `[-0.5159, -0.4784]`, and `x = -49/100` is one of them
-([`Caster.figS1_unique_false`](../../Caster/FigS1.lean#L263), in the Challenge; its Felsenstein gap stays positive up to
-`r ≈ 14.22`). Over all `r ≥ 1` the claim holds ([`Caster.figS1_unique`](../../Caster/FigS1.lean#L299), in the Challenge): as `r`
+([`Caster.figS1_unique_false`](../../Caster/FigS1.lean#L258), in the Challenge; its Felsenstein gap stays positive up to
+`r ≈ 14.22`). Over all `r ≥ 1` the claim holds ([`Caster.figS1_unique`](../../Caster/FigS1.lean#L294), in the Challenge): as `r`
 grows the two gaps tend to `-(3/16)(2x + 1)E³` and `(3/16)(2x + 1)E²`, `E = e^{-2/15}`, of opposite
 signs unless `x = -1/2`. The main text's conclusion, "leaving us with `-1/2` as a viable weight"
-(p. 8), stands: `-1/2` gives both trees a positive gap for every `r` ([`Caster.figS1_half`](../../Caster/FigS1.lean#L256)). Panel
+(p. 8), stands: `-1/2` gives both trees a positive gap for every `r` ([`Caster.figS1_half`](../../Caster/FigS1.lean#L251)). Panel
 B is plotted from `r = 0`, outside the range of panel A.
 
 ### E11. Typos
@@ -463,17 +463,17 @@ B is plotted from `r = 0`, outside the range of panel A.
 
 | Where | Missing hypothesis | Counterexample without it | In the formalization |
 | --- | --- | --- | --- |
-| Theorem 1, under the model of p. S2 (E3) | the parameters of the genes are identically distributed (Remark 2 read with one distribution), or the expected gaps of the genes are bounded below | rates scaled by `c_i` with `∑ c_i < ∞`: with positive probability no gene has a substitution and every tree ties (on paper) | the genes are independent and identically distributed in [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2506) and [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2518) |
-| The running time of the two-step search (E7) | condition (6) of weighted ASTRAL's Theorem 5 | one constant column: every placement ties, and a run costs `Θ(n² k)` | hypothesis [`Wastral.Condition6`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Score/Condition6.lean#L25) of [`Caster.dac_cost`](../../Caster/DAC.lean#L842); [`Caster.dac_cost_unconditional_false`](../../Caster/DAC.lean#L983) |
+| Theorem 1, under the model of p. S2 (E3) | the parameters of the genes are identically distributed (Remark 2 read with one distribution), or the expected gaps of the genes are bounded below | rates scaled by `c_i` with `∑ c_i < ∞`: with positive probability no gene has a substitution and every tree ties (on paper) | the genes are independent and identically distributed in [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2501) and [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2513) |
+| The running time of the two-step search (E7) | condition (6) of weighted ASTRAL's Theorem 5 | one constant column: every placement ties, and a run costs `Θ(n² k)` | hypothesis [`Wastral.Condition6`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Score/Condition6.lean#L29) of [`Caster.dac_cost`](../../Caster/DAC.lean#L842); [`Caster.dac_cost_unconditional_false`](../../Caster/DAC.lean#L983) |
 
 ## 5. Redundant hypotheses
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| Proposition 2 under F84, and eq. S33 | `κ ≥ 0`: the identity holds for every real `κ`; `κ ≥ 0` keeps the denominator of eq. S35 positive, so that `λ > 0` and the constants `α = λ(1 + κ)` and `β = λ` of eq. S17 are positive | [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1330) and [`Caster.eq_S33`](../../Caster/Prop2.lean#L1137) take any `κ`; [`Caster.prop2_site`](../../Caster/Prop2.lean#L2104), [`Caster.eq_S35`](../../Caster/Prop2.lean#L1393) and the Challenge keep `0 ≤ κ` |
-| Theorem 1, Remark 2 (1) | "uniformly bounded": the weights are bounded by `2` for every positive frequency vector (premise 2, [`Caster.weights_bounded`](../../Caster/Prop2.lean#L2162)), and the lengths in substitution units need only locally integrable rates | [`Caster.IsRateLaw`](../../Caster/Consistency.lean#L1597) asks for positive, measurable, locally integrable rates, with no bound |
-| Fig. S1 (`figS1:equal`, `figS1:half`) | `1 ≤ r < 12`: `Felsenstein(-1/2, r) = Farris(-1/2, r) > 0` for every real `r` | [`Caster.figS1_equal`](../../Caster/FigS1.lean#L250), [`Caster.figS1_half`](../../Caster/FigS1.lean#L256) take any `r` |
-| Eq. S8-S10 | that `P₁, P₂, P₃` form a tripartition: the closed forms hold for any three sets of species | [`Caster.eq_S8`](../../Caster/Scoring.lean#L370), [`Caster.eq_S9`](../../Caster/Scoring.lean#L406), [`Caster.eq_S10`](../../Caster/Scoring.lean#L507) |
+| Proposition 2 under F84, and eq. S33 | `κ ≥ 0`: the identity holds for every real `κ`; `κ ≥ 0` keeps the denominator of eq. S35 positive, so that `λ > 0` and the constants `α = λ(1 + κ)` and `β = λ` of eq. S17 are positive | [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1328) and [`Caster.eq_S33`](../../Caster/Prop2.lean#L1135) take any `κ`; [`Caster.prop2_site`](../../Caster/Prop2.lean#L2103), [`Caster.eq_S35`](../../Caster/Prop2.lean#L1391) and the Challenge keep `0 ≤ κ` |
+| Theorem 1, Remark 2 (1) | "uniformly bounded": the weights are bounded by `2` for every positive frequency vector (premise 2, [`Caster.weights_bounded`](../../Caster/Prop2.lean#L2161)), and the lengths in substitution units need only locally integrable rates | [`Caster.IsRateLaw`](../../Caster/Consistency.lean#L1592) asks for positive, measurable, locally integrable rates, with no bound |
+| Fig. S1 (`figS1:equal`, `figS1:half`) | `1 ≤ r < 12`: `Felsenstein(-1/2, r) = Farris(-1/2, r) > 0` for every real `r` | [`Caster.figS1_equal`](../../Caster/FigS1.lean#L245), [`Caster.figS1_half`](../../Caster/FigS1.lean#L251) take any `r` |
+| Eq. S8-S10 | that `P₁, P₂, P₃` form a tripartition: the closed forms hold for any three sets of species | [`Caster.eq_S8`](../../Caster/Scoring.lean#L359), [`Caster.eq_S9`](../../Caster/Scoring.lean#L395), [`Caster.eq_S10`](../../Caster/Scoring.lean#L496) |
 
 The facts that the proofs use without citation are proved in their general form: the pattern law
 summed over the leaves outside a set is the law on the induced tree for any lengths of the edges
@@ -488,7 +488,7 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
   [`Caster/Model.lean`](../../Caster/Model.lean) proves that the two descriptions agree
   ([`Caster.su_length_eq`](../../Caster/Model.lean#L49), [`Caster.transition_eq`](../../Caster/Model.lean#L78), [`Caster.pair_survival`](../../Caster/Model.lean#L88)).
 - **Gene trees** are drawn from lean4-phylogenetics' multispecies coalescent with coalescence
-  times (Section 2). The rates of a gene form a rate field `ρ` ([`Wastral.MSCRateField`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Length/MSCTimes/Variable.lean#L51): substitutions per
+  times (Section 2). The rates of a gene form a rate field `ρ` ([`Wastral.MSCRateField`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Length/MSCTimes/Variable.lean#L51): substitutions per
   coalescent unit on the branch above each species node, at each height), and the SU length of an
   edge of the gene tree is the integral of `ρ` along its lineage.
 - **Sites and pairs.** A site evolves on the gene tree from the gene's equilibrium frequencies
@@ -514,8 +514,8 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
 - **"Statistically consistent estimator"** is read as: the probability that the unrooted species
   tree is the only binary tree of largest score tends to one as the number of genes grows. Ties
   count as failures.
-- **The F84 weights** are those of eq. S9 and S31 ([`Caster.f84Weight`](../../Caster/Weights.lean#L68)); the printed table is
-  [`Caster.f84PrintedWeight`](../../Caster/Weights.lean#L108) (E1).
+- **The F84 weights** are those of eq. S9 and S31 ([`Caster.f84Weight`](../../Caster/Weights.lean#L69)); the printed table is
+  [`Caster.f84PrintedWeight`](../../Caster/Weights.lean#L109) (E1).
 - **Proposition 1** is stated on lean4-wastral's four-species trees, the caterpillar
   `(((a,b),c),d)` and the balanced tree `((a,b),(c,d))`, the two cases of the proof up to
   relabelling, with a positive internal branch.
@@ -530,16 +530,16 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
   [`Caster.lm23_params`](../../Caster/Models.lean#L467)).
 - **"With deep coalescence, the expected scores of all three topologies are the same"** (p. 8) holds
   for the expectations over the event of deep coalescence, not for each coalescent history: the
-  histories cancel in pairs ([`Caster.deep_coalescence_site`](../../Caster/Consistency.lean#L1503), [`Caster.deep_coalescence_pair`](../../Caster/Consistency.lean#L1526)).
+  histories cancel in pairs ([`Caster.deep_coalescence_site`](../../Caster/Consistency.lean#L1498), [`Caster.deep_coalescence_pair`](../../Caster/Consistency.lean#L1521)).
 - **"Sites with exactly two distinct nucleotide bases for a quartet clearly support one of the
   topologies"** (p. 2) holds for the patterns `XX|YY`; the patterns with three copies of one base
-  and one of another get the weight `0` for every topology ([`Caster.jcWeight_informative`](../../Caster/Weights.lean#L191)).
+  and one of another get the weight `0` for every topology ([`Caster.jcWeight_informative`](../../Caster/Weights.lean#L192)).
 - **Algorithms 1 and 2** are relations over every rule for breaking ties ([`Caster.IsGreedyRun`](../../Caster/Search.lean#L98),
-  [`Caster.IsCasterOutput`](../../Caster/Search.lean#L124), with lean4-wastral's [`Wastral.IsDPTraceback`](https://github.com/formal-phylogenetics/lean4-wastral/blob/7957ad726a065859244d70a59be3adb9ad24601c/Wastral/Algorithm/DP.lean#L83)); Algorithm 2 is rooted at
+  [`Caster.IsCasterOutput`](../../Caster/Search.lean#L124), with lean4-wastral's [`Wastral.IsDPTraceback`](https://github.com/formal-phylogenetics/lean4-wastral/blob/bf764bfe380c513e14a6f19ede50a3a1b4129a08/Wastral/Algorithm/DP.lean#L83)); Algorithm 2 is rooted at
   a leaf, as its line 2 says. **Theorem 2** reads "the result of the greedy search" as every tree
   that Algorithm 1 can build in each order of a finite family, and every tree that the search
   returns from them: each is the species tree with probability tending to one
-  ([`Caster.theorem2_site`](../../Caster/Search.lean#L651), [`Caster.theorem2_pair`](../../Caster/Search.lean#L683)). "With a finite number of sites, different
+  ([`Caster.theorem2_site`](../../Caster/Search.lean#L650), [`Caster.theorem2_pair`](../../Caster/Search.lean#L682)). "With a finite number of sites, different
   orders can produce different suboptimal topologies" is an explicit alignment of four columns on
   five species ([`Caster.order_matters`](../../Caster/Search.lean#L484)).
 - **The running times** count operations: one unit per site for each operation on the `k × 4`
@@ -553,7 +553,7 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
   CASTER's text.
 - **Several sites per gene** (p. S5): the number of sites of a gene is drawn independently of its
   gene tree and parameters ("not adversarially designed"), with a finite mean, and some gene has a
-  site ([`Caster.theorem_multiSite`](../../Caster/MultiSite.lean#L789)).
+  site ([`Caster.theorem_multiSite`](../../Caster/MultiSite.lean#L726)).
 - **The Hudson coalescent** is the multispecies coalescent with recombination on `k` sites, with
   one lineage sampled per species: in each population every pair of lineages coalesces at rate
   one, and a lineage recombines at each breakpoint inside the span of its ancestral material at
@@ -569,11 +569,11 @@ for `π`, neither a rate matrix nor a stationary `π` ([`Phylogenetics.treePatte
   grouping ([`Caster.groupedWeight`](../../Caster/Switching/Rules.lean#L55), the rule for `n ≥ 20`, where a pair counts only when its two
   columns have the same number of letters).
 - **Fig. S1.** The paper reads its claims off plots; the formalization derives them from a closed
-  form of the JC69 gap with the weight `x` ([`Caster.figS1_gap`](../../Caster/FigS1.lean#L84)). "As we decrease the
+  form of the JC69 gap with the weight `x` ([`Caster.figS1_gap`](../../Caster/FigS1.lean#L79)). "As we decrease the
   three-nucleotide vote from 0 toward `-1/2` we start to favor the right topology for Felsenstein's
   zone while retaining positive scores for Farris'" (p. 8) is read as: for `x ∈ [-1/2, 0]` the
   Farris tree keeps a positive gap, and a weight that recovers the Felsenstein tree keeps recovering
-  it down to `-1/2` ([`Caster.figS1_toward_half`](../../Caster/FigS1.lean#L220)); Felsenstein's gap is not monotone in `x` at
+  it down to `-1/2` ([`Caster.figS1_toward_half`](../../Caster/FigS1.lean#L215)); Felsenstein's gap is not monotone in `x` at
   `r = 1`. The same theorem gives "letting three-nucleotide sites favor combining taxa with a shared
   letter ... would make this worse": a weight `x > 0` recovers the Felsenstein tree only where
   `x = 0` does.
@@ -601,7 +601,7 @@ it along the paper's route:
   numbers for identically distributed genes (E3), then eq. S14-S15: on the event that every quartet
   tree of the species tree outweighs its alternatives, the species tree is the unique maximum.
 - Proposition 1: the pulley principle and Proposition 2 make the excesses of the expected weights
-  functions of the cherry lengths of the three quartet trees ([`Caster.cons_givenTree_gaps`](../../Caster/Consistency.lean#L489)). The
+  functions of the cherry lengths of the three quartet trees ([`Caster.cons_givenTree_gaps`](../../Caster/Consistency.lean#L484)). The
   paper's sets of coalescent histories "with the same coalescent times ... but different unrooted
   topologies" (cases a-e, pp. S30-S33) are the orbits of measure-preserving involutions of the
   sources that exchange `b` and `c` in the choices of the coalescing pairs, and exchange the cherry
@@ -642,7 +642,7 @@ These claims have no proof in the paper, and the formalization proves them by ar
   extended to any rate field by approximation; the linkage equilibrium of two pairs; and the
   reduction for units of different laws (Section 3, E5).
 
-[`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1079) proves the JC69 gap by another argument, outside the chain of
+[`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1077) proves the JC69 gap by another argument, outside the chain of
 Theorem 1 (Section 11).
 
 The route check records, with their reasons, the uses of results that the paper's proofs take for
@@ -663,10 +663,10 @@ and prints this table.
 <!-- generated: lake env lean scripts/Audit.lean -->
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
-| eq:1 | [`Caster.eq1`](../../Caster/Weights.lean#L387) | none |
-| eq:1, unique | [`Caster.existsUnique_displays`](../../Caster/Weights.lean#L403) | none |
-| main:jc69-informative | [`Caster.jcWeight_informative`](../../Caster/Weights.lean#L191) | none |
-| main:f84-signs | [`Caster.f84Weight_signs`](../../Caster/Weights.lean#L204) | none |
+| eq:1 | [`Caster.eq1`](../../Caster/Weights.lean#L382) | none |
+| eq:1, unique | [`Phylogenetics.IsBinaryTree.existsUnique_displays`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/Splits.lean#L922) | none |
+| main:jc69-informative | [`Caster.jcWeight_informative`](../../Caster/Weights.lean#L192) | none |
+| main:f84-signs | [`Caster.f84Weight_signs`](../../Caster/Weights.lean#L205) | none |
 | fig1c:example | [`Caster.fig1c`](../../Caster/Examples.lean#L37) | none |
 | fig1b:example | [`Caster.fig1b`](../../Caster/Examples.lean#L188) | none |
 | fig1b:ae-cd | [`Caster.fig1b_caption`](../../Caster/Examples.lean#L237) | none |
@@ -683,52 +683,52 @@ and prints this table.
 | supp:lm23-lumpable | [`Caster.lm23_lumpable`](../../Caster/Models.lean#L317) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
 | supp:lm23-lumpable, strong | [`Caster.lumpable_of_strongly`](../../Caster/Models.lean#L239) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
 | supp:lm1-params | [`Caster.lm1_params`](../../Caster/Models.lean#L381) | none |
-| main:msc-quartet | [`Caster.main_msc_quartet`](../../Caster/Consistency.lean#L1549) | [`External.Astral.quartet_prob_lt`](../../Caster/External/Astral/Quartet.lean#L26) |
-| main:no-ils-same, site | [`Caster.deep_coalescence_site`](../../Caster/Consistency.lean#L1503) | none |
-| main:no-ils-same, pair | [`Caster.deep_coalescence_pair`](../../Caster/Consistency.lean#L1526) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| eq:S22 | [`Caster.eq_S22`](../../Caster/Prop2.lean#L616) | none |
-| eq:S30 | [`Caster.eq_S30`](../../Caster/Prop2.lean#L870) | none |
-| eq:S35 | [`Caster.eq_S35`](../../Caster/Prop2.lean#L1393) | none |
-| eq:S33 | [`Caster.eq_S33`](../../Caster/Prop2.lean#L1137) | none |
-| eq:S44 | [`Caster.eq_S44`](../../Caster/Prop2.lean#L1851) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| eq:S45 | [`Caster.eq_S45`](../../Caster/Prop2.lean#L1861) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| eq:S47 | [`Caster.lumpedPair_eq_coupled`](../../Caster/Prop2.lean#L1949) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| eq:S48 | [`Caster.prop2_lm1_coupled`](../../Caster/Prop2.lean#L1986) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| prop2, JC69 | [`Caster.prop2_jc69`](../../Caster/Prop2.lean#L921) | none |
-| prop2, F84 | [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1330) | none |
-| prop2, LM1 | [`Caster.prop2_lm1`](../../Caster/Prop2.lean#L1876) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| prop2, LM2 | [`Caster.prop2_lm2`](../../Caster/Prop2.lean#L2062) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| prop2, LM3 | [`Caster.prop2_lm3`](../../Caster/Prop2.lean#L2082) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| prop2, site | [`Caster.prop2_site`](../../Caster/Prop2.lean#L2104) | none |
-| prop2, pair | [`Caster.prop2_pair`](../../Caster/Prop2.lean#L2125) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| prop1, site | [`Caster.prop1_site`](../../Caster/Consistency.lean#L1559) | none |
-| prop1, pair | [`Caster.prop1_pair`](../../Caster/Consistency.lean#L1576) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| thm1:premises | [`Caster.weights_bounded`](../../Caster/Prop2.lean#L2162) | none |
-| thm1:premises, site | [`Caster.premise3_site`](../../Caster/Consistency.lean#L2439) | none |
-| thm1:premises, pair | [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2454) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| thm1, on a species set | [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L232) | none |
-| thm1, site | [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2506) | none |
-| thm1, pair | [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2518) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| main:pair-sum | [`Caster.theorem1_pair_sum`](../../Caster/Consistency.lean#L2642) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
-| supp:multi-site | [`Caster.theorem_multiSite`](../../Caster/MultiSite.lean#L789) | none |
+| main:msc-quartet | [`Caster.main_msc_quartet`](../../Caster/Consistency.lean#L1544) | [`External.Astral.quartet_prob_lt`](../../Caster/External/Astral/Quartet.lean#L26) |
+| main:no-ils-same, site | [`Caster.deep_coalescence_site`](../../Caster/Consistency.lean#L1498) | none |
+| main:no-ils-same, pair | [`Caster.deep_coalescence_pair`](../../Caster/Consistency.lean#L1521) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| eq:S22 | [`Caster.eq_S22`](../../Caster/Prop2.lean#L613) | none |
+| eq:S30 | [`Caster.eq_S30`](../../Caster/Prop2.lean#L867) | none |
+| eq:S35 | [`Caster.eq_S35`](../../Caster/Prop2.lean#L1391) | none |
+| eq:S33 | [`Caster.eq_S33`](../../Caster/Prop2.lean#L1135) | none |
+| eq:S44 | [`Caster.eq_S44`](../../Caster/Prop2.lean#L1850) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| eq:S45 | [`Caster.eq_S45`](../../Caster/Prop2.lean#L1860) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| eq:S47 | [`Caster.lumpedPair_eq_coupled`](../../Caster/Prop2.lean#L1948) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| eq:S48 | [`Caster.prop2_lm1_coupled`](../../Caster/Prop2.lean#L1985) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| prop2, JC69 | [`Caster.prop2_jc69`](../../Caster/Prop2.lean#L919) | none |
+| prop2, F84 | [`Caster.prop2_f84`](../../Caster/Prop2.lean#L1328) | none |
+| prop2, LM1 | [`Caster.prop2_lm1`](../../Caster/Prop2.lean#L1875) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| prop2, LM2 | [`Caster.prop2_lm2`](../../Caster/Prop2.lean#L2061) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| prop2, LM3 | [`Caster.prop2_lm3`](../../Caster/Prop2.lean#L2081) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| prop2, site | [`Caster.prop2_site`](../../Caster/Prop2.lean#L2103) | none |
+| prop2, pair | [`Caster.prop2_pair`](../../Caster/Prop2.lean#L2124) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| prop1, site | [`Caster.prop1_site`](../../Caster/Consistency.lean#L1554) | none |
+| prop1, pair | [`Caster.prop1_pair`](../../Caster/Consistency.lean#L1571) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| thm1:premises | [`Caster.weights_bounded`](../../Caster/Prop2.lean#L2161) | none |
+| thm1:premises, site | [`Caster.premise3_site`](../../Caster/Consistency.lean#L2434) | none |
+| thm1:premises, pair | [`Caster.premise3_pair`](../../Caster/Consistency.lean#L2449) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| thm1, on a species set | [`Caster.consistent_of_quartetGaps`](../../Caster/ConsistencyAux.lean#L182) | none |
+| thm1, site | [`Caster.theorem1_site`](../../Caster/Consistency.lean#L2501) | none |
+| thm1, pair | [`Caster.theorem1_pair`](../../Caster/Consistency.lean#L2513) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| main:pair-sum | [`Caster.theorem1_pair_sum`](../../Caster/Consistency.lean#L2637) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| supp:multi-site | [`Caster.theorem_multiSite`](../../Caster/MultiSite.lean#L726) | none |
 | supp:hudson | [`Caster.consistent_of_linked_weights`](../../Caster/Linkage.lean#L371) | none |
 | supp:hudson, Theorem 1's data | [`Caster.consistent_of_linked`](../../Caster/Linkage.lean#L389) | none |
 | supp:hudson, one site | [`Caster.Hudson.hudson_marginal`](../../Caster/Hudson/Marginal.lean#L190) | none |
 | supp:hudson, two sites | [`Caster.Hudson.hudson_equilibrium`](../../Caster/Hudson/Equilibrium.lean#L62) | none |
 | supp:hudson, genome data | [`Caster.Hudson.hudsonGenomeLaw_map_eval`](../../Caster/Hudson/Genome.lean#L349) | none |
 | supp:hudson, CASTER-site | [`Caster.Hudson.caster_consistent_hudson`](../../Caster/Hudson/Consistency.lean#L61) | none |
-| supp:S7 | [`Caster.eq_S7`](../../Caster/Scoring.lean#L236) | none |
-| supp:S8 | [`Caster.eq_S8`](../../Caster/Scoring.lean#L370) | none |
-| supp:S9 | [`Caster.eq_S9`](../../Caster/Scoring.lean#L406) | none |
-| supp:S9, weights | [`Caster.f84Weight_eq_phi`](../../Caster/Weights.lean#L94) | none |
-| supp:S10 | [`Caster.eq_S10`](../../Caster/Scoring.lean#L507) | none |
-| supp:S10, LM2-3 | [`Caster.eq_S10_lm23`](../../Caster/Scoring.lean#L526) | none |
+| supp:S7 | [`Caster.eq_S7`](../../Caster/Scoring.lean#L231) | none |
+| supp:S8 | [`Caster.eq_S8`](../../Caster/Scoring.lean#L359) | none |
+| supp:S9 | [`Caster.eq_S9`](../../Caster/Scoring.lean#L395) | none |
+| supp:S9, weights | [`Caster.f84Weight_eq_phi`](../../Caster/Weights.lean#L95) | none |
+| supp:S10 | [`Caster.eq_S10`](../../Caster/Scoring.lean#L496) | none |
+| supp:S10, LM2-3 | [`Caster.eq_S10_lm23`](../../Caster/Scoring.lean#L515) | none |
 | supp:alg1 | [`Caster.greedy_placement`](../../Caster/Search.lean#L171) | none |
 | supp:alg1, tripartitions | [`Caster.placement_tripartitions`](../../Caster/Search.lean#L296) | none |
 | supp:alg1, entries | [`Caster.wrEntries_eq`](../../Caster/Cost.lean#L437) | none |
 | supp:alg1, cost | [`Caster.wrCost_le`](../../Caster/Cost.lean#L772) | none |
-| thm2, site | [`Caster.theorem2_site`](../../Caster/Search.lean#L651) | none |
-| thm2, pair | [`Caster.theorem2_pair`](../../Caster/Search.lean#L683) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
+| thm2, site | [`Caster.theorem2_site`](../../Caster/Search.lean#L650) | none |
+| thm2, pair | [`Caster.theorem2_pair`](../../Caster/Search.lean#L682) | [`External.KemenySnell1976.theorem_6_3_2`](../../Caster/External/KemenySnell1976/Lumpability.lean#L139) |
 | main:alg2 | [`Caster.alg2_optimal`](../../Caster/Search.lean#L250) | none |
 | main:alg2, runs | [`Caster.exists_alg2_output`](../../Caster/Search.lean#L280) | none |
 | main:greedy-infinite | [`Caster.order_matters`](../../Caster/Search.lean#L484) | none |
@@ -745,13 +745,13 @@ and prints this table.
 | supp:lowmem | [`Caster.lowMemCost_not_nlogn`](../../Caster/Cost.lean#L986) | none |
 | supp:lowmem, bound | [`Caster.lowMemCost_le`](../../Caster/Cost.lean#L1086) | none |
 | supp:lowmem, by size | [`Caster.sizeOrder_held_le`](../../Caster/Cost.lean#L1115) | none |
-| figS1:zero | [`Caster.figS1_zero`](../../Caster/FigS1.lean#L198) | none |
-| figS1:zero, interval | [`Caster.figS1_toward_half`](../../Caster/FigS1.lean#L220) | none |
-| figS1:minus-one | [`Caster.figS1_minus_one`](../../Caster/FigS1.lean#L238) | none |
-| figS1:equal | [`Caster.figS1_equal`](../../Caster/FigS1.lean#L250) | none |
-| figS1:half | [`Caster.figS1_half`](../../Caster/FigS1.lean#L256) | none |
-| figS1:unique | [`Caster.figS1_unique_false`](../../Caster/FigS1.lean#L263) | none |
-| figS1:unique, r ≥ 1 | [`Caster.figS1_unique`](../../Caster/FigS1.lean#L299) | none |
+| figS1:zero | [`Caster.figS1_zero`](../../Caster/FigS1.lean#L193) | none |
+| figS1:zero, interval | [`Caster.figS1_toward_half`](../../Caster/FigS1.lean#L215) | none |
+| figS1:minus-one | [`Caster.figS1_minus_one`](../../Caster/FigS1.lean#L233) | none |
+| figS1:equal | [`Caster.figS1_equal`](../../Caster/FigS1.lean#L245) | none |
+| figS1:half | [`Caster.figS1_half`](../../Caster/FigS1.lean#L251) | none |
+| figS1:unique | [`Caster.figS1_unique_false`](../../Caster/FigS1.lean#L258) | none |
+| figS1:unique, r ≥ 1 | [`Caster.figS1_unique`](../../Caster/FigS1.lean#L294) | none |
 <!-- end generated -->
 
 The route check ([`scripts/route_check.py`](../../scripts/route_check.py)) confirms that every proof
@@ -774,7 +774,7 @@ Not mathematical claims:
   CASTER assumes that equilibrium frequencies do not change dramatically across SNPs" (p. S12). If
   the SNP set keeps only biallelic columns, the input is selected by the letters of whole columns:
   on four taxa the JC69 score of the kept columns is that of fig. S1's weight `x = 0`, which
-  recovers Felsenstein's zone tree incorrectly ([`Caster.figS1_zero`](../../Caster/FigS1.lean#L198)), the F84 weights keep only
+  recovers Felsenstein's zone tree incorrectly ([`Caster.figS1_zero`](../../Caster/FigS1.lean#L193)), the F84 weights keep only
   the patterns `R₁R₁|Y₁Y₁`, with the same sign of the gap, and on five taxa a species tree in
   Felsenstein's zone can be ranked below a wrong tree (computations for this audit, checked
   independently); dropping constant columns, which have weight `0`, changes nothing;
@@ -1109,7 +1109,7 @@ collection.
   distinct bases, a sum of weights of the form of eq. S9 at equal frequencies, one for each way of
   lumping the bases into two pairs; relabelling the bases leaves JC69 unchanged and carries each
   lumping to that of purines and pyrimidines, so the gap is that of F84 at equal frequencies with
-  `κ = 0`, without the representative patterns and the computer algebra of eq. S25-S30. Checked in Lean ([`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1079), lean4-aster's argument).
+  `κ = 0`, without the representative patterns and the computer algebra of eq. S25-S30. Checked in Lean ([`Caster.prop2_jc69_of_lumpings`](../../Caster/Prop2.lean#L1077), lean4-aster's argument).
 - **The equality of the alternatives.** For JC69 and for F84 with balanced frequencies, the equality
   `E[w(ac|bd)] = E[w(ad|bc)]` of Proposition 2 is that of Lake's invariants (Section 10), with no
   computation; the identities of the weights were checked over all 256 patterns, by script.

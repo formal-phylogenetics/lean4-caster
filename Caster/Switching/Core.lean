@@ -77,7 +77,7 @@ theorem sum_pathEdges_eq_pairLength (G : GeneTreeData X) (hl : G.tree.leafSet = 
   unfold pathEdges GeneTreeData.pairLength GeneTreeData.edges
   congr 1
   ext C
-  simp only [mem_filter, mem_erase, hl, cons_card_inter_pair C had]
+  simp only [mem_filter, mem_erase, hl, Finset.card_inter_pair C had]
   constructor
   · rintro ⟨hC, h | h⟩
     · refine ⟨⟨fun hCu => h.2 (hCu ▸ mem_univ d), hC⟩, ?_⟩

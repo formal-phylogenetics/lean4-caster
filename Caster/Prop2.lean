@@ -81,12 +81,6 @@ def expectedPairWeight (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleoti
 
 /-! ### The expected weight as a sum over the internal nodes -/
 
-/-- A sum over the four nucleotides. -/
-private theorem prop2_sum4 {M : Type*} [AddCommMonoid M] (f : Nucleotide → M) :
-    ∑ x, f x = f A + f G + f C + f T := by
-  rw [show (univ : Finset Nucleotide) = {A, G, C, T} from rfl, sum_insert (by decide),
-    sum_insert (by decide), sum_insert (by decide), sum_singleton, add_assoc, add_assoc]
-
 /-- The expected weight of one site on the gene tree `ab|cd` (eq. S24, S25) when the transition
 probabilities along a branch of length `ℓ` are `P ℓ`. -/
 private def prop2_E (π : Nucleotide → ℝ) (P : ℝ → Nucleotide → Nucleotide → ℝ)
@@ -231,7 +225,7 @@ private theorem prop2_hasDerivAt_f84P {π : Nucleotide → ℝ} (hπ : ∑ x, π
     (hR : piR π ≠ 0) (hY : piY π ≠ 0) (κ s : ℝ) (x y : Nucleotide) :
     HasDerivAt (fun t => prop2_f84P π κ t x y)
       (∑ z, prop2_f84P π κ s x z * prop2_f84Gen π κ z y) s := by
-  have hT : π T = 1 - π A - π G - π C := by rw [prop2_sum4] at hπ; linarith
+  have hT : π T = 1 - π A - π G - π C := by rw [Nucleotide.sum_univ] at hπ; linarith
   unfold piR at hR
   unfold piY at hY
   have h1 : HasDerivAt (fun t => Real.exp (-((1 + κ) * t)))
@@ -246,7 +240,7 @@ private theorem prop2_hasDerivAt_f84P {π : Nucleotide → ℝ} (hπ : ∑ x, π
   generalize Real.exp (-((1 + κ) * s)) = a
   generalize Real.exp (-s) = b
   cases x <;> cases y <;>
-    simp [prop2_sum4, Finset.sum_erase_eq_sub, prop2_within, prop2_classFreq, piR, piY,
+    simp [Nucleotide.sum_univ, Finset.sum_erase_eq_sub, prop2_within, prop2_classFreq, piR, piY,
       IsPurine] <;>
     field_simp <;> rw [hT] <;> ring
 
@@ -288,8 +282,9 @@ private theorem prop2_transition_f84 {π : Nucleotide → ℝ} (hπ : IsPosDist 
 private theorem prop2_jc69_eq : jc69Rate = f84Rate uniformFreq 0 := by
   ext x y
   cases x <;> cases y <;>
-    norm_num [jc69Rate, f84Rate, f84Lambda, withDiagonal, uniformFreq, piR, piY, prop2_sum4,
-      Finset.sum_erase_eq_sub, IsPurine, show Fintype.card Nucleotide = 4 from rfl]
+    norm_num [jc69Rate, f84Rate, f84Lambda, withDiagonal, uniformFreq, piR, piY,
+      Nucleotide.sum_univ, Finset.sum_erase_eq_sub, IsPurine,
+      show Fintype.card Nucleotide = 4 from rfl]
 
 /-- `λ = 4/3` for equal frequencies and `κ = 0`. -/
 private theorem prop2_f84Lambda_uniform : f84Lambda uniformFreq 0 = 4 / 3 := by
@@ -312,7 +307,7 @@ private theorem prop2_f84_denom_pos {π : Nucleotide → ℝ} (hπ : IsPosDist �
     0 < (1 - π A ^ 2 - π G ^ 2 - π C ^ 2 - π T ^ 2) * piR π * piY π +
       2 * κ * (π A * π G * piY π + π C * π T * piR π) := by
   obtain ⟨hp, hs⟩ := hπ
-  rw [prop2_sum4] at hs
+  rw [Nucleotide.sum_univ] at hs
   have h1 : 1 - π A ^ 2 - π G ^ 2 - π C ^ 2 - π T ^ 2 =
       2 * (π A * π G + π A * π C + π A * π T + π G * π C + π G * π T + π C * π T) := by
     linear_combination (-(π A + π G + π C + π T + 1)) * hs
@@ -362,7 +357,8 @@ private theorem prop2_psiR_zero (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a b 
     (hu : u.IsPurine = false) (hv : v.IsPurine = false) :
     ∑ x, ∑ y, prop2_f84P π κ ℓ₁ u x * prop2_f84P π κ ℓ₂ v y * prop2_wR a b c d x y = 0 := by
   cases u <;> cases v <;> simp [IsPurine] at hu hv <;>
-    simp only [prop2_sum4, prop2_wR, prop2_f84_off π κ _ (show C.IsPurine ≠ A.IsPurine by decide),
+    simp only [Nucleotide.sum_univ, prop2_wR,
+      prop2_f84_off π κ _ (show C.IsPurine ≠ A.IsPurine by decide),
       prop2_f84_off π κ _ (show C.IsPurine ≠ G.IsPurine by decide),
       prop2_f84_off π κ _ (show T.IsPurine ≠ A.IsPurine by decide),
       prop2_f84_off π κ _ (show T.IsPurine ≠ G.IsPurine by decide), mul_zero, add_zero] <;>
@@ -374,7 +370,8 @@ private theorem prop2_psiY_zero (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a b 
     (hu : u.IsPurine = true) (hv : v.IsPurine = true) :
     ∑ x, ∑ y, prop2_f84P π κ ℓ₁ u x * prop2_f84P π κ ℓ₂ v y * prop2_wY a b c d x y = 0 := by
   cases u <;> cases v <;> simp [IsPurine] at hu hv <;>
-    simp only [prop2_sum4, prop2_wY, prop2_f84_off π κ _ (show A.IsPurine ≠ C.IsPurine by decide),
+    simp only [Nucleotide.sum_univ, prop2_wY,
+      prop2_f84_off π κ _ (show A.IsPurine ≠ C.IsPurine by decide),
       prop2_f84_off π κ _ (show A.IsPurine ≠ T.IsPurine by decide),
       prop2_f84_off π κ _ (show G.IsPurine ≠ C.IsPurine by decide),
       prop2_f84_off π κ _ (show G.IsPurine ≠ T.IsPurine by decide), mul_zero, add_zero] <;>
@@ -415,7 +412,7 @@ private theorem prop2_psiR_cancel (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a 
       π G * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ G x * prop2_f84P π κ ℓ₂ v y * prop2_wR a b c d x y =
       0 := by
   cases v <;> simp [IsPurine] at hv <;>
-    simp [prop2_sum4, prop2_wR, prop2_f84P, prop2_within, prop2_classFreq, IsPurine] <;>
+    simp [Nucleotide.sum_univ, prop2_wR, prop2_f84P, prop2_within, prop2_classFreq, IsPurine] <;>
     linear_combination (Real.exp (-((1 + κ) * ℓ₁)) +
       (Real.exp (-ℓ₁) - Real.exp (-((1 + κ) * ℓ₁))) * (π A + π G) / piR π +
       (1 - Real.exp (-ℓ₁)) * (π A + π G)) * (1 - Real.exp (-ℓ₂)) * hm
@@ -428,7 +425,7 @@ private theorem prop2_psiY_cancel (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a 
       π T * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ T x * prop2_f84P π κ ℓ₂ v y * prop2_wY a b c d x y =
       0 := by
   cases v <;> simp [IsPurine] at hv <;>
-    simp [prop2_sum4, prop2_wY, prop2_f84P, prop2_within, prop2_classFreq, IsPurine] <;>
+    simp [Nucleotide.sum_univ, prop2_wY, prop2_f84P, prop2_within, prop2_classFreq, IsPurine] <;>
     linear_combination (Real.exp (-((1 + κ) * ℓ₁)) +
       (Real.exp (-ℓ₁) - Real.exp (-((1 + κ) * ℓ₁))) * (π C + π T) / piY π +
       (1 - Real.exp (-ℓ₁)) * (π C + π T)) * (1 - Real.exp (-ℓ₂)) * hm
@@ -439,7 +436,7 @@ private theorem prop2_phiR_diag (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a b 
     π A * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ A x * prop2_f84P π κ ℓ₂ A y * prop2_wR a b c d x y +
       π G * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ G x * prop2_f84P π κ ℓ₂ G y * prop2_wR a b c d x y =
       Real.exp (-((1 + κ) * ℓ₁)) * Real.exp (-((1 + κ) * ℓ₂)) * (π A * a + π G * d) := by
-  simp [prop2_sum4, prop2_wR, prop2_f84P, prop2_within, prop2_classFreq, IsPurine]
+  simp [Nucleotide.sum_univ, prop2_wR, prop2_f84P, prop2_within, prop2_classFreq, IsPurine]
   linear_combination
     (Real.exp (-((1 + κ) * ℓ₁)) * ((Real.exp (-ℓ₂) - Real.exp (-((1 + κ) * ℓ₂))) / piR π +
         (1 - Real.exp (-ℓ₂))) +
@@ -455,7 +452,7 @@ private theorem prop2_phiY_diag (π : Nucleotide → ℝ) (κ ℓ₁ ℓ₂ a b 
     π C * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ C x * prop2_f84P π κ ℓ₂ C y * prop2_wY a b c d x y +
       π T * ∑ x, ∑ y, prop2_f84P π κ ℓ₁ T x * prop2_f84P π κ ℓ₂ T y * prop2_wY a b c d x y =
       Real.exp (-((1 + κ) * ℓ₁)) * Real.exp (-((1 + κ) * ℓ₂)) * (π C * a + π T * d) := by
-  simp [prop2_sum4, prop2_wY, prop2_f84P, prop2_within, prop2_classFreq, IsPurine]
+  simp [Nucleotide.sum_univ, prop2_wY, prop2_f84P, prop2_within, prop2_classFreq, IsPurine]
   linear_combination
     (Real.exp (-((1 + κ) * ℓ₁)) * ((Real.exp (-ℓ₂) - Real.exp (-((1 + κ) * ℓ₂))) / piY π +
         (1 - Real.exp (-ℓ₂))) +
@@ -476,9 +473,9 @@ private theorem prop2_assemble_true (π : Nucleotide → ℝ) (Pe : Nucleotide �
     ∑ u, ∑ v, π u * Pe u v * (Φ₁ u * Ψ₁ v) + ∑ u, ∑ v, π u * Pe u v * (Φ₂ u * Ψ₂ v) =
       r * ((π A * Φ₁ A + π G * Φ₁ G) * (π C * Ψ₁ C + π T * Ψ₁ T) +
         (π C * Φ₂ C + π T * Φ₂ T) * (π A * Ψ₂ A + π G * Ψ₂ G)) := by
-  simp only [prop2_sum4, h₁.1, h₁.2, h₂.1, h₂.2, h₃.1, h₃.2, h₄.1, h₄.2, hPe A C (by decide),
-    hPe A T (by decide), hPe G C (by decide), hPe G T (by decide), hPe C A (by decide),
-    hPe C G (by decide), hPe T A (by decide), hPe T G (by decide)]
+  simp only [Nucleotide.sum_univ, h₁.1, h₁.2, h₂.1, h₂.2, h₃.1, h₃.2, h₄.1, h₄.2,
+    hPe A C (by decide), hPe A T (by decide), hPe G C (by decide), hPe G T (by decide),
+    hPe C A (by decide), hPe C G (by decide), hPe T A (by decide), hPe T G (by decide)]
   ring
 
 /-- The expected weight of an alternative is `0` when `Φ₁`, `Ψ₂` behave as the sums against a
@@ -500,7 +497,7 @@ private theorem prop2_assemble_alt (π : Nucleotide → ℝ) (Pe : Nucleotide �
     (c₄ : ∀ v, v.IsPurine = false → π A * Ψ₂ A v + π G * Ψ₂ G v = 0) :
     ∑ u, ∑ v, π u * Pe u v * (Φ₁ u v * Ψ₁ u v) +
       ∑ u, ∑ v, π u * Pe u v * (Φ₂ u v * Ψ₂ u v) = 0 := by
-  simp only [prop2_sum4, z₁ C C rfl rfl, z₁ C T rfl rfl, z₁ T C rfl rfl, z₁ T T rfl rfl,
+  simp only [Nucleotide.sum_univ, z₁ C C rfl rfl, z₁ C T rfl rfl, z₁ T C rfl rfl, z₁ T T rfl rfl,
     z₂ A A rfl rfl, z₂ A G rfl rfl, z₂ G A rfl rfl, z₂ G G rfl rfl,
     z₃ A A rfl rfl, z₃ A G rfl rfl, z₃ G A rfl rfl, z₃ G G rfl rfl,
     z₄ C C rfl rfl, z₄ C T rfl rfl, z₄ T C rfl rfl, z₄ T T rfl rfl,
@@ -722,8 +719,8 @@ private theorem prop2_jc_S25 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
       · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.1
       · rfl
   simp only [e1, e2, e3]
-  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
-    and_true, true_and, and_false, false_and, ↓reduceIte]
+  simp only [Nucleotide.sum_univ, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false,
+    and_self, and_true, true_and, and_false, false_and, ↓reduceIte]
   ring
 
 /-- **Eq. S26 and eq. S27**: the expected JC69 weight of `ac|bd`, counted in the same way. -/
@@ -761,8 +758,8 @@ private theorem prop2_jc_S26 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
       · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.2.1
       · rfl
   simp only [e1, e2, e3]
-  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
-    and_true, true_and, and_false, false_and, ↓reduceIte]
+  simp only [Nucleotide.sum_univ, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false,
+    and_self, and_true, true_and, and_false, false_and, ↓reduceIte]
   ring
 
 /-- The analogue of eq. S26 for `ad|bc`, counted in the same way. -/
@@ -800,8 +797,8 @@ private theorem prop2_jc_adbc (ℓa ℓb ℓc ℓd ℓx : ℝ) :
       · exact (prop2_jc_S27_triple ℓa ℓb ℓc ℓd ℓx h).2.2.2.2.2
       · rfl
   simp only [e1, e2, e3]
-  simp only [prop2_sum4, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false, and_self,
-    and_true, true_and, and_false, false_and, ↓reduceIte]
+  simp only [Nucleotide.sum_univ, ne_eq, reduceCtorEq, not_false_eq_true, not_true_eq_false,
+    and_self, and_true, true_and, and_false, false_and, ↓reduceIte]
   ring
 
 /-- The representative patterns of eq. S28 for `ab|cd`: `+1` for `aa|cc` and `cc|aa`, `-1` for
@@ -877,7 +874,8 @@ theorem eq_S30 (ℓa ℓb ℓc ℓd ℓx : ℝ) :
         expectedSiteWeight uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx (toACBD jcRepWeight)) := by
   refine ⟨?_, ?_⟩
   · rw [prop2_jc_S28, prop2_jc_S29]
-    simp only [quartetPatternProb, eq_S22, prop2_sum4, uniformFreq, reduceCtorEq, ↓reduceIte]
+    simp only [quartetPatternProb, eq_S22, Nucleotide.sum_univ, uniformFreq, reduceCtorEq,
+      ↓reduceIte]
     rw [show Real.exp (-(4 / 3) * (ℓa + ℓb + ℓc + ℓd)) = Real.exp (-(4 / 3) * ℓa) *
         Real.exp (-(4 / 3) * ℓb) * Real.exp (-(4 / 3) * ℓc) * Real.exp (-(4 / 3) * ℓd) by
           rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]; ring_nf]
@@ -905,7 +903,7 @@ private theorem prop2_jc_alt (ℓa ℓb ℓc ℓd ℓx : ℝ) :
       quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C C A -
         quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx A C G A -
         quartetPatternProb uniformFreq jc69Rate ℓa ℓb ℓc ℓd ℓx C A A G := by
-  simp only [quartetPatternProb, eq_S22, prop2_sum4, uniformFreq, reduceCtorEq, ↓reduceIte]
+  simp only [quartetPatternProb, eq_S22, Nucleotide.sum_univ, uniformFreq, reduceCtorEq, ↓reduceIte]
   generalize Real.exp (-(4 / 3) * ℓa) = qa
   generalize Real.exp (-(4 / 3) * ℓb) = qb
   generalize Real.exp (-(4 / 3) * ℓc) = qc
@@ -1397,13 +1395,13 @@ theorem eq_S35 {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ} (hκ : 
   have hD := (prop2_f84_denom_pos hπ hκ).ne'
   have hT : π T = 1 - π A - π G - π C := by
     have := hπ.2
-    rw [prop2_sum4] at this
+    rw [Nucleotide.sum_univ] at this
     linarith
   have hS : expectedRate π (f84Rate π κ) = f84Lambda π κ *
       (((1 - π A ^ 2 - π G ^ 2 - π C ^ 2 - π T ^ 2) * piR π * piY π +
         2 * κ * (π A * π G * piY π + π C * π T * piR π)) / (piR π * piY π)) := by
     simp only [expectedRate, f84Rate, Matrix.smul_apply, smul_eq_mul, withDiagonal]
-    simp [prop2_sum4, Finset.sum_erase_eq_sub, IsPurine]
+    simp [Nucleotide.sum_univ, Finset.sum_erase_eq_sub, IsPurine]
     unfold piR piY at *
     field_simp
     rw [hT]
@@ -1421,7 +1419,8 @@ theorem printed_not_prop2 :
       expectedSiteWeight π (f84Rate π 0) ℓa ℓb ℓc ℓd ℓx (f84PrintedWeight π) <
         expectedSiteWeight π (f84Rate π 0) ℓa ℓb ℓc ℓd ℓx (toACBD (f84PrintedWeight π)) := by
   have hπ : IsPosDist prop2_πex :=
-    ⟨fun x => by cases x <;> norm_num [prop2_πex], by rw [prop2_sum4]; norm_num [prop2_πex]⟩
+    ⟨fun x => by cases x <;> norm_num [prop2_πex],
+      by rw [Nucleotide.sum_univ]; norm_num [prop2_πex]⟩
   have hlam : 0 < f84Lambda prop2_πex 0 := prop2_f84Lambda_pos hπ le_rfl
   have hex : ∀ r : ℝ, 1 < r → ∃ ℓ : ℝ, 0 < ℓ ∧ Real.exp (-(f84Lambda prop2_πex 0 * ℓ)) = r⁻¹ :=
     fun r hr => by
@@ -1441,7 +1440,7 @@ theorem printed_not_prop2 :
   unfold toACBD
   beta_reduce
   rw [prop2_E_add, prop2_E_add, prop2_E_mul_ab, prop2_E_mul_ab, prop2_E_mul_ac, prop2_E_mul_ac]
-  simp only [prop2_sum4, prop2_f84P_zero, e₁, e₂, e₃]
+  simp only [Nucleotide.sum_univ, prop2_f84P_zero, e₁, e₂, e₃]
   norm_num [prop2_πex, prop2_wR, prop2_wY]
 
 /-! ### LM models -/
@@ -1488,7 +1487,7 @@ private theorem prop2_exp_two (p s : ℝ) :
 private theorem prop2_piY_eq {π : Nucleotide → ℝ} (hπ : IsPosDist π) :
     piY π = 1 - piR π := by
   have := hπ.2
-  rw [prop2_sum4] at this
+  rw [Nucleotide.sum_univ] at this
   unfold piR piY
   linarith
 
@@ -1827,7 +1826,7 @@ private theorem prop2_lm {π π' : Nucleotide → ℝ} {Q : Matrix Nucleotide Nu
 /-- The classes `R`, `Y` have the frequencies `Π*` of eq. S3. -/
 private theorem prop2_fib_RY (π : Nucleotide → ℝ) (c : Bool) :
     ∑ x ∈ univ.filter (classRY · = c), π x = lumpedFreq π c := by
-  rw [Finset.sum_filter, prop2_sum4]
+  rw [Finset.sum_filter, Nucleotide.sum_univ]
   cases c <;> simp [classRY, IsPurine, lumpedFreq, piR, piY]
 
 /-- The total rate `λ` of the lumped chain of LM1 is positive: `λ π_Y` is the rate from `A` into
@@ -2169,7 +2168,7 @@ theorem weights_bounded {π : Nucleotide → ℝ} (hπ : IsPosDist π) :
   have hC := hπ.1 C
   have hT := hπ.1 T
   have hs := hπ.2
-  rw [prop2_sum4] at hs
+  rw [Nucleotide.sum_univ] at hs
   have hphiR : ∀ x y, |phiR π x y| ≤ 1 := by
     intro x y
     unfold phiR

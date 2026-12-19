@@ -23,9 +23,9 @@ namespace Caster.Hudson
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- The smallest cluster of a shape holding `S`. -/
-def shapeMrca (s : Finset X × Finset (Finset X)) (S : Finset X) : Finset X :=
-  (s.2.filter (S ⊆ ·)).inf id
+/-- The smallest cluster of a shape holding `S` (`Phylogenetics.lca`). -/
+abbrev shapeMrca (s : Finset X × Finset (Finset X)) (S : Finset X) : Finset X :=
+  lca s.2 S
 
 /-- In a built tree, the smallest cluster holding a nonempty set of taxa is a cluster, at the
 height of their most recent common ancestor. -/
@@ -40,7 +40,7 @@ private theorem shapeMrca_spec {T : TimedTree X} (hT : T.Built) {S : Finset X}
     intro C hC
     have hC' := mem_filter.1 hC
     obtain ⟨z, hz⟩ := hSne
-    rcases clusters_laminar_of_nodup hT.nodup hK.1 hC'.1 with h | h | h
+    rcases GeneTree.laminar_clusters hT.nodup _ hK.1 _ hC'.1 with h | h | h
     · exact h
     · exact (eq_of_subset_of_card_le h (hmin C hC)).symm ▸ subset_rfl
     · exact absurd (hC'.2 hz) (disjoint_left.1 h (hK.2 hz))

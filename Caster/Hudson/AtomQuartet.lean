@@ -76,8 +76,8 @@ structure QuartetFit (σ : SpeciesTree X) (ρ : MSCRateField X) (e : Fin 4 ↪ X
 
 /-! ### The species of the quartet in a cluster -/
 
-/-- The species of the quartet in `C`. -/
-def quartetIn (e : Fin 4 ↪ X) (C : Finset X) : Finset (Fin 4) := univ.filter fun s => e s ∈ C
+/-- The species of the quartet in `C` (`Wastral.quartetTrace`). -/
+abbrev quartetIn (e : Fin 4 ↪ X) (C : Finset X) : Finset (Fin 4) := Wastral.quartetTrace e C
 
 /-- The species below the second node: `2, 3` in the balanced tree, `0, 1, 2` in the
 caterpillar. -/
@@ -94,10 +94,10 @@ instance (bal : Bool) (S : Finset (Fin 4)) : Decidable (AllowedQ bal S) := by
 
 theorem mem_quartetIn {e : Fin 4 ↪ X} {C : Finset X} {s : Fin 4} :
     s ∈ quartetIn e C ↔ e s ∈ C := by
-  simp [quartetIn]
+  simp [Wastral.quartetTrace]
 
 theorem quartetIn_mono {e : Fin 4 ↪ X} {C C' : Finset X} (h : C ⊆ C') :
-    quartetIn e C ⊆ quartetIn e C' := fun _ hs => mem_quartetIn.2 (h (mem_quartetIn.1 hs))
+    quartetIn e C ⊆ quartetIn e C' := Wastral.quartetTrace_mono e h
 
 private theorem quartetIn_compat {σ : SpeciesTree X} (e : Fin 4 ↪ X) {C C' : Finset X}
     (hC : C ∈ σ.clusters) (hC' : C' ∈ σ.clusters) :
@@ -192,9 +192,7 @@ theorem quartetIn_qnode {Q : Finset (Fin 4)} {K : Finset X} (hK : K ∈ σ.clust
       have := quartetIn_mono (e := e) (qnode_subset (σ := σ) hK hKQ.symm.subset)
       rwa [hKQ] at this) (subset_quartetIn_qnode Q)
 
-theorem quartetIn_univ : quartetIn e (univ : Finset X) = univ := by
-  ext s
-  simp [mem_quartetIn]
+theorem quartetIn_univ : quartetIn e (univ : Finset X) = univ := Wastral.quartetTrace_univ e
 
 /-- A cluster holding the species of `Q` but not those of `Q'` lies between the node of `Q` and
 that of `Q'`. -/

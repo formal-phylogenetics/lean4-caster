@@ -38,27 +38,27 @@ namespace Caster
 /-! ### JC69 -/
 
 /-- A sum over the four nucleotides, term by term. -/
-theorem sw_sum_nucleotide (f : Nucleotide → ℝ) : ∑ x, f x = f A + f G + f C + f T := by
-  rw [show (univ : Finset Nucleotide) = {A, G, C, T} by ext x; cases x <;> simp]
-  simp [add_assoc]
+@[deprecated "use `Phylogenetics.Nucleotide.sum_univ`" (since := "2026-12-14")]
+theorem sw_sum_nucleotide (f : Nucleotide → ℝ) : ∑ x, f x = f A + f G + f C + f T :=
+  Nucleotide.sum_univ f
 
 /-- JC69 is a rate matrix. -/
 theorem sw_isRateMatrix_jc69 : IsRateMatrix jc69Rate := by
   refine ⟨fun x y hxy => ?_, fun x => ?_⟩
   · simp only [jc69Rate, hxy, ite_false]
     norm_num
-  · rw [sw_sum_nucleotide]
+  · rw [Nucleotide.sum_univ]
     cases x <;> norm_num [jc69Rate]
 
 /-- The uniform frequencies are stationary for JC69. -/
 theorem sw_isStationary_jc69 : IsStationary uniformFreq jc69Rate := by
   intro y
-  rw [sw_sum_nucleotide]
+  rw [Nucleotide.sum_univ]
   cases y <;> norm_num [uniformFreq, jc69Rate]
 
 /-- The uniform frequencies sum to one. -/
 theorem sw_sum_uniformFreq : ∑ x, uniformFreq x = 1 := by
-  rw [sw_sum_nucleotide]
+  rw [Nucleotide.sum_univ]
   norm_num [uniformFreq]
 
 /-- The matrix of a saturated edge: every entry `1/4`. -/
