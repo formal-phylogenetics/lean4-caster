@@ -25,20 +25,20 @@ rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
 [[require]]
 name = "PhyloAstral"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
-rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
+rev = "347864ddfa34dbda467db92071993b7354348f97"
 
 # wASTRAL (Zhang, Mirarab 2022), which this paper builds on.
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "bf764bfe380c513e14a6f19ede50a3a1b4129a08"
+rev = "b488f6f1649a7ecfff12ed70172ab7014aa0234b"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on: the four-taxon theorem of the
 # multispecies coalescent.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "318df7cf88593066f667bf8f1f00092baa461201"
+rev = "679562c6e88b2831eb649d66f9e80d13d834a812"
 
 [[require]]
 name = "mathlib"
