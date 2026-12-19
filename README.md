@@ -53,18 +53,18 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Lemma 1 ✓ | [`Caster.lemma1`](Caster/Models.lean#L289) | Lumping LM1 into purines and pyrimidines gives, for every branch length, a lumpable transition matrix with the two-state chain of eq. S3. |
+| Lemma 1 ✓ | [`Caster.lemma1`](Caster/Models.lean#L284) | Lumping LM1 into purines and pyrimidines gives, for every branch length, a lumpable transition matrix with the two-state chain of eq. S3. |
 | Proposition 2 ✓ | [`Caster.prop2_site`](Caster/Prop2.lean#L2104), [`Caster.prop2_pair`](Caster/Prop2.lean#L2125) | On a gene tree `ab\|cd`, the expected weight of `ab\|cd` exceeds those of `ac\|bd` and `ad\|bc`, which are equal, by `γ e^{-α(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-β ℓx})`, under JC69, F84 and the LM models. |
 | Eq. S30, S33 | [`Caster.prop2_jc69`](Caster/Prop2.lean#L921), [`Caster.prop2_f84`](Caster/Prop2.lean#L1330) | `γ = 3/4` for JC69 and `8 π_A π_C π_G π_T π_R π_Y` for F84. |
 | Fig. 1D ✓ | [`Caster.printed_not_prop2`](Caster/Prop2.lean#L1418) | With the F84 weights as printed, an alternative topology has the larger expected weight on a gene tree. |
-| Proposition 1 | [`Caster.prop1_site`](Caster/Consistency.lean#L1558), [`Caster.prop1_pair`](Caster/Consistency.lean#L1575) | On a four-species tree `ab\|cd`, for every gene, the expected weight of `ab\|cd` exceeds those of the alternatives, which are equal. |
-| Theorem 1 ✓ | [`Caster.theorem1_site`](Caster/Consistency.lean#L2505), [`Caster.theorem1_pair`](Caster/Consistency.lean#L2517) | With independent, identically distributed genes, the probability that the species tree is the only binary tree of largest score tends to one. |
-| Theorem 1, summed pair weights | [`Caster.theorem1_pair_sum`](Caster/Consistency.lean#L2641) | The weights `LM1 + LM2 + LM3` on every pair are consistent under F81 and K81. |
+| Proposition 1 | [`Caster.prop1_site`](Caster/Consistency.lean#L1559), [`Caster.prop1_pair`](Caster/Consistency.lean#L1576) | On a four-species tree `ab\|cd`, for every gene, the expected weight of `ab\|cd` exceeds those of the alternatives, which are equal. |
+| Theorem 1 ✓ | [`Caster.theorem1_site`](Caster/Consistency.lean#L2506), [`Caster.theorem1_pair`](Caster/Consistency.lean#L2518) | With independent, identically distributed genes, the probability that the species tree is the only binary tree of largest score tends to one. |
+| Theorem 1, summed pair weights | [`Caster.theorem1_pair_sum`](Caster/Consistency.lean#L2642) | The weights `LM1 + LM2 + LM3` on every pair are consistent under F81 and K81. |
 | Switching rule | [`Caster.nodrop_not_consistent`](Caster/Switching.lean#L234), [`Caster.grouped_not_consistent`](Caster/Switching.lean#L530) | Under JC69, with rates allowed by Remark 2, a wrong tree outscores the species tree with probability tending to one under CASTER-pair's switching of weights. |
-| Theorem 2 | [`Caster.theorem2_site`](Caster/Search.lean#L650), [`Caster.theorem2_pair`](Caster/Search.lean#L682) | In every order of the species, the tree built by Algorithm 1, and the tree the search returns, is the species tree with probability tending to one. |
-| Algorithms 1, 2 | [`Caster.greedy_placement`](Caster/Search.lean#L170), [`Caster.alg2_optimal`](Caster/Search.lean#L249) | Each placement step returns a placement of largest score; Algorithm 2 returns a tree of largest score among those built from the tripartitions of the greedy trees. |
-| Running time | [`Caster.greedyCost_le`](Caster/Cost.lean#L782), [`Caster.wrHeld_not_log`](Caster/Cost.lean#L909), [`Caster.lowMemCost_not_nlogn`](Caster/Cost.lean#L985), [`Caster.sizeOrder_held_le`](Caster/Cost.lean#L1114) | Algorithm 1 takes `O(n² k)` operations; with the height order of line 17 the stack holds `Θ(√n)` matrices and the memory-saving variant takes `Θ(n^{3/2} k)` per placement; with the order by size, `O(log n)` and `O(nk log n)`. |
-| Two-step search | [`Caster.dac_cost`](Caster/DAC.lean#L841), [`Caster.dac_cost_unconditional_false`](Caster/DAC.lean#L982) | Under condition (6), `O(n^{1.5+ε} k)` operations with high probability; without it, `Θ(n² k)` can occur. |
+| Theorem 2 | [`Caster.theorem2_site`](Caster/Search.lean#L651), [`Caster.theorem2_pair`](Caster/Search.lean#L683) | In every order of the species, the tree built by Algorithm 1, and the tree the search returns, is the species tree with probability tending to one. |
+| Algorithms 1, 2 | [`Caster.greedy_placement`](Caster/Search.lean#L171), [`Caster.alg2_optimal`](Caster/Search.lean#L250) | Each placement step returns a placement of largest score; Algorithm 2 returns a tree of largest score among those built from the tripartitions of the greedy trees. |
+| Running time | [`Caster.greedyCost_le`](Caster/Cost.lean#L783), [`Caster.wrHeld_not_log`](Caster/Cost.lean#L910), [`Caster.lowMemCost_not_nlogn`](Caster/Cost.lean#L986), [`Caster.sizeOrder_held_le`](Caster/Cost.lean#L1115) | Algorithm 1 takes `O(n² k)` operations; with the height order of line 17 the stack holds `Θ(√n)` matrices and the memory-saving variant takes `Θ(n^{3/2} k)` per placement; with the order by size, `O(log n)` and `O(nk log n)`. |
+| Two-step search | [`Caster.dac_cost`](Caster/DAC.lean#L842), [`Caster.dac_cost_unconditional_false`](Caster/DAC.lean#L983) | Under condition (6), `O(n^{1.5+ε} k)` operations with high probability; without it, `Θ(n² k)` can occur. |
 | Several sites per gene | [`Caster.theorem_multiSite`](Caster/MultiSite.lean#L789) | Consistency holds with a random number of sites per gene, independent of its gene tree. |
 | Hudson coalescent | [`Caster.Hudson.caster_consistent_hudson`](Caster/Hudson/Consistency.lean#L61), [`Caster.Hudson.caster_pair_consistent_hudson_full`](Caster/Hudson/PairUnit/BridgeH3.lean#L1155), [`Caster.Hudson.hudson_equilibrium`](Caster/Hudson/Equilibrium.lean#L62) | Under the multispecies coalescent with recombination, two sites are within `C/R` of independence; CASTER-site is consistent over the sites of a genome, and CASTER-pair over its pairs, with any recombination inside a pair when its two sites share their substitution process. |
 | Fig. S1 ✓ | [`Caster.figS1_unique_false`](Caster/FigS1.lean#L263), [`Caster.figS1_unique`](Caster/FigS1.lean#L299) | A weight other than `-1/2` gives both zone trees positive gaps for every `1 ≤ r < 12`; over all `r ≥ 1`, `-1/2` is the only one. |
@@ -107,9 +107,10 @@ the Hudson coalescent, where the paper's sketch has a gap; the departure is in
 | Library | Provides |
 | --- | --- |
 | [Mathlib](https://github.com/leanprover-community/mathlib4) | The matrix exponential, probability, the strong law of large numbers |
-| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families and hierarchies, quartet trees and quartet support, species trees |
+| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families and hierarchies, quartet trees and quartet support, species trees; substitution models as continuous-time Markov chains and the law of a site pattern on a tree (pruning, marginalization, the pulley principle); the matrix exponential as a semigroup of transition matrices; the multispecies coalescent with coalescence times on any number of species |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
-| [lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral) | Weighted ASTRAL (Zhang, Mirarab 2022): the multispecies coalescent with coalescence times on any number of species and its marginalization to quartets, rate fields, the dynamic program over tripartitions, the two-step search and its running time |
+| [lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral) | The library of ASTRAL and the methods built on it: the placements of a species on a rooted tree, the weights restricted to a set of species |
+| [lean4-wastral](https://github.com/formal-phylogenetics/lean4-wastral) | Weighted ASTRAL (Zhang, Mirarab 2022): the multispecies coalescent on four species and its marginalization to quartets, rate fields, the dynamic program over tripartitions, the two-step search and its running time |
 | [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) | ASTRAL (Mirarab et al. 2014): the four-taxon theorem of the multispecies coalescent |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011), through lean4-astral and lean4-wastral | Allman, Degnan, Rhodes 2011: the four-taxon gene tree probabilities |
 | [lean4-complexity](https://github.com/vltanh/lean4-complexity), through lean4-astral, on CSLib | The complexity theory of lean4-astral's NP-hardness result, which this repository does not use |
@@ -130,7 +131,7 @@ lake env lake comparator --config=palomar/Caster/comparator.json
 ```sh
 lake exe cache get
 lake build
-lake build Phylogenetics PhyloSpeciesTree Allman2011 Astral Wastral Complexity
+lake build Phylogenetics PhyloSpeciesTree PhyloAstral Allman2011 Astral Wastral Complexity
 lake env lean scripts/Audit.lean
 python3 scripts/route_check.py check docs/Caster/paper_routes.tsv --accept docs/Caster/route_differences.tsv
 ```
@@ -143,7 +144,6 @@ libraries, which the third command builds.
 
 | Path | Holds |
 | --- | --- |
-| [`Caster/Foundations/`](Caster/Foundations) | Substitution models as continuous-time Markov chains, and the law of a site pattern on a tree: pruning, marginalization, the pulley principle |
 | [`Caster/Models.lean`](Caster/Models.lean), [`Caster/Weights.lean`](Caster/Weights.lean), [`Caster/Examples.lean`](Caster/Examples.lean) | The LM models and Lemma 1, the weights and Eq. 1, the examples of Fig. 1 |
 | [`Caster/Prop2.lean`](Caster/Prop2.lean) | Proposition 2 and eq. S22-S48 |
 | [`Caster/Consistency.lean`](Caster/Consistency.lean), [`Caster/ConsistencyAux.lean`](Caster/ConsistencyAux.lean), [`Caster/Measurability.lean`](Caster/Measurability.lean), [`Caster/Model.lean`](Caster/Model.lean), [`Caster/MultiSite.lean`](Caster/MultiSite.lean) | Proposition 1, Theorem 1, the model in absolute time, several sites per gene |
@@ -153,7 +153,8 @@ libraries, which the third command builds.
 | [`Caster/Cost.lean`](Caster/Cost.lean), [`Caster/DAC.lean`](Caster/DAC.lean) | The running time and memory of the search, and the two-step search |
 | [`Caster/FigS1.lean`](Caster/FigS1.lean) | The weight of three-base sites under JC69 (fig. S1) |
 | [`Caster/External/`](Caster/External) | The results the paper cites, proved ([README](Caster/External/README.md)) |
-| [`Caster/Basic/`](Caster/Basic) | General mathematics: the matrix exponential ([README](Caster/Basic/README.md)) |
+| [`Caster/Basic/`](Caster/Basic) | General mathematics: laws close in total variation ([README](Caster/Basic/README.md)) |
+| [`Caster/Foundations/`](Caster/Foundations) | Deprecated modules, each importing the module of lean4-phylogenetics (`Phylogenetics/Models/`) that holds its declarations under the same names: the substitution models and the law of a site pattern on a tree |
 | [`Caster/Defs.lean`](Caster/Defs.lean), [`Caster/Bridge.lean`](Caster/Bridge.lean), [`Caster/BridgeTrees.lean`](Caster/BridgeTrees.lean), [`Caster/BridgeData.lean`](Caster/BridgeData.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |
 | [`palomar/Caster/`](palomar/Caster) | The Palomar submission |
 | [`docs/Caster/`](docs/Caster) | The audit report, the credits, the routes of the paper's proofs |

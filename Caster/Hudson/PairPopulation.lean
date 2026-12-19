@@ -105,7 +105,7 @@ theorem popSourceLaw_firstStep {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (top : 
       ((events r st.1).map fun p => ENNReal.ofReal p.2 *
         H ((st.1.apply p.1 (st.2 + w)).settle, st.2 + w)).sum / ENNReal.ofReal lam
       else B.indicator 1 φ₀ := by
-    refine Measurable.ite (measurableSet_coe_lt_top (measurable_const_add _) top) ?_
+    refine Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add _) top) ?_
       measurable_const
     refine Measurable.div_const (hudson_measurable_list_sum _ _ fun p _ => ?_) _
     exact (hnext p.1).const_mul _
@@ -561,8 +561,8 @@ theorem GoodState.measurable_outPair [Nonempty X] {Ω : Type*} [MeasurableSpace 
     Measurable fun ω => outPair r T i j (S ω) (W ω) := by
   obtain ⟨x⟩ := ‹Nonempty X›
   have h := hS.outPop x r T hW (measurable_const (a := (0 : ℝ)))
-  exact (GoodForest.measurable_forestObs (h.forest x i)).prodMk
-    (GoodForest.measurable_forestObs (h.forest x j))
+  exact (Phylogenetics.GoodForest.measurable_forestObs (h.forest x i)).prodMk
+    (Phylogenetics.GoodForest.measurable_forestObs (h.forest x j))
 
 /-- **The forests of two sites leaving a population of finite length**: the bound of
 `tvClose_evPair`, for the forests of the state leaving the population. -/

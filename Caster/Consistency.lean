@@ -15,12 +15,13 @@ Theorem 1 and its proof (premises 1-3, eq. S14-S15), and Remark 2.
 
 **The model** ("Models and notations", supplementary p. S2-S3). The species tree is a binary
 `Phylogenetics.SpeciesTree X`, with its branch lengths in coalescent units (CU). The gene tree of a
-gene is drawn from the multispecies coalescent with coalescence times of lean4-wastral
-(`Wastral.mscGeneTree`, its sources drawn from `Wastral.mscSourcesLaw`). The substitution rates of
-the gene, which may vary across genes, across the branches of the species tree and along each
-branch, form a rate field `ρ` (`Wastral.MSCRateField`: substitutions per CU on the branch above each
-species node, at each height); the length of each edge of the gene tree in substitution units (SU)
-is the integral of the rate along its lineage (`Wastral.mscSuGeneTree`). A site then evolves on the
+gene is drawn from the multispecies coalescent with coalescence times of `Phylogenetics`
+(`Phylogenetics.mscGeneTree`, its sources drawn from `Phylogenetics.mscSourcesLaw`). The
+substitution rates of the gene, which may vary across genes, across the branches of the species
+tree and along each branch, form a rate field `ρ` of lean4-wastral (`Wastral.MSCRateField`:
+substitutions per CU on the branch above each species node, at each height); the length of each
+edge of the gene tree in substitution units (SU) is the integral of the rate along its lineage
+(`Wastral.mscSuGeneTree`). A site then evolves on the
 gene tree from the equilibrium frequencies `π` of the gene with its rate matrix `Q`
 (`sitePatternProb`); under CASTER-pair, two sites evolve independently on the same gene tree.
 The paper's population sizes `N_e(t)` and rates `μ_e(t)` in absolute time enter only through the CU
@@ -127,7 +128,7 @@ structure PairScheme where
 frequencies, `κ ≥ 0`, and the weights of eq. S31. -/
 def SiteScheme.IsCaster (s : SiteScheme) : Prop :=
   (s.π = uniformFreq ∧ s.Q = jc69Rate ∧ s.w = jcWeight) ∨
-    ∃ κ, 0 ≤ κ ∧ IsPosDistribution s.π ∧ s.Q = f84Rate s.π κ ∧ s.w = f84Weight s.π
+    ∃ κ, 0 ≤ κ ∧ IsPosDist s.π ∧ s.Q = f84Rate s.π κ ∧ s.w = f84Weight s.π
 
 /-- **CASTER-pair's schemes**: LM1, LM2 or LM3 with admissible parameters and the weights of
 fig. S2. -/
@@ -696,7 +697,7 @@ theorem cons_abs_geneMean_le
   have hlen : ∀ C ∈ (S.geneTree ω).tree.clusters, C ≠ univ →
       0 ≤ S.suLength ρ (S.geneTree ω) C := by
     intro C hC hCu
-    have hCe : C ∈ (S.geneTree ω).toGeneTreeData.edges :=
+    have hCe : C ∈ (Wastral.TimedTree.toGeneTreeData (S.geneTree ω)).edges :=
       mem_erase.2 ⟨fun h => hCu (h.trans hl), hC⟩
     have := hv.len_nonneg C hCe
     simp only [TimedTree.toGeneTreeData, sub_nonneg] at this
@@ -968,7 +969,7 @@ section Models
 stationary. -/
 theorem cons_isRateMatrix_of_isGTR {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
     (h : IsGTR π Q) :
-    IsRateMatrix Q ∧ IsStationary π Q ∧ IsReversible π Q ∧ IsPosDistribution π := by
+    IsRateMatrix Q ∧ IsStationary π Q ∧ IsReversible π Q ∧ IsPosDist π := by
   obtain ⟨hπ, s, hs, hpos, rfl⟩ := h
   have hrev : IsReversible π (gtrRate π s) := by
     intro x y
@@ -1642,7 +1643,7 @@ theorem cons_isBinaryClusterTree_of_built {Z : Type*} [Fintype Z] [DecidableEq Z
   induction hT with
   | leaf x h => exact IsBinaryClusterTree.leaf x
   | join hu hv hd _ _ ihu ihv =>
-    rw [TimedTree.clusters_join, TimedTree.leafSet_join]
+    rw [Phylogenetics.TimedTree.clusters_join, Phylogenetics.TimedTree.leafSet_join]
     exact IsBinaryClusterTree.node (mem_univ _) (mem_univ _) hd ihu ihv
 
 /-- **The gene tree of the multispecies coalescent** is almost surely a rooted binary tree on all
@@ -1657,9 +1658,9 @@ theorem cons_ae_mscGeneTree (σ : SpeciesTree X) :
   rw [hl] at h
   refine ⟨isBinaryHierarchy_iff_card_childClusters.2 ⟨h.isHierarchy, h.binary⟩, ?_⟩
   intro r hr A hA hAu
-  have hAe : A ∈ (mscGeneTree σ ω).toGeneTreeData.edges :=
+  have hAe : A ∈ (Wastral.TimedTree.toGeneTreeData (mscGeneTree σ ω)).edges :=
     mem_erase.2 ⟨fun h' => hAu (h'.trans hl), hA⟩
-  have := hB.len_nonneg A hAe
+  have := Wastral.TimedTree.Built.len_nonneg hB A hAe
   simp only [TimedTree.toGeneTreeData, sub_nonneg] at this
   exact intervalIntegral.integral_nonneg this fun u _ => hr _ _
 
@@ -1743,31 +1744,31 @@ theorem cons_cherryLength_restrictQuartet (σ : SpeciesTree X) {T : TimedTree X}
     (q : QuartetTree (Fin 4)) :
     (mscSuGeneTree σ r T).cherryLength (q.map e.injective) =
       (S.suGeneTree (inducedRate σ e (speciesHeight σ (({0, 1} : Finset (Fin 4)).map e)) r)
-        (T.restrictQuartet e (speciesHeight σ (({0, 1} : Finset (Fin 4)).map e)))).cherryLength
-        q := by
+        (Wastral.TimedTree.restrictQuartet T e
+          (speciesHeight σ (({0, 1} : Finset (Fin 4)).map e)))).cherryLength q := by
   set c := speciesHeight σ (({0, 1} : Finset (Fin 4)).map e)
-  obtain ⟨hRb, hRl, -, hRm⟩ := hT.restrictQuartet_spec hl e c
-  set R := T.restrictQuartet e c
+  obtain ⟨hRb, hRl, -, hRm⟩ := Wastral.TimedTree.Built.restrictQuartet_spec hT hl e c
+  set R := Wastral.TimedTree.restrictQuartet T e c
   unfold GeneTreeData.cherryLength
   rw [QuartetTree.map_val, sum_image fun B _ B' _ h => image_injective e.injective h]
   refine sum_congr rfl fun P hP => ?_
   obtain ⟨x, y, hxy, rfl⟩ := card_eq_two.1 (q.card_of_mem hP)
   have hexy : e x ≠ e y := fun h => hxy (e.injective h)
   rw [image_insert, image_singleton,
-    hT.pairLength_eq hexy (by simp [hl]) (by simp [hl]) (mscSuGeneTree σ r T) rfl
-      (lineageRateIntegral σ r (e x)) (lineageRateIntegral σ r (e y))
+    Wastral.TimedTree.Built.pairLength_eq hT hexy (by simp [hl]) (by simp [hl])
+      (mscSuGeneTree σ r T) rfl (lineageRateIntegral σ r (e x)) (lineageRateIntegral σ r (e y))
       (fun C hC hCr hxC _ => mscSuLength_eq σ hT hfit r (hloc _) hC hCr hxC)
       (fun C hC hCr hyC _ => mscSuLength_eq σ hT hfit r (hloc _) hC hCr hyC),
-    hRb.pairLength_eq hxy (by simp [hRl]) (by simp [hRl]) (S.suGeneTree (inducedRate σ e c r) R)
-      rfl (fun a => lineageRateIntegral σ r (e x) (a + c))
+    Wastral.TimedTree.Built.pairLength_eq hRb hxy (by simp [hRl]) (by simp [hRl])
+      (S.suGeneTree (inducedRate σ e c r) R) rfl (fun a => lineageRateIntegral σ r (e x) (a + c))
       (fun a => lineageRateIntegral σ r (e y) (a + c))
       (fun C hC hCr hxC _ => suLength_restrictQuartet_eq σ hT hl hfit hS r (hloc _) hC hCr hxC)
       (fun C hC hCr hyC _ => suLength_restrictQuartet_eq σ hT hl hfit hS r (hloc _) hC hCr hyC),
-    ← hRb.mrcaHeight_singleton (by simp [hRl] : x ∈ R.tree.leafSet),
-    ← hRb.mrcaHeight_singleton (by simp [hRl] : y ∈ R.tree.leafSet),
+    ← Wastral.TimedTree.Built.mrcaHeight_singleton hRb (by simp [hRl] : x ∈ R.tree.leafSet),
+    ← Wastral.TimedTree.Built.mrcaHeight_singleton hRb (by simp [hRl] : y ∈ R.tree.leafSet),
     hRm _ (insert_nonempty _ _), hRm _ (singleton_nonempty _), hRm _ (singleton_nonempty _),
-    ← hT.mrcaHeight_singleton (by simp [hl] : e x ∈ T.tree.leafSet),
-    ← hT.mrcaHeight_singleton (by simp [hl] : e y ∈ T.tree.leafSet)]
+    ← Wastral.TimedTree.Built.mrcaHeight_singleton hT (by simp [hl] : e x ∈ T.tree.leafSet),
+    ← Wastral.TimedTree.Built.mrcaHeight_singleton hT (by simp [hl] : e y ∈ T.tree.leafSet)]
   simp only [map_insert, map_singleton, sub_add_cancel]
 
 /-- The cherry length of the image of a quartet tree, by the path lengths. -/
@@ -2027,13 +2028,13 @@ theorem cons_premise3_core {β : Type*} [Fintype β] {σ : SpeciesTree X} {Ω' :
       intervalIntegrable_lineage σ (fun D => (hρ.measurable D).comp measurable_prodMk_left)
         (hρ.intervalIntegrable ω')
     have hae : (fun ω => cons_nGap σ ρ e lawX w v (ω, ω')) =ᵐ[mscSourcesLaw X]
-        fun ω => Ψ ((mscGeneTree σ ω).restrictQuartet e c).profile := by
+        fun ω => Ψ (Wastral.TimedTree.restrictQuartet (mscGeneTree σ ω) e c).profile := by
       filter_upwards [ae_mscGeneTree_spec σ, cons_ae_mscGeneTree σ] with ω hω hω2
       obtain ⟨hT, hl, hfit⟩ := hω
       set T := mscGeneTree σ ω
       have hH := hω2.1
-      obtain ⟨hRb, hRl, -, -⟩ := hT.restrictQuartet_spec hl e c
-      set R := T.restrictQuartet e c
+      obtain ⟨hRb, hRl, -, -⟩ := Wastral.TimedTree.Built.restrictQuartet_spec hT hl e c
+      set R := Wastral.TimedTree.restrictQuartet T e c
       have hRH : IsBinaryHierarchy R.tree.clusters := by
         have h := cons_isBinaryClusterTree_of_built hRb
         rw [hRl] at h
@@ -2493,7 +2494,7 @@ theorem isUniqueMax_of_quartet_margins {σ : SpeciesTree X} (hσ : σ.IsBinary)
   intro T hT hne
   obtain ⟨R, hR, rfl, hdiff⟩ := cons_exists_rooted_of_ne hT hne
   have h := cons_quartetSupport_lt (cons_isBinaryClusterTree_species hσ) hR (m := c)
-    (fun q _ hq r hr => hm q r (displays_unroot_iff.2 hq) hr) hdiff
+    (fun q _ hq r hr => hm q r (Phylogenetics.displays_unroot_iff.2 hq) hr) hdiff
   rwa [cons_quartetSupport_restrictWeight_univ, cons_quartetSupport_restrictWeight_univ] at h
 
 /-- **Theorem 1** (`thm1`), for CASTER-site. On a binary species tree `σ`, with the genes
@@ -2558,7 +2559,7 @@ theorem cons_summed_scheme {s : PairScheme} (hs : s.IsSummed) :
     rcases hs.1 with h | ⟨hπ, h⟩
     · exact isLMi_of_isF81 h
     · rw [hπ]; exact isLMi_of_isK81 h
-  have hπ : IsPosDistribution s.π := (cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)).2.2.2
+  have hπ : IsPosDist s.π := (cons_isRateMatrix_of_isGTR (cons_isGTR_of_summed hs)).2.2.2
   obtain ⟨⟨a1, b1, c1, d1, hp1, hQ1⟩, ⟨a2, b2, c2, d2, hp2, hQ2⟩, ⟨a3, b3, c3, d3, hp3, hQ3⟩⟩ := hLM
   obtain ⟨α₁, β₁, γ₁, -, hβ₁, hγ₁, h₁⟩ :=
     prop2_pair (w := lm1Weight s.π) ⟨a1, b1, c1, d1, Or.inl ⟨hp1, hQ1, rfl⟩⟩

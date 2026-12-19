@@ -13,26 +13,32 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
+rev = "20f36114cc17a2e4a40c12185693c7ceef19c1ce"
 
 # The hub of this paper: Species tree estimation.
 [[require]]
 name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
-rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
+rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
+
+# The library lean4-phylo-astral, which this paper uses: ASTRAL and the methods built on it.
+[[require]]
+name = "PhyloAstral"
+git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
+rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
 
 # wASTRAL (Zhang, Mirarab 2022), which this paper builds on.
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "82b30f367cc800fb1da1eca1e2d9b3d14f51247b"
+rev = "7957ad726a065859244d70a59be3adb9ad24601c"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on: the four-taxon theorem of the
 # multispecies coalescent.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "7653289da44010a21c215befe2d715092b89b957"
+rev = "d68d0b0231e9543312c152d9680689a1b6442fc6"
 
 [[require]]
 name = "mathlib"

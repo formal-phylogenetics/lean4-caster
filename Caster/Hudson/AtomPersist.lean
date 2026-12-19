@@ -153,7 +153,8 @@ theorem togetherF_leaf {z x y : X} {h : ℝ}
     (hT : TogetherF (forestObs [TimedTree.leaf z h]) x y) :
     x = z ∧ y = z ∧ mergeHt (forestObs [TimedTree.leaf z h]) x y = h := by
   obtain ⟨c, hc, hx, hy⟩ := hT
-  simp only [forestObs_singleton, mem_singleton, TimedTree.tree_leaf, GeneTree.leafSet_leaf] at hc
+  simp only [forestObs_singleton, mem_singleton, Phylogenetics.TimedTree.tree_leaf,
+    GeneTree.leafSet_leaf] at hc
   rw [hc, mem_singleton] at hx hy
   subst x y
   refine ⟨rfl, rfl, ?_⟩

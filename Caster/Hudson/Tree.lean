@@ -1,7 +1,7 @@
 module
 
 public import Caster.Hudson.Population
-public import Wastral.Basic.Probability.IndepSplit
+public import Phylogenetics.ForMathlib.Probability.Independence.Pi
 
 /-!
 # The forest of one site leaving each population of the species tree
@@ -230,7 +230,7 @@ theorem hudson_map_population [Nonempty X] (σ : SpeciesTree X) (r : ℕ → ℝ
   obtain ⟨x⟩ := ‹Nonempty X›
   have hEm : Measurable fun η : Finset X → ℕ → ℝ × ℝ =>
       forestObs ((enteringState (k := k) σ r η A).forest j) :=
-    GoodForest.measurable_forestObs
+    Phylogenetics.GoodForest.measurable_forestObs
       ((goodState_enteringState_leavingState σ r x _ rfl).1.forest x j)
   ext B hB
   have hk : Measurable fun o : ForestObs X => kLaw (Fintype.card X) t top o B :=
@@ -248,13 +248,13 @@ theorem msc_map_population [Nonempty X] (σ : SpeciesTree X) {A : Finset X}
       ((Measure.pi fun _ : Finset X => popLaw (Fintype.card X)).map
           fun η => forestObs (enteringLineages σ (ofPopSources η) A)).bind
         (kLaw (Fintype.card X) (speciesHeight σ A) (populationTop σ A)) := by
-  obtain ⟨x⟩ := ‹Nonempty X›
   set N := Fintype.card X
   have hL := (goodForest_mscLineages σ _ rfl hA).1
   have hEm : Measurable fun η : Finset X → PopSources N =>
-      forestObs (enteringLineages σ (ofPopSources η) A) := GoodForest.measurable_forestObs hL
-  have hΨ0 := hudson_measurable_forestObs_popRun (Ω := Finset X → PopSources N) (N := N) hL
-    (t := fun _ => speciesHeight σ A) measurable_const (populationTop σ A) x
+      forestObs (enteringLineages σ (ofPopSources η) A) :=
+    Phylogenetics.GoodForest.measurable_forestObs hL
+  have hΨ0 := measurable_forestObs_popRun (Ω := Finset X → PopSources N) (N := N) hL
+    (t := fun _ => speciesHeight σ A) measurable_const (populationTop σ A)
   have hΨm : Measurable fun q : PopSources N × (Finset X → PopSources N) =>
       forestObs (popRun (populationTop σ A) (speciesHeight σ A)
         (enteringLineages σ (ofPopSources q.2) A) q.1) :=
@@ -343,10 +343,10 @@ private theorem map_entering_eq (r : ℕ → ℝ) (j : Fin k) {A : Finset X} (hA
   let FM : Finset X → (Finset X → PopSources N) → ForestObs X := fun B η =>
     forestObs (mscLineages σ (ofPopSources η) B)
   have hFH : ∀ B ∈ l, Measurable (FH B) := fun B hB =>
-    GoodForest.measurable_forestObs ((goodState_enteringState_leavingState σ r x _ rfl).2.forest
-      x j)
+    Phylogenetics.GoodForest.measurable_forestObs
+      ((goodState_enteringState_leavingState σ r x _ rfl).2.forest x j)
   have hFM : ∀ B ∈ l, Measurable (FM B) := fun B hB =>
-    GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl (hcl B hB)).2
+    Phylogenetics.GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl (hcl B hB)).2
   have eH : (fun η => forestObs ((enteringState (k := k) σ r η A).forest j)) =
       (fun o => o₀.union o) ∘ fun η => l.foldr (fun B o => (FH B η).union o) ((∅, ∅), 0) := by
     funext η
@@ -412,7 +412,7 @@ theorem map_leaving_eq (hr : ∀ b, 0 ≤ r b) (j : Fin k) :
   have hm : Measurable fun q : (ℕ → ℝ × ℝ) × (Finset X → ℕ → ℝ × ℝ) =>
       forestObs ((outPop r T (enteringState (k := k) σ r q.2 A, speciesHeight σ A) q.1).forest
         j) :=
-    GoodForest.measurable_forestObs ((hG.outPop x r T measurable_fst
+    Phylogenetics.GoodForest.measurable_forestObs ((hG.outPop x r T measurable_fst
       (measurable_const (a := (0 : ℝ)))).forest x j)
   have hlaw : ∀ η B, MeasurableSet B →
       popSourceLaw {ω | forestObs ((outPop r T (enteringState (k := k) σ r η A,

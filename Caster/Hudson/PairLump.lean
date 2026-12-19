@@ -153,7 +153,7 @@ private theorem lintegral_faster_clock {a Λ : ℝ} (ha : 0 < a) (haΛ : a ≤ �
   set φ : ℝ → ℝ≥0∞ := fun w => if ((t + w : ℝ) : WithTop ℝ) < top then
     g (t + w) / ENNReal.ofReal a else c
   have hφ : Measurable φ :=
-    Measurable.ite (measurableSet_coe_lt_top (measurable_const_add t) top)
+    Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add t) top)
       ((hg.comp (measurable_const_add t)).div_const _) measurable_const
   rw [hH t, hudson_lintegral_expMeasure_mix ha haΛ hφ]
   refine lintegral_congr_ae ?_
@@ -498,8 +498,8 @@ private theorem pairLeaveP_le [Nonempty X] {k₁ k₂ : ℕ} {r₁ r₂ : ℕ �
       _ = ∫⁻ w, I₂ w ∂expMeasure Λ + D * expMeasure Λ {w | ((t' + w : ℝ) : WithTop ℝ) <
           (T : WithTop ℝ)} := by
           rw [lintegral_add_right _ (Measurable.indicator measurable_const
-            (measurableSet_coe_lt_top (measurable_const_add t') _)),
-            lintegral_indicator_const (measurableSet_coe_lt_top (measurable_const_add t') _)]
+            (Measurable.measurableSet_coe_lt (measurable_const_add t') _)),
+            lintegral_indicator_const (Measurable.measurableSet_coe_lt (measurable_const_add t') _)]
       _ ≤ _ := by
           rw [mul_comm D]
           exact add_le_add le_rfl (mul_le_mul' (expMeasure_lt_top_le hΛ ht') le_rfl)

@@ -3,6 +3,7 @@ module
 public import Caster.Weights
 public import Phylogenetics.Tree.AstralDP
 public import Wastral.Algorithm.NaivePlacement
+public import PhyloAstral.Placement
 public import Phylogenetics.Hierarchy.Counts
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.StrongLaw
@@ -24,6 +25,7 @@ to a set of species.
 @[expose] public noncomputable section
 
 open Finset MeasureTheory ProbabilityTheory Filter Topology Phylogenetics Wastral
+open PhyloAstral (restrictWeight restrictWeight_univ)
 open scoped Classical
 
 namespace Caster
@@ -41,10 +43,7 @@ theorem search_restrictWeight_sum {ι : Type*} [Fintype ι] (f : ι → QuartetT
   unfold restrictWeight
   split_ifs <;> simp
 
-/-- The weights restricted to all the species are the weights. -/
-theorem search_restrictWeight_univ (w : QuartetTree X → ℝ) : restrictWeight univ w = w := by
-  funext s
-  simp [restrictWeight]
+@[deprecated (since := "2026-12-14")] alias search_restrictWeight_univ := restrictWeight_univ
 
 /-- CASTER's score is the quartet score of the weights summed over the columns. -/
 theorem search_casterScore_eq {ι : Type*} [Fintype ι] (w : ι → α → α → α → α → ℝ)
@@ -248,7 +247,7 @@ theorem search_quartetTree_ne {a b c d : X} (h₁ : ({a, b, c, d} : Finset X).ca
     quartetTree a b c d h₁ ≠ quartetTree a c b d h₂ ∧
       quartetTree a b c d h₁ ≠ quartetTree a d b c h₃ ∧
       quartetTree a c b d h₂ ≠ quartetTree a d b c h₃ := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h₁
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h₁
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · have h1 : ({a, b} : Finset X) ∈ (quartetTree a c b d h₂).val := h ▸ (by simp)
     simp only [quartetTree_val, mem_insert, mem_singleton] at h1
@@ -307,7 +306,7 @@ theorem search_quartetPart_eq (w : QuartetTree X → ℝ) (T : Finset (Finset X)
 theorem search_displays_quartetTree_iff {T : Finset (Finset X)} {a b c d : X}
     (h : ({a, b, c, d} : Finset X).card = 4) :
     Displays T (quartetTree a b c d h) ↔ geneTreeDisplays T a b c d = true :=
-  displays_unroot_iff.symm.trans (displays_unroot_quartetTree_iff h)
+  Phylogenetics.displays_unroot_iff.symm.trans (displays_unroot_quartetTree_iff h)
 
 /-! ### The law of large numbers -/
 

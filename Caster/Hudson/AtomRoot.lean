@@ -149,14 +149,6 @@ private theorem splitCfg_status {b : Cfg} (hb : Canonical b) {l : Fin 4}
 
 /-! ### The events of the root population that merge a pair -/
 
-private theorem mem_lineagePairs_iff {n : ℕ} {p : ℕ × ℕ} :
-    p ∈ lineagePairs n ↔ p.1 < p.2 ∧ p.2 < n := by
-  constructor
-  · exact mem_lineagePairs
-  · rintro ⟨h1, h2⟩
-    simp only [lineagePairs, List.mem_flatMap, List.mem_range, List.mem_map]
-    exact ⟨p.2, h2, p.1, h1, rfl⟩
-
 private theorem nodup_lineagePairs (n : ℕ) : (lineagePairs n).Nodup := by
   unfold lineagePairs
   rw [List.nodup_flatMap]
@@ -531,7 +523,6 @@ a valid state carrying the site. -/
 private theorem ae_evObs_single [Nonempty X] {k : ℕ} {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (j : Fin k)
     {st : State X k × ℝ} (hst : st.1.Valid) (hne : st.1.forest j ≠ []) :
     ∀ᵐ ω ∂popSourceLaw, (evObs r ⊤ j st ω).1.1.card = 1 := by
-  obtain ⟨x⟩ := ‹Nonempty X›
   set E : Set (ForestObs X) := Prod.fst ⁻¹' (Prod.fst ⁻¹' {R | R.card = 1})
   have hE : MeasurableSet E := measurable_fst (measurable_fst (Set.to_countable _).measurableSet)
   have h := law_evObs hr ⊤ j hE.compl _ st hst rfl
@@ -541,8 +532,9 @@ private theorem ae_evObs_single [Nonempty X] {k : ℕ} {r : ℕ → ℝ} (hr : �
   set o := forestObs (st.1.forest j)
   have hm : Measurable fun q : PopSources (Fintype.card X) =>
       forestObs (popRun ⊤ st.2 (decodeForest o) q) :=
-    (hudson_measurable_forestObs_popRun (Ω := Unit) (N := Fintype.card X)
-      (GoodForest.decode (measurable_const (a := o))) (measurable_const (a := st.2)) ⊤ x).comp
+    (measurable_forestObs_popRun (Ω := Unit) (N := Fintype.card X)
+      (Phylogenetics.GoodForest.decode (measurable_const (a := o))) (measurable_const (a := st.2))
+      ⊤).comp
       (f := fun q : PopSources (Fintype.card X) => ((), q))
       (measurable_const.prodMk measurable_id)
   rw [Measure.map_apply hm hE.compl]
@@ -1013,7 +1005,7 @@ theorem hudsonRoot_eq_of_firstStep [Nonempty X] {R : ℝ} (hR : 0 ≤ R) {ρ' : 
   have hIm : ∀ t', Measurable fun w : ℝ =>
       {w : ℝ | ((t' + w : ℝ) : WithTop ℝ) < Tz}.indicator (1 : ℝ → ℝ≥0∞) w :=
     fun t' => Measurable.indicator measurable_const
-      (measurableSet_coe_lt_top (measurable_const_add t') _)
+      (Measurable.measurableSet_coe_lt (measurable_const_add t') _)
   have hind : ∀ t' w : ℝ, {u : ℝ | (u : WithTop ℝ) < Tz}.indicator (1 : ℝ → ℝ≥0∞) (t' + w) =
       {w : ℝ | ((t' + w : ℝ) : WithTop ℝ) < Tz}.indicator 1 w := by
     intro t' w

@@ -1,7 +1,7 @@
 module
 
 public import Caster.Models
-public import Caster.Foundations.SiteLaw
+public import Phylogenetics.Models.SiteLaw
 public import Phylogenetics.Tree.Defs
 import Phylogenetics.Tree.Splits
 
@@ -201,7 +201,7 @@ theorem jcWeight_informative (xa xb xc xd : Nucleotide) :
 /-- **The signs of the F84 weights** (`main:f84-signs`): with positive frequencies summing to one, a
 pattern has a nonzero weight for `ab|cd` only if it has two purines on one side and two pyrimidines
 on the other; with three distinct bases its weight is negative, with two or four positive. -/
-theorem f84Weight_signs {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+theorem f84Weight_signs {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     (xa xb xc xd : Nucleotide) :
     (f84Weight π xa xb xc xd ≠ 0 →
       (isR xa ∧ isR xb ∧ isY xc ∧ isY xd) ∨ (isY xa ∧ isY xb ∧ isR xc ∧ isR xd)) ∧

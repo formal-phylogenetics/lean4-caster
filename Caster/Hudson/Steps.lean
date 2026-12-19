@@ -67,7 +67,7 @@ theorem State.forest_step {s : State X k} (hs : s.Valid) {e : Event} (he : s.IsE
       have h1 := (perm_forest_coalesce hab hb t j).length_eq
       have h2 := (perm_forest_lins hab hb j).length_eq
       rw [hu, hv'] at h1 h2
-      simp only [joinOpt, Option.toList_some, List.length_append, List.length_cons,
+      simp only [TimedTree.joinOpt, Option.toList_some, List.length_append, List.length_cons,
         List.length_nil] at h1 h2
       constructor <;> omega
   · exact Or.inl (hperm (perm_forest_recombine he b j))
@@ -264,7 +264,7 @@ theorem hudson_sum_coalesce {s : State X k} (hs : s.Valid) {j : Fin k} (hf : s.f
       have h1 : ((s.coalesce a b t).forest j).Perm (R ++ [u.join v t]) := by
         have := State.perm_forest_coalesce hab hb t j
         rw [hu, hv] at this
-        simpa [joinOpt, R, List.append_assoc] using this
+        simpa [TimedTree.joinOpt, R, List.append_assoc] using this
       have h2 : (s.forest j).Perm (u :: v :: R) := by
         have := State.perm_forest_lins hab hb j
         rw [hu, hv] at this
@@ -332,7 +332,7 @@ theorem hudson_sum_coalesce {s : State X k} (hs : s.Valid) {j : Fin k} (hf : s.f
     rw [hrl a ha'] at hA
     rw [hrl b hb'] at hB
     have hAB : A.tree.leafSet = B.tree.leafSet := by rw [← hrA, ← hrB]; exact e
-    obtain ⟨y, hy⟩ := TimedTree.leafSet_nonempty A.tree
+    obtain ⟨y, hy⟩ := GeneTree.leafSet_nonempty A.tree
     rcases lt_or_gt_of_ne hab with h | h
     · exact Finset.disjoint_left.1 (hdisj a b h hb' A B hA hB) hy (hAB ▸ hy)
     · exact Finset.disjoint_left.1 (hdisj b a h ha' B A hB hA) (hAB ▸ hy) hy
@@ -516,7 +516,7 @@ theorem sum_events_keep {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) {s : State X k
   intro P hP
   rw [ite_eq_right]
   intro e
-  have hR : Realizable (forestObs (s.forest j)) := ⟨_, hs.forest j, rfl⟩
+  have hR : ForestObs.Realizable (forestObs (s.forest j)) := ⟨_, hs.forest j, rfl⟩
   have := hR.card_merge hP t
   rw [e] at this
   omega

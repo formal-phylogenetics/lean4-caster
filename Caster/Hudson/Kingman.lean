@@ -1,14 +1,14 @@
 module
 
 public import Caster.Hudson.Measurable
-public import Wastral.Basic.Probability.ExponentialMixture
+public import Phylogenetics.ForMathlib.Probability.Distributions.Exponential
 
 /-!
 # Kingman's coalescent on a forest of any set of taxa
 
 `kLaw N t top o`: the law of the forest left at the top `top` of a population by Kingman's
-coalescent run from height `t` (`Wastral.popRun`, with the sources `Wastral.popLaw N` of a
-population) on a forest of lineages on `X` whose forest is `o` (`Wastral.forestObs`).
+coalescent run from height `t` (`Phylogenetics.popRun`, with the sources `Phylogenetics.popLaw N`
+of a population) on a forest of lineages on `X` whose forest is `o` (`Phylogenetics.forestObs`).
 
 * `kLaw_forestObs`: any forest with distinct taxa and at most `N + 1` trees gives the same law
   (exchangeability).
@@ -36,12 +36,14 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 
 /-- The forest left by Kingman's coalescent on a good forest, as a function of the start and of the
 sources, is measurable. -/
+@[deprecated "use `Phylogenetics.measurable_forestObs_popRun`, with `[Nonempty X]`"
+  (since := "2026-12-14")]
 theorem hudson_measurable_forestObs_popRun {Ω : Type*} [MeasurableSpace Ω] {N : ℕ}
     {L : Ω → List (TimedTree X)} (hL : GoodForest L) {t : Ω → ℝ} (ht : Measurable t)
     (top : WithTop ℝ) (x : X) :
     Measurable fun p : Ω × PopSources N => forestObs (popRun top (t p.1) (L p.1) p.2) :=
-  GoodForest.measurable_forestObs (GoodForest.popRun measurable_snd top x (ht.comp measurable_fst)
-    ⟨fun ts => measurable_fst (hL.tree ts), fun i C => (hL.height i C).comp measurable_fst⟩)
+  have : Nonempty X := ⟨x⟩
+  measurable_forestObs_popRun hL ht top
 
 /-- **The law of the coalescent depends only on the forest** (exchangeability): two forests with
 distinct taxa and the same observation give the same law. -/
@@ -67,10 +69,11 @@ private theorem hudson_popLaw_map_eq {N : ℕ} :
       obtain ⟨T, -⟩ := List.exists_mem_of_ne_nil L₁ (by rintro rfl; simp at hm; omega)
       obtain ⟨x, -⟩ := List.exists_mem_of_ne_nil _ T.tree.leaves_ne_nil
       exact ⟨x⟩
+    have : Nonempty X := ⟨x⟩
     have hmeas : ∀ (t' : ℝ) (L : List (TimedTree X)),
         Measurable fun s : PopSources N => forestObs (popRun top t' L s) := fun t' L =>
-      GoodForest.measurable_forestObs (GoodForest.popRun measurable_id top x measurable_const
-        (GoodForest.const L))
+      Phylogenetics.GoodForest.measurable_forestObs (Phylogenetics.GoodForest.popRun
+        measurable_id top x measurable_const (Phylogenetics.GoodForest.const L))
     ext B hB
     rw [Measure.map_apply (hmeas _ _) hB, Measure.map_apply (hmeas _ _) hB]
     show popLaw N {s | forestObs (popRun top t L₁ s) ∈ B} =
@@ -79,8 +82,8 @@ private theorem hudson_popLaw_map_eq {N : ℕ} :
         forestObs (popRun top (t + p.1) (mergeLineages L (pairAt L.length q).1
           (pairAt L.length q).2 (t + p.1)) p.2) := by
       intro L q
-      exact hudson_measurable_forestObs_popRun (Ω := ℝ) ((GoodForest.const L).merge _ _
-        (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top x
+      exact measurable_forestObs_popRun (Ω := ℝ) ((Phylogenetics.GoodForest.const L).merge _ _
+        (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top
     rw [popLaw_setOf_popRun top t (by omega) (by omega) _ (hΦ L₁) hB,
       popLaw_setOf_popRun top t (by omega) (by omega) _ (hΦ L₂) hB, hm, hlen]
     refine lintegral_congr fun w => ?_
@@ -139,23 +142,15 @@ theorem kLaw_forestObs {N : ℕ} {L : List (TimedTree X)} (hL : ValidForest L)
     rw [← card_forestObs_roots hdec.1, hdec.2, card_forestObs_roots hL]
   exact hudson_popLaw_map_eq _ rfl (hlen ▸ hN) hdec.1 hL hdec.2 top t
 
-/-- The forest after the trees with the taxa sets of `P` coalesce, as a function of the
-height. -/
-theorem hudson_measurable_merge (o : ForestObs X) (P : Finset (Finset X)) :
-    Measurable fun t : ℝ => o.merge P t := by
-  refine Measurable.prodMk measurable_const (measurable_pi_iff.2 fun D => ?_)
-  simp only [Function.update_apply]
-  split_ifs
-  · exact measurable_id
-  · exact measurable_const
+@[deprecated (since := "2026-12-14")] alias hudson_measurable_merge := ForestObs.measurable_merge
 
 /-- The probability of a measurable set under `kLaw N t top o` is measurable in `t` and `o`. -/
 theorem measurable_kLaw_apply [Nonempty X] {α : Type*} [MeasurableSpace α] {N : ℕ} {f : α → ℝ}
     {g : α → ForestObs X} (hf : Measurable f) (hg : Measurable g) (top : WithTop ℝ)
     {B : Set (ForestObs X)} (hB : MeasurableSet B) :
     Measurable fun a => kLaw N (f a) top (g a) B := by
-  obtain ⟨x⟩ := ‹Nonempty X›
-  have hm := hudson_measurable_forestObs_popRun (Ω := α) (N := N) (GoodForest.decode hg) hf top x
+  have hm := measurable_forestObs_popRun (Ω := α) (N := N) (Phylogenetics.GoodForest.decode hg) hf
+    top
   have : (fun a => kLaw N (f a) top (g a) B) =
       fun a => popLaw N (Prod.mk a ⁻¹'
         {q : α × PopSources N |
@@ -221,13 +216,13 @@ theorem kLaw_apply_eq_lintegral_rate [Nonempty X] {N : ℕ} {L : List (TimedTree
   have hc0 : 0 < c := Nat.choose_pos h2
   have hmeas : ∀ (t' : ℝ) (M : List (TimedTree X)),
       Measurable fun s : PopSources N => forestObs (popRun top t' M s) := fun t' M =>
-    GoodForest.measurable_forestObs (GoodForest.popRun measurable_id top x measurable_const
-      (GoodForest.const M))
+    Phylogenetics.GoodForest.measurable_forestObs (Phylogenetics.GoodForest.popRun
+      measurable_id top x measurable_const (Phylogenetics.GoodForest.const M))
   have hΦ : ∀ q : ℕ, Measurable fun p : ℝ × PopSources N =>
       forestObs (popRun top (t + p.1) (mergeLineages L (pairAt L.length q).1
         (pairAt L.length q).2 (t + p.1)) p.2) := fun q =>
-    hudson_measurable_forestObs_popRun (Ω := ℝ) ((GoodForest.const L).merge _ _
-      (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top x
+    measurable_forestObs_popRun (Ω := ℝ) ((Phylogenetics.GoodForest.const L).merge _ _
+      (measurable_const.add measurable_id) x) (measurable_const.add measurable_id) top
   rw [ho, kLaw_forestObs hL hN, Measure.map_apply (hmeas _ _) hB]
   rw [show popLaw N ((fun s => forestObs (popRun top t L s)) ⁻¹' B) =
     popLaw N {s | forestObs (popRun top t L s) ∈ B} from rfl,
@@ -295,9 +290,9 @@ theorem kLaw_eq_lintegral [Nonempty X] {N : ℕ} {L : List (TimedTree X)} (hL : 
     (∑ P ∈ o.1.1.powersetCard 2, kLaw N s top (o.merge P s) B) / (c : ℝ≥0∞)
     else B.indicator 1 o
   have hψ : Measurable ψ := by
-    refine Measurable.ite (measurableSet_coe_lt_top measurable_id top) ?_ measurable_const
+    refine Measurable.ite (Measurable.measurableSet_coe_lt measurable_id top) ?_ measurable_const
     refine Measurable.div_const (Finset.measurable_sum _ fun P _ => ?_) _
-    exact measurable_kLaw_apply measurable_id (hudson_measurable_merge o P) top hB
+    exact measurable_kLaw_apply measurable_id (ForestObs.measurable_merge o P) top hB
   have hA : ∀ t', kLaw N t' top o B = ∫⁻ w, ψ (t' + w) ∂expMeasure (c : ℝ) := fun t' =>
     kLaw_apply_eq_lintegral_rate hL hN h2 top t' hB
   have hK : ∀ w', ¬ (((t + w' : ℝ) : WithTop ℝ) < top) →

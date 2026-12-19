@@ -265,15 +265,15 @@ private theorem prop2_exp_f84Gen {π : Nucleotide → ℝ} (hπ : ∑ x, π x = 
     simpa [Matrix.mul_apply] using prop2_hasDerivAt_f84P hπ hR hY κ t x y
 
 /-- The frequency of the purines of a positive distribution is positive. -/
-private theorem prop2_piR_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piR π :=
+private theorem prop2_piR_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) : 0 < piR π :=
   add_pos (hπ.1 A) (hπ.1 G)
 
 /-- The frequency of the pyrimidines of a positive distribution is positive. -/
-private theorem prop2_piY_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piY π :=
+private theorem prop2_piY_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) : 0 < piY π :=
   add_pos (hπ.1 C) (hπ.1 T)
 
 /-- The transition matrices of F84 (eq. S34-S35): `exp (ℓ λ Q)` is the closed form at `λ ℓ`. -/
-private theorem prop2_transition_f84 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+private theorem prop2_transition_f84 {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     (κ ℓ : ℝ) (x y : Nucleotide) :
     transition (f84Rate π κ) ℓ x y = prop2_f84P π κ (f84Lambda π κ * ℓ) x y := by
   have h : transition (f84Rate π κ) ℓ =
@@ -307,7 +307,7 @@ private theorem prop2_f84P_zero (π : Nucleotide → ℝ) (s : ℝ) (x y : Nucle
   simp only [prop2_f84P, add_zero, one_mul, sub_self, zero_mul]
 
 /-- The denominator of `λ` (eq. S35) is positive. -/
-private theorem prop2_f84_denom_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+private theorem prop2_f84_denom_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ}
     (hκ : 0 ≤ κ) :
     0 < (1 - π A ^ 2 - π G ^ 2 - π C ^ 2 - π T ^ 2) * piR π * piY π +
       2 * κ * (π A * π G * piY π + π C * π T * piR π) := by
@@ -325,7 +325,7 @@ private theorem prop2_f84_denom_pos {π : Nucleotide → ℝ} (hπ : IsPosDistri
   positivity
 
 /-- `λ > 0` (eq. S35). -/
-private theorem prop2_f84Lambda_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+private theorem prop2_f84Lambda_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ}
     (hκ : 0 ≤ κ) : 0 < f84Lambda π κ :=
   div_pos (mul_pos (prop2_piR_pos hπ) (prop2_piY_pos hπ)) (prop2_f84_denom_pos hπ hκ)
 
@@ -1134,7 +1134,7 @@ private theorem prop2_rho_mean (π : Nucleotide → ℝ) :
 /-- **Eq. S33, as printed, holds for the representative weights** (`eq:S33`): their gap is
 `2 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)Σℓ}(1 - e^{-λ ℓx})`, a quarter of the gap of the full
 weights (E9). -/
-theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ}
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84RepWeight π) -
         expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84RepWeight π)) =
@@ -1157,7 +1157,7 @@ theorem eq_S33 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
 
 /-- The representative weights on the alternatives (eq. S21 for the weights of p. S37): their
 expected values on `ac|bd` and `ad|bc` are `0`. -/
-private theorem prop2_f84Rep_alt {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (κ : ℝ)
+private theorem prop2_f84Rep_alt {π : Nucleotide → ℝ} (hπ : IsPosDist π) (κ : ℝ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toACBD (f84RepWeight π)) = 0 ∧
       expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (toADBC (f84RepWeight π)) = 0 := by
@@ -1229,13 +1229,13 @@ private theorem prop2_f84P_perm {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (�
     σ.injective.eq_iff]
 
 /-- A positive distribution relabelled by a permutation. -/
-private theorem prop2_isPos_comp {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
-    (σ : Equiv.Perm Nucleotide) : IsPosDistribution (π ∘ σ) :=
+private theorem prop2_isPos_comp {π : Nucleotide → ℝ} (hπ : IsPosDist π)
+    (σ : Equiv.Perm Nucleotide) : IsPosDist (π ∘ σ) :=
   ⟨fun x => hπ.1 (σ x), (Equiv.sum_comp σ π).trans hπ.2⟩
 
 /-- **Relabelling the F84 pattern law**, together with the frequencies, by a relabelling that keeps
 the classes. -/
-private theorem prop2_f84_pattern_perm {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+private theorem prop2_f84_pattern_perm {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
     (hR : piR (π ∘ σ) = piR π) (hY : piY (π ∘ σ) = piY π) {κ : ℝ}
     (hlam : f84Lambda (π ∘ σ) κ = f84Lambda π κ) (ℓa ℓb ℓc ℓd ℓx : ℝ)
@@ -1249,7 +1249,7 @@ private theorem prop2_f84_pattern_perm {π : Nucleotide → ℝ} (hπ : IsPosDis
 
 /-- The expected weight is unchanged when the weights, the bases and the frequencies are
 relabelled together. -/
-private theorem prop2_f84_E_perm {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+private theorem prop2_f84_E_perm {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
     (hR : piR (π ∘ σ) = piR π) (hY : piY (π ∘ σ) = piY π) {κ : ℝ}
     (hlam : f84Lambda (π ∘ σ) κ = f84Lambda π κ) (ℓa ℓb ℓc ℓd ℓx : ℝ)
@@ -1279,7 +1279,7 @@ private theorem prop2_f84Piece_perm {σ : Equiv.Perm Nucleotide} (hσ : ∀ x, �
 bases and the frequencies by a relabelling `σ` that keeps the classes maps the piece of `σ A`,
 `σ C` to the representative weights at the frequencies `π ∘ σ`, whose gap (eq. S33) and whose
 expected values on the alternatives (`0`) do not change under the relabelling. -/
-private theorem prop2_f84_piece {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (κ : ℝ)
+private theorem prop2_f84_piece {π : Nucleotide → ℝ} (hπ : IsPosDist π) (κ : ℝ)
     (σ : Equiv.Perm Nucleotide) (hσ : ∀ x, σ (σ x) = x) (hc : ∀ x, (σ x).IsPurine = x.IsPurine)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (prop2_f84Piece π (σ A) (σ C)) -
@@ -1327,7 +1327,7 @@ private theorem prop2_f84_piece {π : Nucleotide → ℝ} (hπ : IsPosDistributi
 `ad|bc` by `8 π_A π_C π_G π_T π_R π_Y e^{-λ(1+κ)(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-λ ℓx})`, with `λ` of
 eq. S35. The weights of eq. S31 are the sum of the pieces of `χ ∈ {a, g}`, `ψ ∈ {c, t}`; by the
 symmetry of p. S37 each piece has the gap of eq. S33, so the gap is four times eq. S33 (E9). -/
-theorem prop2_f84 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
+theorem prop2_f84 {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ}
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     expectedSiteWeight π (f84Rate π κ) ℓa ℓb ℓc ℓd ℓx (f84Weight π) -
         8 * π A * π C * π G * π T * piR π * piY π *
@@ -1390,7 +1390,7 @@ private def prop2_πex : Nucleotide → ℝ
 
 /-- **Eq. S35** (`eq:S35`): `λ` makes the expected number of substitutions per unit length of F84
 one. -/
-theorem eq_S35 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ} (hκ : 0 ≤ κ) :
+theorem eq_S35 {π : Nucleotide → ℝ} (hπ : IsPosDist π) {κ : ℝ} (hκ : 0 ≤ κ) :
     expectedRate π (f84Rate π κ) = 1 := by
   have hR := (prop2_piR_pos hπ).ne'
   have hY := (prop2_piY_pos hπ).ne'
@@ -1416,11 +1416,11 @@ theorem eq_S35 {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) {κ : ℝ}
 incomplete lineage sorting needed), the printed weights give `ac|bd` a larger expected weight than
 `ab|cd`. -/
 theorem printed_not_prop2 :
-    ∃ (π : Nucleotide → ℝ) (ℓa ℓb ℓc ℓd ℓx : ℝ), IsPosDistribution π ∧ 0 < ℓa ∧ 0 < ℓb ∧ 0 < ℓc ∧
+    ∃ (π : Nucleotide → ℝ) (ℓa ℓb ℓc ℓd ℓx : ℝ), IsPosDist π ∧ 0 < ℓa ∧ 0 < ℓb ∧ 0 < ℓc ∧
       0 < ℓd ∧ 0 < ℓx ∧
       expectedSiteWeight π (f84Rate π 0) ℓa ℓb ℓc ℓd ℓx (f84PrintedWeight π) <
         expectedSiteWeight π (f84Rate π 0) ℓa ℓb ℓc ℓd ℓx (toACBD (f84PrintedWeight π)) := by
-  have hπ : IsPosDistribution prop2_πex :=
+  have hπ : IsPosDist prop2_πex :=
     ⟨fun x => by cases x <;> norm_num [prop2_πex], by rw [prop2_sum4]; norm_num [prop2_πex]⟩
   have hlam : 0 < f84Lambda prop2_πex 0 := prop2_f84Lambda_pos hπ le_rfl
   have hex : ∀ r : ℝ, 1 < r → ∃ ℓ : ℝ, 0 < ℓ ∧ Real.exp (-(f84Lambda prop2_πex 0 * ℓ)) = r⁻¹ :=
@@ -1485,7 +1485,7 @@ private theorem prop2_exp_two (p s : ℝ) :
     cases a <;> cases b <;> simp [Matrix.mul_apply, prop2_K, prop2_two] <;> ring
 
 /-- `π_Y = 1 - π_R`. -/
-private theorem prop2_piY_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) :
+private theorem prop2_piY_eq {π : Nucleotide → ℝ} (hπ : IsPosDist π) :
     piY π = 1 - piR π := by
   have := hπ.2
   rw [prop2_sum4] at this
@@ -1494,7 +1494,7 @@ private theorem prop2_piY_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution 
 
 /-- The lumped rate matrix of Lemma 1 is `λ` times the matrix of eq. S36 with total rate one, `λ`
 the total rate `lm1LumpedRate`. -/
-theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (α β : ℝ) :
+theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDist π) (α β : ℝ) :
     lumpedRate π α β = lm1LumpedRate π α β • prop2_two (piR π) := by
   have hR := (prop2_piR_pos hπ).ne'
   have hY := (prop2_piY_pos hπ).ne'
@@ -1504,7 +1504,7 @@ theorem prop2_lumpedRate_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution �
   cases a <;> cases b <;> simp [lumpedRate, lm1LumpedRate, prop2_two, hRY] <;> field_simp <;> ring
 
 /-- The transition matrices of the lumped chain of Lemma 1 (eq. S36-S37). -/
-theorem prop2_transition_lumped {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+theorem prop2_transition_lumped {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     (α β t : ℝ) (a b : Bool) :
     transition (lumpedRate π α β) t a b = prop2_K (piR π) (lm1LumpedRate π α β * t) a b := by
   have h : transition (lumpedRate π α β) t =
@@ -1514,7 +1514,7 @@ theorem prop2_transition_lumped {π : Nucleotide → ℝ} (hπ : IsPosDistributi
   rfl
 
 /-- The lumped frequencies `Π*` of eq. S3. -/
-private theorem prop2_lumpedFreq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (u : Bool) :
+private theorem prop2_lumpedFreq {π : Nucleotide → ℝ} (hπ : IsPosDist π) (u : Bool) :
     lumpedFreq π u = if u then piR π else 1 - piR π := by
   cases u
   · simp [lumpedFreq, prop2_piY_eq hπ]
@@ -1527,7 +1527,7 @@ private def prop2_L (p c ℓa ℓb ℓc ℓd ℓx : ℝ) (ya yb yc yd : Bool) : 
     prop2_K p (c * ℓx) u v * prop2_K p (c * ℓc) v yc * prop2_K p (c * ℓd) v yd
 
 /-- The pattern law of the lumped chain of Lemma 1 in closed form. -/
-private theorem prop2_L_eq {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (α β : ℝ)
+private theorem prop2_L_eq {π : Nucleotide → ℝ} (hπ : IsPosDist π) (α β : ℝ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) (ya yb yc yd : Bool) :
     quartetPatternProb (lumpedFreq π) (lumpedRate π α β) ℓa ℓb ℓc ℓd ℓx ya yb yc yd =
       prop2_L (piR π) (lm1LumpedRate π α β) ℓa ℓb ℓc ℓd ℓx ya yb yc yd := by
@@ -1652,7 +1652,7 @@ private theorem prop2_regroup {α β : Type*} [Fintype α] [Fintype β] [Decidab
 /-- The expected weight of a pair of sites, for weights that depend on the classes only, from the
 laws of the classes of the two sites. -/
 private theorem prop2_lm_regroup {π π' : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
-    {κ : Nucleotide → Bool} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {κ : Nucleotide → Bool} {α β : ℝ} (hπ' : IsPosDist π')
     (hQ : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hπ : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c) (ℓa ℓb ℓc ℓd ℓx : ℝ)
@@ -1793,7 +1793,7 @@ moving from `x` into the class `c` is that of the lumped chain of Lemma 1 for th
 `π'`, and `π` gives the classes the frequencies `Π*` of `π'`, the weights of fig. S2 for these
 classes have the expected values of eq. S44-S45. -/
 private theorem prop2_lm {π π' : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
-    {κ : Nucleotide → Bool} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {κ : Nucleotide → Bool} {α β : ℝ} (hπ' : IsPosDist π')
     (hQ : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hπ : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c) (ℓa ℓb ℓc ℓd ℓx : ℝ) :
@@ -1920,7 +1920,7 @@ private theorem prop2_exp_coupled (p s : ℝ) :
       ring
 
 /-- The transition matrices of the chain of eq. S47. -/
-private theorem prop2_transition_coupled {π : Nucleotide → ℝ} (hπ : IsPosDistribution π)
+private theorem prop2_transition_coupled {π : Nucleotide → ℝ} (hπ : IsPosDist π)
     (c t : ℝ) (u v : Bool × Bool) :
     transition (c • coupledRate (piR π) (piY π)) t u v =
       prop2_K (piR π) (c * t) u.1 v.1 * prop2_K (piR π) (c * t) u.2 v.2 := by
@@ -1932,7 +1932,7 @@ private theorem prop2_transition_coupled {π : Nucleotide → ℝ} (hπ : IsPosD
 
 /-- **The pattern law of the chain of eq. S47** is the product of the laws of two independent
 sites of the two-state chain (eq. S47-S48). -/
-private theorem prop2_coupled_law {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (c : ℝ)
+private theorem prop2_coupled_law {π : Nucleotide → ℝ} (hπ : IsPosDist π) (c : ℝ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) (ya yb yc yd : Bool × Bool) :
     quartetPatternProb (fun u : Bool × Bool => lumpedFreq π u.1 * lumpedFreq π u.2)
         (c • coupledRate (piR π) (piY π)) ℓa ℓb ℓc ℓd ℓx ya yb yc yd =
@@ -1962,7 +1962,7 @@ theorem lumpedPair_eq_coupled {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h :
 /-- The computation with the chain of eq. S47: under its pattern law, the weights of fig. S2 for
 the classes have the expected gap `8 π_R² π_Y² e^{-λ(ℓa + ℓb + ℓc + ℓd)} (1 - e^{-2λ ℓx})` between
 `ab|cd` and `ac|bd`. -/
-private theorem prop2_coupled_gap {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) (lam : ℝ)
+private theorem prop2_coupled_gap {π : Nucleotide → ℝ} (hπ : IsPosDist π) (lam : ℝ)
     (ℓa ℓb ℓc ℓd ℓx : ℝ) :
     (∑ ya, ∑ yb, ∑ yc, ∑ yd,
         quartetPatternProb (fun u : Bool × Bool => lumpedFreq π u.1 * lumpedFreq π u.2)
@@ -2104,7 +2104,7 @@ weight of `ab|cd` exceeds those of `ac|bd` and `ad|bc`, which are equal, by
 theorem prop2_site {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ}
     {w : Nucleotide → Nucleotide → Nucleotide → Nucleotide → ℝ}
     (h : (π = uniformFreq ∧ Q = jc69Rate ∧ w = jcWeight) ∨
-      ∃ κ, 0 ≤ κ ∧ IsPosDistribution π ∧ Q = f84Rate π κ ∧ w = f84Weight π) :
+      ∃ κ, 0 ≤ κ ∧ IsPosDist π ∧ Q = f84Rate π κ ∧ w = f84Weight π) :
     ∃ α β γ : ℝ, 0 < α ∧ 0 < β ∧ 0 < γ ∧ ∀ ℓa ℓb ℓc ℓd ℓx : ℝ,
       expectedSiteWeight π Q ℓa ℓb ℓc ℓd ℓx w -
           γ * Real.exp (-α * (ℓa + ℓb + ℓc + ℓd)) * (1 - Real.exp (-β * ℓx)) =
@@ -2159,7 +2159,7 @@ theorem prop2_pair {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide �
 /-- **Premise 2 of Theorem 1** (`thm1:premises`): the weights are bounded, `|w| ≤ 2` for every
 CASTER scheme with frequencies summing to one (JC69: `1`; F84: `|φ_R φ_Y + φ_Y φ_R| ≤ 2`;
 LM: `|δδ' + δ'δ - 4p(δ + δ')| ≤ 2`, `p ≤ 1/4`). -/
-theorem weights_bounded {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) :
+theorem weights_bounded {π : Nucleotide → ℝ} (hπ : IsPosDist π) :
     (∀ xa xb xc xd, |jcWeight xa xb xc xd| ≤ 2) ∧ (∀ xa xb xc xd, |f84Weight π xa xb xc xd| ≤ 2) ∧
       (∀ xa xb xc xd, |lm1Weight π xa xb xc xd| ≤ 2) ∧
       (∀ xa xb xc xd, |lm2Weight π xa xb xc xd| ≤ 2) ∧

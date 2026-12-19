@@ -51,7 +51,7 @@ theorem siteCaster_toLib {π : CasterChallenge.Nucleotide → ℝ}
         w = CasterChallenge.f84Weight π) :
     (toLibFreq π = Phylogenetics.uniformFreq ∧ toLibMatrix Q = Phylogenetics.jc69Rate ∧
         toLibWeight w = Caster.jcWeight) ∨
-      ∃ κ, 0 ≤ κ ∧ Phylogenetics.IsPosDistribution (toLibFreq π) ∧
+      ∃ κ, 0 ≤ κ ∧ Phylogenetics.IsPosDist (toLibFreq π) ∧
         toLibMatrix Q = Phylogenetics.f84Rate (toLibFreq π) κ ∧
         toLibWeight w = Caster.f84Weight (toLibFreq π) := by
   rcases h with ⟨rfl, rfl, rfl⟩ | ⟨κ, hκ, hπ, rfl, rfl⟩

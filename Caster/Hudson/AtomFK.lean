@@ -255,7 +255,7 @@ private theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R
   have hmeasI : ∀ t' (D : ℝ≥0∞), Measurable fun w : ℝ =>
       {w : ℝ | ((t' + w : ℝ) : WithTop ℝ) < (T : WithTop ℝ)}.indicator (fun _ => D) w :=
     fun t' D => Measurable.indicator measurable_const
-      (measurableSet_coe_lt_top (measurable_const_add t') _)
+      (Measurable.measurableSet_coe_lt (measurable_const_add t') _)
   have hstep₁ : ∀ x t', K x t' → HK (x, t') ≤ ENNReal.ofReal (Gc (x.cfg sp) t') + q * D₁ := by
     intro x t' hk
     obtain ⟨hxk, ht0', ht'⟩ := hk
@@ -281,7 +281,7 @@ private theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R
             exact le_self_add
       _ = _ := by
           rw [lintegral_add_right _ (hmeasI t' D₁),
-            lintegral_indicator_const (measurableSet_coe_lt_top (measurable_const_add t') _)]
+            lintegral_indicator_const (Measurable.measurableSet_coe_lt (measurable_const_add t') _)]
       _ ≤ _ := by
           rw [mul_comm q]
           exact add_le_add le_rfl (mul_le_mul' le_rfl (expMeasure_lt_top_le hΛ ht0'))
@@ -319,7 +319,7 @@ private theorem hudsonKill_eq_of_firstStep' [Nonempty X] {R : ℝ} (hR : 0 ≤ R
             exact le_self_add
       _ = _ := by
           rw [lintegral_add_right _ (hmeasI t' D₂),
-            lintegral_indicator_const (measurableSet_coe_lt_top (measurable_const_add t') _)]
+            lintegral_indicator_const (Measurable.measurableSet_coe_lt (measurable_const_add t') _)]
       _ ≤ _ := by
           rw [mul_comm q]
           exact add_le_add le_rfl (mul_le_mul' le_rfl (expMeasure_lt_top_le hΛ ht0'))

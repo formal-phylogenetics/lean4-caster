@@ -2,7 +2,7 @@ module
 
 public import Caster.Hudson.PairUnit.Generator
 public import Caster.Hudson.PairUnit.Premise
-public import Wastral.Basic.Probability.ExponentialMixture
+public import Phylogenetics.ForMathlib.Probability.Distributions.Exponential
 
 /-!
 # The transfer of a population from an offset, and its first step

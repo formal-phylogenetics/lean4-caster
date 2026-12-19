@@ -599,9 +599,11 @@ theorem pairs_leave_close [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b)
         timePot N (T - (u + w)) / R) else 0 with hJ
     set I : ℝ → ℝ≥0∞ := fun w => if ((u + w : ℝ) : WithTop ℝ) <
         (T : WithTop ℝ) then Sx else 0 with hI
-    have hJm : Measurable J := Measurable.ite (measurableSet_coe_lt_top (measurable_const_add u) _)
+    have hJm : Measurable J :=
+      Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add u) _)
       (ENNReal.measurable_ofReal.comp (by unfold timePot; fun_prop)) measurable_const
-    have hIm : Measurable I := Measurable.ite (measurableSet_coe_lt_top (measurable_const_add u) _)
+    have hIm : Measurable I :=
+      Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add u) _)
       measurable_const measurable_const
     -- the integrand of one step
     have hstep : ∀ v : ℝ, t₀ ≤ v →
@@ -695,7 +697,7 @@ theorem pairs_leave_close [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b)
                   fun _ => Sx := by
                 funext w
                 simp only [hI, Set.indicator, Set.mem_ofPred_eq]
-              rw [e, lintegral_indicator_const (measurableSet_coe_lt_top
+              rw [e, lintegral_indicator_const (Measurable.measurableSet_coe_lt
                 (measurable_const_add u) _), mul_comm]
               exact mul_le_mul' (expMeasure_lt_top_le hΛ0 hu) le_rfl
     -- the two directions

@@ -14,5 +14,5 @@ Theorem 6.3.2".
 
 The paper applies the theorem to a chain in continuous time: Lemma 1 checks its condition for the
 rate matrix of LM1, and the formalization transports it to the transition matrix
-`exp (t Q)` of every branch length `t` ([`Matrix.exp_smul_mul_eq_mul_exp_smul`](../../Basic/MatrixExp.lean#L73)), which is a chain in
+`exp (t Q)` of every branch length `t` ([`Matrix.exp_smul_mul_eq_mul_exp_smul`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/ForMathlib/Analysis/MatrixExponential.lean#L109), in lean4-phylogenetics), which is a chain in
 discrete time to which the theorem applies.

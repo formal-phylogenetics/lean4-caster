@@ -64,9 +64,9 @@ theorem gene_binary_len (σ : SpeciesTree X) {ω : MSCSources X} (hw : ∀ A n, 
   rw [hl] at h
   refine ⟨isBinaryHierarchy_iff_card_childClusters.2 ⟨h.isHierarchy, h.binary⟩, ?_⟩
   intro A hA hAu
-  have hAe : A ∈ (mscGeneTree σ ω).toGeneTreeData.edges :=
+  have hAe : A ∈ (Wastral.TimedTree.toGeneTreeData (mscGeneTree σ ω)).edges :=
     mem_erase.2 ⟨fun h' => hAu (h'.trans hl), hA⟩
-  have := hB.len_nonneg A hAe
+  have := Wastral.TimedTree.Built.len_nonneg hB A hAe
   simp only [TimedTree.toGeneTreeData, sub_nonneg] at this
   exact intervalIntegral.integral_nonneg this fun u _ => hr _ _
 

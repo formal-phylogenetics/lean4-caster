@@ -5,9 +5,9 @@ public import Caster.Consistency
 
 /-! # The Challenge's trees and coalescent agree with those of the library
 
-The Challenge restates, with Mathlib's vocabulary only, the trees of `Phylogenetics`, the
-multispecies coalescent with coalescence times of lean4-wastral on `n` taxa, and the law of a site
-on a gene tree. This module proves that they agree with the library's.
+The Challenge restates, with Mathlib's vocabulary only, the trees of `Phylogenetics`, its
+multispecies coalescent with coalescence times on `n` taxa, the substitution rates of lean4-wastral,
+and the law of a site on a gene tree. This module proves that they agree with the library's.
 
 * **Trees.** The Challenge's quartet trees, unrooted trees, hierarchies and quartet supports are
   those of `Phylogenetics`, with the same definitions (`quartetSupport_eq`,
@@ -68,20 +68,21 @@ theorem toGeneTree_clusters :
     simp only [toGeneTree, Phylogenetics.GeneTree.clusters, CasterChallenge.RootedTree.clusters,
       toGeneTree_leafSet, toGeneTree_clusters l, toGeneTree_clusters r]
 
-/-- The Challenge's timed tree as a timed tree of lean4-wastral, with the same tree and heights. -/
-def toLibTimedTree (T : CasterChallenge.TimedTree X) : Wastral.TimedTree X :=
+/-- The Challenge's timed tree as a timed tree of `Phylogenetics`, with the same tree and
+heights. -/
+def toLibTimedTree (T : CasterChallenge.TimedTree X) : Phylogenetics.TimedTree X :=
   ⟨toGeneTree T.tree, T.height⟩
 
 omit [DecidableEq X] in
 /-- A single lineage is the library's. -/
 theorem toLibTimedTree_leaf (x : X) (h : ℝ) :
-    toLibTimedTree (CasterChallenge.TimedTree.leaf x h) = Wastral.TimedTree.leaf x h := rfl
+    toLibTimedTree (CasterChallenge.TimedTree.leaf x h) = Phylogenetics.TimedTree.leaf x h := rfl
 
 /-- Two lineages coalescing give the library's coalescence of the two. -/
 theorem toLibTimedTree_join (u v : CasterChallenge.TimedTree X) (t : ℝ) :
     toLibTimedTree (u.join v t) = (toLibTimedTree u).join (toLibTimedTree v) t := by
-  simp only [toLibTimedTree, CasterChallenge.TimedTree.join, Wastral.TimedTree.join, toGeneTree,
-    toGeneTree_leafSet, toGeneTree_clusters]
+  simp only [toLibTimedTree, CasterChallenge.TimedTree.join, Phylogenetics.TimedTree.join,
+    toGeneTree, toGeneTree_leafSet, toGeneTree_clusters]
 
 /-- The clusters of a timed tree are the library's. -/
 theorem toLibTimedTree_clusters (T : CasterChallenge.TimedTree X) :
@@ -91,7 +92,7 @@ theorem toLibTimedTree_clusters (T : CasterChallenge.TimedTree X) :
 /-- The height of the parent of a node is the library's. -/
 theorem parentHeight_eq (T : CasterChallenge.TimedTree X) (C : Finset X) :
     T.parentHeight C = (toLibTimedTree T).parentHeight C := by
-  simp only [CasterChallenge.TimedTree.parentHeight, Wastral.TimedTree.parentHeight,
+  simp only [CasterChallenge.TimedTree.parentHeight, Phylogenetics.TimedTree.parentHeight,
     toLibTimedTree_clusters]
   rfl
 
@@ -104,13 +105,14 @@ section Population
 variable {X : Type*} [DecidableEq X]
 
 /-- The pairs of positions of lineages are the library's. -/
-theorem lineagePairs_eq (n : ℕ) : CasterChallenge.lineagePairs n = Wastral.lineagePairs n := rfl
+theorem lineagePairs_eq (n : ℕ) :
+    CasterChallenge.lineagePairs n = Phylogenetics.lineagePairs n := rfl
 
 /-- Merging two lineages commutes with `toLibTimedTree`. -/
 theorem map_mergeLineages (ls : List (CasterChallenge.TimedTree X)) (i j : ℕ) (t : ℝ) :
     (CasterChallenge.mergeLineages ls i j t).map toLibTimedTree =
-      Wastral.mergeLineages (ls.map toLibTimedTree) i j t := by
-  unfold CasterChallenge.mergeLineages Wastral.mergeLineages
+      Phylogenetics.mergeLineages (ls.map toLibTimedTree) i j t := by
+  unfold CasterChallenge.mergeLineages Phylogenetics.mergeLineages
   rw [List.getElem?_map, List.getElem?_map]
   rcases ls[i]? with _ | u <;> rcases ls[j]? with _ | v <;>
     simp [List.eraseIdx_map, toLibTimedTree_join]
@@ -119,11 +121,12 @@ theorem map_mergeLineages (ls : List (CasterChallenge.TimedTree X)) (i j : ℕ) 
 theorem map_coalesceIn (wait : ℕ → ℝ) (pick : ℕ → ℕ) (top : WithTop ℝ) (steps : ℕ) (t : ℝ)
     (ls : List (CasterChallenge.TimedTree X)) :
     (CasterChallenge.coalesceIn wait pick top steps t ls).map toLibTimedTree =
-      Wastral.coalesceIn wait pick top steps t (ls.map toLibTimedTree) := by
+      Phylogenetics.coalesceIn wait pick top steps t (ls.map toLibTimedTree) := by
   induction steps generalizing t ls with
   | zero => rfl
   | succ n ih =>
-    simp only [CasterChallenge.coalesceIn, Wastral.coalesceIn, List.length_map, lineagePairs_eq]
+    simp only [CasterChallenge.coalesceIn, Phylogenetics.coalesceIn, Phylogenetics.pairAt,
+      List.length_map, lineagePairs_eq]
     split_ifs
     · rw [ih, map_mergeLineages]
     · rfl
@@ -132,8 +135,8 @@ theorem map_coalesceIn (wait : ℕ → ℝ) (pick : ℕ → ℕ) (top : WithTop 
 theorem map_coalescePopulation (wait : ℕ → ℝ) (pick : ℕ → ℕ) (top : WithTop ℝ) (t : ℝ)
     (ls : List (CasterChallenge.TimedTree X)) :
     (CasterChallenge.coalescePopulation wait pick top t ls).map toLibTimedTree =
-      Wastral.coalescePopulation wait pick top t (ls.map toLibTimedTree) := by
-  simp only [CasterChallenge.coalescePopulation, Wastral.coalescePopulation, map_coalesceIn,
+      Phylogenetics.coalescePopulation wait pick top t (ls.map toLibTimedTree) := by
+  simp only [CasterChallenge.coalescePopulation, Phylogenetics.coalescePopulation, map_coalesceIn,
     List.length_map]
 
 end Population
@@ -175,11 +178,11 @@ theorem quartetSupport_eq (w : CasterChallenge.QuartetTree X → ℝ) (T : Finse
 
 /-- The heights of the species nodes are the library's. -/
 theorem speciesHeight_eq (σ : CasterChallenge.SpeciesTree X) (S : Finset X) :
-    CasterChallenge.speciesHeight σ S = Wastral.speciesHeight (toLibSpeciesTree σ) S := rfl
+    CasterChallenge.speciesHeight σ S = Phylogenetics.speciesHeight (toLibSpeciesTree σ) S := rfl
 
 /-- The tops of the populations are the library's. -/
 theorem populationTop_eq (σ : CasterChallenge.SpeciesTree X) (A : Finset X) :
-    CasterChallenge.populationTop σ A = Wastral.populationTop (toLibSpeciesTree σ) A := rfl
+    CasterChallenge.populationTop σ A = Phylogenetics.populationTop (toLibSpeciesTree σ) A := rfl
 
 /-- The branch of the species tree in which a lineage lies is the library's. -/
 theorem mscBranchAt_eq (σ : CasterChallenge.SpeciesTree X) (C : Finset X) (h : ℝ) :
@@ -188,16 +191,16 @@ theorem mscBranchAt_eq (σ : CasterChallenge.SpeciesTree X) (C : Finset X) (h : 
 omit [DecidableEq X] in
 /-- The waiting times read from the sources are the library's. -/
 theorem wait_eq (ω : CasterChallenge.MSCSources X) (A : Finset X) (n : ℕ) :
-    ω.wait A n = Wastral.MSCSources.wait ω A n := rfl
+    ω.wait A n = Phylogenetics.MSCSources.wait ω A n := rfl
 
 omit [DecidableEq X] in
 /-- The choices of pairs read from the sources are the library's. -/
 theorem pick_eq (ω : CasterChallenge.MSCSources X) (A : Finset X) (n : ℕ) :
-    ω.pick A n = Wastral.MSCSources.pick ω A n := rfl
+    ω.pick A n = Phylogenetics.MSCSources.pick ω A n := rfl
 
 omit [DecidableEq X] in
 /-- The law of the sources is the library's. -/
-theorem mscSourcesLaw_eq : CasterChallenge.mscSourcesLaw X = Wastral.mscSourcesLaw X := rfl
+theorem mscSourcesLaw_eq : CasterChallenge.mscSourcesLaw X = Phylogenetics.mscSourcesLaw X := rfl
 
 /-- **The lineages leaving each population are the library's**, by strong induction on the
 number of taxa of the cluster: the lineages entering a population are those leaving its children,
@@ -205,16 +208,16 @@ and Kingman's coalescent in it commutes with `toLibTimedTree`. -/
 theorem map_mscLineages (σ : CasterChallenge.SpeciesTree X) (ω : CasterChallenge.MSCSources X)
     (A : Finset X) :
     (CasterChallenge.mscLineages σ ω A).map toLibTimedTree =
-      Wastral.mscLineages (toLibSpeciesTree σ) ω A := by
+      Phylogenetics.mscLineages (toLibSpeciesTree σ) ω A := by
   induction h : A.card using Nat.strong_induction_on generalizing A with
   | _ n ih =>
-    rw [CasterChallenge.mscLineages.eq_1, Wastral.mscLineages.eq_1, map_coalescePopulation,
+    rw [CasterChallenge.mscLineages.eq_1, Phylogenetics.mscLineages.eq_1, map_coalescePopulation,
       List.map_append, List.map_flatMap]
     congr 2
     · split_ifs <;> simp [toLibTimedTree_leaf, speciesHeight_eq]
     · rw [List.flatMap_subtype (g := fun B => (CasterChallenge.mscLineages σ ω B).map
           toLibTimedTree) fun _ _ => rfl,
-        List.flatMap_subtype (g := fun B => Wastral.mscLineages (toLibSpeciesTree σ) ω B)
+        List.flatMap_subtype (g := fun B => Phylogenetics.mscLineages (toLibSpeciesTree σ) ω B)
           fun _ _ => rfl, List.unattach_attach, List.unattach_attach]
       refine List.flatMap_congr fun B hB => ?_
       have hBA : B ⊂ A := (Finset.mem_filter.1 (Finset.mem_toList.1 hB)).2.1
@@ -224,8 +227,8 @@ theorem map_mscLineages (σ : CasterChallenge.SpeciesTree X) (ω : CasterChallen
 theorem toLibTimedTree_mscGeneTree (σ : CasterChallenge.SpeciesTree X)
     (ω : CasterChallenge.MSCSources X) :
     toLibTimedTree (CasterChallenge.mscGeneTree σ ω) =
-      Wastral.mscGeneTree (toLibSpeciesTree σ) ω := by
-  rw [CasterChallenge.mscGeneTree, Wastral.mscGeneTree, ← map_mscLineages]
+      Phylogenetics.mscGeneTree (toLibSpeciesTree σ) ω := by
+  rw [CasterChallenge.mscGeneTree, Phylogenetics.mscGeneTree, ← map_mscLineages]
   exact List.headD_map.symm
 
 /-- The length in substitution units of an edge of the gene tree is the library's. -/

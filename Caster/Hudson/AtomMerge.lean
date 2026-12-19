@@ -85,7 +85,7 @@ private theorem forestObs_good {L : List (TimedTree X)} (hL : ValidForest L) :
     intro c hc
     simp only [forestObs, List.mem_toFinset, List.mem_map] at hc
     obtain ⟨T, -, rfl⟩ := hc
-    exact TimedTree.leafSet_nonempty _
+    exact GeneTree.leafSet_nonempty _
 
 namespace ForestGood
 
@@ -282,7 +282,7 @@ theorem State.mergeHt_apply_settle {s : State X k} (hs : s.Valid) {e : Event} (h
         intro he'
         have hd := State.disjoint_root hs (by omega) hp hq hboth.1 hboth.2
         rw [he'] at hd
-        obtain ⟨z, hz⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree j).tree
+        obtain ⟨z, hz⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree j).tree
         exact Finset.disjoint_left.1 hd hz hz
       have hm := hF.mergeHt_merge h1 h2 h12 t x y
       rw [hm]
@@ -350,7 +350,7 @@ theorem State.together_coalesce_settle {s : State X k} (hs : s.Valid) {p q : ℕ
       intro he'
       have hd := State.disjoint_root hs (by omega) hp hq hboth.1 hboth.2
       rw [he'] at hd
-      obtain ⟨z, hz⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree j).tree
+      obtain ⟨z, hz⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree j).tree
       exact Finset.disjoint_left.1 hd hz hz
     rw [hF.togetherF_merge h1 h2 h12]
     simp [hboth]

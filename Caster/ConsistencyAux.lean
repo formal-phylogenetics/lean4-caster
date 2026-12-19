@@ -4,6 +4,7 @@ public import Phylogenetics.Tree.AstralDP
 public import Phylogenetics.Tree.Splits
 public import Phylogenetics.Hierarchy.SpeciesTree
 public import Wastral.Algorithm.DP
+public import PhyloAstral.Placement
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.StrongLaw
 public import Mathlib.Probability.Independence.InfinitePi
@@ -19,7 +20,7 @@ any finite set of species `L`.
 The data come in independent, identically distributed units (genes) with law `μ`; unit `e` gives
 each quartet tree `q` a weight `w e q`, bounded and measurable in `e`. The score of a rooted binary
 tree `R` on `L` after `k` units is the sum, over the units and over the quartet trees on `L` that
-`R` displays, of the weights (`quartetSupport` of `Wastral.restrictWeight L`).
+`R` displays, of the weights (`quartetSupport` of `PhyloAstral.restrictWeight L`).
 
 * `cons_existsUnique_displays`: a rooted binary tree on `L` displays exactly one quartet tree on
   each set of four of its species.
@@ -59,6 +60,7 @@ of lean4-aster (commit 8aff3af, Apache-2.0).
 @[expose] public noncomputable section
 
 open Finset MeasureTheory ProbabilityTheory Filter Topology Phylogenetics Wastral
+open PhyloAstral (restrictWeight)
 open scoped Classical ENNReal
 
 namespace Caster
@@ -327,7 +329,7 @@ theorem cons_quartetSupport_restrictWeight_univ (v : QuartetTree X → ℝ) (H :
     quartetSupport (restrictWeight univ v) H = quartetSupport v (unroot H) := by
   unfold quartetSupport restrictWeight
   refine Finset.sum_congr rfl fun s _ => ?_
-  simp only [subset_univ, ite_true, displays_unroot_iff]
+  simp only [subset_univ, ite_true, Phylogenetics.displays_unroot_iff]
 
 /-- A binary tree other than the unrooted tree of the species tree `σ` is the unrooted tree of a
 rooted binary tree on all the species that displays, on some set of four species, another quartet
@@ -343,7 +345,7 @@ theorem cons_exists_rooted_of_ne {σ : SpeciesTree X} {T : Finset (Finset X)} (h
   push Not at hno
   have hiff : ∀ q, Displays (unroot R) q ↔ Displays (unroot σ.clusters) q := by
     intro q
-    rw [displays_unroot_iff, displays_unroot_iff]
+    rw [Phylogenetics.displays_unroot_iff, Phylogenetics.displays_unroot_iff]
     rcases hno q (subset_univ _) with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact iff_of_true h1 h2
     · exact iff_of_false h1 h2
@@ -366,7 +368,7 @@ theorem cons_tendsto_isUniqueMax {E : Type*} [MeasurableSpace E] {μ : Measure E
         ∑ i ∈ range k, quartetSupport (w (g i)) T <
           ∑ i ∈ range k, quartetSupport (w (g i)) (unroot σ.clusters)}) atTop (𝓝 1) := by
   have h := consistent_of_quartetGaps hw hC (cons_isBinaryClusterTree_species hσ)
-    (fun q _ hq r hr => hgap q (displays_unroot_iff.2 hq) r hr)
+    (fun q _ hq r hr => hgap q (Phylogenetics.displays_unroot_iff.2 hq) r hr)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds
     (fun k => measure_mono fun g hg T hT hTS => ?_) (fun _ => prob_le_one)
   obtain ⟨R, hR, rfl, hdiff⟩ := cons_exists_rooted_of_ne hT hTS

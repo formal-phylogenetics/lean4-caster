@@ -664,7 +664,7 @@ theorem sum_events_length {r : ℕ → ℝ} {s : State X k} (hs : s.Valid)
       rw [card_forestObs_roots hv]
     rw [e, h, nsmul_eq_mul, hcard]
     congr 1
-    have hR : Realizable o := ⟨_, hs.forest i, rfl⟩
+    have hR : ForestObs.Realizable o := ⟨_, hs.forest i, rfl⟩
     rw [Finset.sum_congr rfl fun P hP => (show ((o.merge P t).1.1.card : ℝ) = (m : ℝ) - 1 by
       have := hR.card_merge hP t
       rw [hcard] at this
@@ -716,7 +716,7 @@ theorem choose_add_choose_le {s : State X k} (hs : s.Valid) (i j : Fin k) :
       if forestObs ((s.coalesce p.1 p.2 0).forest i') = forestObs (s.forest i') then 0
         else 1).sum = (s.forest i').length.choose 2 := by
     intro i'
-    have hR : Realizable (forestObs (s.forest i')) := ⟨_, hs.forest i', rfl⟩
+    have hR : ForestObs.Realizable (forestObs (s.forest i')) := ⟨_, hs.forest i', rfl⟩
     rw [hudson_sum_coalesce' hs i' 0 (M := ℕ)
       (fun o' => if o' = forestObs (s.forest i') then 0 else 1)]
     simp only [ite_true, smul_zero, add_zero]

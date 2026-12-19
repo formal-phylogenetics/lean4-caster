@@ -1,6 +1,6 @@
 module
 
-public import Caster.Foundations.SiteLaw
+public import Phylogenetics.Models.SiteLaw
 public import Wastral.Length.MSCTimes.VariableLaw
 
 /-! # Measurability of the law of a pattern
@@ -81,7 +81,7 @@ theorem measurable_sitePatternProb (σ : Phylogenetics.SpeciesTree X) {Ω' : Typ
     {Q : Ω' → Matrix Phylogenetics.Nucleotide Phylogenetics.Nucleotide ℝ}
     (hπ : ∀ a, Measurable fun ω => π ω a) (hQ : ∀ a b, Measurable fun ω => Q ω a b)
     (x : X → Phylogenetics.Nucleotide) :
-    Measurable fun p : Wastral.MSCSources X × Ω' =>
+    Measurable fun p : Phylogenetics.MSCSources X × Ω' =>
       Phylogenetics.treePatternProb (Wastral.mscVariableGeneTree σ ρ p).tree.clusters
         (Wastral.mscVariableGeneTree σ ρ p).len (π p.2) (Q p.2) x := by
   have := (Wastral.goodTree_mscGeneTree σ).measurable_comp_prod (Ω' := Ω')
@@ -104,7 +104,7 @@ theorem measurable_pairPatternProb (σ : Phylogenetics.SpeciesTree X) {Ω' : Typ
     {Q : Ω' → Matrix Phylogenetics.Nucleotide Phylogenetics.Nucleotide ℝ}
     (hπ : ∀ a, Measurable fun ω => π ω a) (hQ : ∀ a b, Measurable fun ω => Q ω a b)
     (x : X → Phylogenetics.Nucleotide × Phylogenetics.Nucleotide) :
-    Measurable fun p : Wastral.MSCSources X × Ω' =>
+    Measurable fun p : Phylogenetics.MSCSources X × Ω' =>
       Phylogenetics.treePairProb (Wastral.mscVariableGeneTree σ ρ p).tree.clusters
         (Wastral.mscVariableGeneTree σ ρ p).len (π p.2) (Q p.2) x :=
   (measurable_sitePatternProb σ hρ hπ hQ fun a => (x a).1).mul

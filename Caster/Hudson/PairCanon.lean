@@ -146,7 +146,7 @@ private theorem State.nodup_labels {s : State X k} (hs : s.Valid) (a a' : Fin k)
       rw [ite_eq_left ha, ite_eq_left hb, Option.some_inj] at he
       have hd := State.disjoint_root hs (by omega) hp hq ha hb
       rw [he.1] at hd
-      obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree a).tree
+      obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree a).tree
       exact Finset.disjoint_left.1 hd hx hx
     · have hb : a' ∈ s.lins[q].sites := by
         by_contra hb
@@ -155,7 +155,7 @@ private theorem State.nodup_labels {s : State X k} (hs : s.Valid) (a a' : Fin k)
       rw [ite_eq_left ha, ite_eq_left hb, Option.some_inj] at he
       have hd := State.disjoint_root hs (by omega) hp hq ha hb
       rw [he.2] at hd
-      obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree a').tree
+      obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree a').tree
       exact Finset.disjoint_left.1 hd hx hx
   have := (hpw.filter (carriesPair a a')).imp_of_mem (R := fun l l' =>
     carriesPair a a' l → carriesPair a a' l' → l.label a a' ≠ l'.label a a')
@@ -173,7 +173,7 @@ private theorem State.eq_of_root_eq {s : State X k} (hs : s.Valid) {l l' : Linea
   have hpq : p ≠ q := fun h => hne (by subst h; rfl)
   have hd := State.disjoint_root hs hpq hp hq hj hj'
   rw [he] at hd
-  obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree j).tree
+  obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree j).tree
   exact Finset.disjoint_left.1 hd hx hx
 
 /-- The taxa sets of the trees of a site: those of the lineages carrying it, and that of the
@@ -272,7 +272,7 @@ private theorem State.nodup_links {s : State X k} (hs : s.Valid) (a a' : Fin k) 
     simp only [Lineage.link, Prod.mk.injEq] at he
     have hd := State.disjoint_root hs (by omega) hp hq hcp.1 hcq.1
     rw [he.1] at hd
-    obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree a).tree
+    obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree a).tree
     exact Finset.disjoint_left.1 hd hx hx
   have := (hpw.filter (isLinked a a')).imp_of_mem (S := fun l l' =>
     l.link a a' ≠ l'.link a a') fun hl hl' h =>
@@ -308,7 +308,7 @@ theorem State.forestObs_coalesce {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq
         (R ++ [(s.lins[p].tree j).join (s.lins[q].tree j) t]) := by
       have := State.perm_forest_coalesce hpq hq t j
       rw [hu, hv] at this
-      simpa [joinOpt, R, List.append_assoc] using this
+      simpa [TimedTree.joinOpt, R, List.append_assoc] using this
     have h2 : (s.forest j).Perm (s.lins[p].tree j :: s.lins[q].tree j :: R) := by
       have := State.perm_forest_lins hpq hq j
       rw [hu, hv] at this
@@ -511,7 +511,7 @@ private theorem State.roots_pair {s : State X k} (hs : s.Valid) {p q : ℕ} (hpq
     intro e
     have hd := State.disjoint_root hs (by omega) (by omega) hq h.1 h.2
     rw [e] at hd
-    obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty (s.lins[q].tree j).tree
+    obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty (s.lins[q].tree j).tree
     exact Finset.disjoint_left.1 hd hx hx
 
 /-- **A coalescence, seen by the pair view**: the coalescence of the objects of the two
@@ -1087,7 +1087,7 @@ theorem GoodState.measurable_pairView [Nonempty X] {Ω : Type*} [MeasurableSpace
       simp [pairLinks_eq_linksOfSkel]
     rw [this]
     exact hS.measurableSet_skel_preimage (fun b => linksOfSkel a a' b = L)
-  exact (GoodForest.measurable_forestObs (hS.forest x a)).prodMk
-    ((GoodForest.measurable_forestObs (hS.forest x a')).prodMk hl)
+  exact (Phylogenetics.GoodForest.measurable_forestObs (hS.forest x a)).prodMk
+    ((Phylogenetics.GoodForest.measurable_forestObs (hS.forest x a')).prodMk hl)
 
 end Caster.Hudson

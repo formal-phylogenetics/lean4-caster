@@ -10,8 +10,8 @@ public import Mathlib.Probability.IdentDistrib
 Under the multispecies coalescent with recombination (`Caster.Hudson.Model`), the genealogy of each
 site has the law of the gene tree of the multispecies coalescent (`hudson_marginal`, `supp:hudson`):
 the clusters and the heights of the clusters of the genealogy of the site `j` have the law of those
-of `Wastral.mscGeneTree σ` under `Wastral.mscSourcesLaw`. In particular the site `j` finds its most
-recent common ancestor almost surely (`ae_found`).
+of `Phylogenetics.mscGeneTree σ` under `Phylogenetics.mscSourcesLaw`. In particular the site `j`
+finds its most recent common ancestor almost surely (`ae_found`).
 
 ## Proof
 
@@ -151,7 +151,7 @@ theorem ae_card_rootObs (hr : ∀ b, 0 ≤ r b) (j : Fin k) :
     hG.measurable_evObs r _ j (measurable_pi_apply univ)
   have hmsc : Measurable fun η : Finset X → PopSources (Fintype.card X) =>
       forestObs (mscLineages σ (ofPopSources η) univ) :=
-    GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl σ.univ_mem).2
+    Phylogenetics.GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl σ.univ_mem).2
   have hlaw := map_root_eq (k := k) σ hr j
   have h1 : (hudsonLaw X) (rootObs (k := k) σ r j ⁻¹' Eᶜ) = 0 := by
     rw [← Measure.map_apply hm hE.compl]
@@ -185,8 +185,8 @@ private theorem profile_mscGeneTree (ω : MSCSources X) :
 /-- **The genealogy of a site under the coalescent with recombination** (`supp:hudson`): under the
 multispecies coalescent with recombination on the species tree `σ`, with recombination rates
 `r b ≥ 0`, the genealogy of each site `j` has the law of the gene tree of the multispecies
-coalescent on `σ`. Their clusters and the heights of their clusters (`Wastral.TimedTree.profile`)
-are identically distributed. -/
+coalescent on `σ`. Their clusters and the heights of their clusters
+(`Phylogenetics.TimedTree.profile`) are identically distributed. -/
 theorem hudson_marginal (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b) (j : Fin k) :
     IdentDistrib (fun η => (genealogy σ r η j).profile) (fun ω => (mscGeneTree σ ω).profile)
       (hudsonLaw X) (mscSourcesLaw X) := by
@@ -199,7 +199,7 @@ theorem hudson_marginal (σ : SpeciesTree X) {r : ℕ → ℝ} (hr : ∀ b, 0 �
     hG.measurable_evObs r _ j (measurable_pi_apply univ)
   have hmsc : Measurable fun η : Finset X → PopSources N =>
       forestObs (mscLineages σ (ofPopSources η) univ) :=
-    GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl σ.univ_mem).2
+    Phylogenetics.GoodForest.measurable_forestObs (goodForest_mscLineages σ _ rfl σ.univ_mem).2
   have hgen : Measurable fun η => (genealogy (k := k) σ r η j).profile :=
     (measurable_pi_apply j).comp (measurable_genealogy σ r)
   have hpop := measurePreserving_popSources (X := X)

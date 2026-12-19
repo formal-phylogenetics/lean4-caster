@@ -122,10 +122,10 @@ private theorem measurable_coal (o : PairView X) (P : Finset (Option (Finset X) 
     Measurable fun t : ℝ => o.coal P t := by
   refine Measurable.prodMk ?_ (Measurable.prodMk ?_ measurable_const)
   · split_ifs
-    · exact hudson_measurable_merge _ _
+    · exact ForestObs.measurable_merge _ _
     · exact measurable_const
   · split_ifs
-    · exact hudson_measurable_merge _ _
+    · exact ForestObs.measurable_merge _ _
     · exact measurable_const
 
 theorem isFiniteMeasure_moveSum {G : PairView X → ℝ → Measure β}
@@ -187,7 +187,7 @@ private theorem measurable_step (h : IsPairKernel G R top φ) (o : PairView X) :
       simp only [step]
       split_ifs <;> simp
     rw [e]
-    exact Measurable.ite ((measurableSet_coe_lt_top measurable_id top).inter
+    exact Measurable.ite ((Measurable.measurableSet_coe_lt measurable_id top).inter
       (MeasurableSet.const _)) ((h.measurable_moveSum_apply o hB).const_mul _) measurable_const
 
 private theorem prob_step (h : IsPairKernel G R top φ) {o : PairView X} (hR : 0 ≤ R) (s : ℝ) :

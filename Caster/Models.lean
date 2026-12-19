@@ -1,6 +1,6 @@
 module
 
-public import Caster.Foundations.Substitution
+public import Phylogenetics.Models.Substitution
 public import Caster.External.KemenySnell1976.Lumpability
 
 /-!
@@ -79,7 +79,7 @@ def lm3Rate (π : Nucleotide → ℝ) (α β γ δ : ℝ) : Matrix Nucleotide Nu
 /-- The parameters of an LM1 rate matrix are admissible: positive frequencies and positive
 off-diagonal rates. -/
 def IsLM1Param (π : Nucleotide → ℝ) (α β γ δ : ℝ) : Prop :=
-  IsPosDistribution π ∧ ∀ x y, x ≠ y → 0 < lm1Off π α β γ δ x y
+  IsPosDist π ∧ ∀ x y, x ≠ y → 0 < lm1Off π α β γ δ x y
 
 /-- `Q` is an LM1 rate matrix with frequencies `π`. -/
 def IsLM1 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Prop :=
@@ -94,11 +94,6 @@ def IsLM3 (π : Nucleotide → ℝ) (Q : Matrix Nucleotide Nucleotide ℝ) : Pro
   ∃ α β γ δ, IsLM1Param (π ∘ swapGC) α β γ δ ∧ Q = lm3Rate π α β γ δ
 
 /-! ### Matrices with a prescribed diagonal, and relabelling -/
-
-/-- A sum over the four nucleotides, term by term. -/
-private theorem sum_nucleotide (f : Nucleotide → ℝ) : ∑ x, f x = f A + f G + f C + f T := by
-  rw [show (univ : Finset Nucleotide) = {A, G, C, T} by ext x; cases x <;> simp]
-  simp [add_assoc]
 
 /-- Off the diagonal, `withDiagonal q` is `q`. -/
 private theorem withDiagonal_of_ne (q : Nucleotide → Nucleotide → ℝ) {x y : Nucleotide}
@@ -159,15 +154,15 @@ private theorem swapGC_involutive : Function.Involutive swapGC := fun x => by ca
 /-- Relabelling the states of a positive distribution by an involution gives a positive
 distribution. -/
 private theorem isPosDistribution_comp {σ : Nucleotide → Nucleotide} (hσ : Function.Involutive σ)
-    {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : IsPosDistribution (π ∘ σ) :=
+    {π : Nucleotide → ℝ} (hπ : IsPosDist π) : IsPosDist (π ∘ σ) :=
   ⟨fun x => hπ.1 (σ x), (Equiv.sum_comp (hσ.toPerm σ) π).trans hπ.2⟩
 
 /-- The purines of a positive distribution have positive frequency. -/
-private theorem piR_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piR π :=
+private theorem piR_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) : 0 < piR π :=
   add_pos (hπ.1 A) (hπ.1 G)
 
 /-- The pyrimidines of a positive distribution have positive frequency. -/
-private theorem piY_pos {π : Nucleotide → ℝ} (hπ : IsPosDistribution π) : 0 < piY π :=
+private theorem piY_pos {π : Nucleotide → ℝ} (hπ : IsPosDist π) : 0 < piY π :=
   add_pos (hπ.1 C) (hπ.1 T)
 
 /-- The matrix of LM1 relabelled by an involution `σ` (with frequencies `π ∘ σ`) is the matrix
@@ -273,10 +268,10 @@ private theorem lm1_rateToClass {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h
     (hY : piY π ≠ 0) (x : Nucleotide) (c : Bool) :
     rateToClass (lm1Rate π α β γ δ) classRY x c = lumpedRate π α β (classRY x) c := by
   unfold rateToClass
-  rw [Finset.sum_filter, sum_nucleotide]
+  rw [Finset.sum_filter, Nucleotide.sum_univ]
   simp only [piR, piY] at hR hY
   cases x <;> cases c <;>
-    simp [classRY, Nucleotide.IsPurine, lm1Rate, withDiagonal_self, sum_nucleotide,
+    simp [classRY, Nucleotide.IsPurine, lm1Rate, withDiagonal_self, Nucleotide.sum_univ,
       withDiagonal_of_ne, lm1Off, lumpedRate, lmOmega, lmPhi, piR, piY] <;>
     field_simp <;> ring
 
@@ -286,7 +281,7 @@ from `G` into `Y` agree, as do those from `C` and from `T` into `R`, and they ar
 entries of `Q*`; the transition matrix `exp (t Q)` is lumpable (Kemeny and Snell,
 Theorem 6.3.2) with lumped transition matrix `exp (t Q*)`, for every branch length `t`; and `Π*`
 is stationary for `Q*`. -/
-theorem lemma1 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (hπ : IsPosDistribution π) :
+theorem lemma1 {π : Nucleotide → ℝ} {α β γ δ : ℝ} (hπ : IsPosDist π) :
     (rateToClass (lm1Rate π α β γ δ) classRY A false =
         rateToClass (lm1Rate π α β γ δ) classRY G false ∧
       rateToClass (lm1Rate π α β γ δ) classRY C true =
@@ -319,7 +314,7 @@ private theorem rateToClass_relabel {σ : Nucleotide → Nucleotide} (hσ : Func
 /-- **The analogous lemmas for LM2 and LM3** (`supp:lm23-lumpable`): LM2 lumps into
 `W = {A, T}`, `S = {C, G}` and LM3 into `M = {A, C}`, `K = {G, T}`, with the lumped rates of LM1 at
 the exchanged frequencies. -/
-theorem lm23_lumpable {π : Nucleotide → ℝ} {α β γ δ : ℝ} (hπ : IsPosDistribution π) (t : ℝ) :
+theorem lm23_lumpable {π : Nucleotide → ℝ} {α β γ δ : ℝ} (hπ : IsPosDist π) (t : ℝ) :
     External.KemenySnell1976.IsLumpable (transition (lm2Rate π α β γ δ) t) classWS ∧
     External.KemenySnell1976.IsLumpable (transition (lm3Rate π α β γ δ) t) classMK ∧
     (∀ x c, External.KemenySnell1976.toBlock (transition (lm2Rate π α β γ δ) t) classWS x c =
@@ -368,8 +363,8 @@ private theorem lm1Exch_pos {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : I
   exact pos_of_mul_pos_right this (h.1.1 y).le
 
 /-- The uniform distribution is a positive distribution. -/
-theorem isPosDistribution_uniformFreq : IsPosDistribution uniformFreq :=
-  ⟨fun _ => by norm_num [uniformFreq], by rw [sum_nucleotide]; norm_num [uniformFreq]⟩
+theorem isPosDistribution_uniformFreq : IsPosDist uniformFreq :=
+  ⟨fun _ => by norm_num [uniformFreq], by rw [Nucleotide.sum_univ]; norm_num [uniformFreq]⟩
 
 /-- With equal frequencies, `Ω = 0`. -/
 private theorem lmOmega_uniformFreq : lmOmega uniformFreq = 0 := by
@@ -426,7 +421,7 @@ theorem lm1_params :
       mul_left_cancel₀ hC.ne' (by linear_combination -π A * r3 - π T * r2)
     have s := h.1.2
     have s' := h'.1.2
-    rw [sum_nucleotide] at s s'
+    rw [Nucleotide.sum_univ] at s s'
     have pA : π' A = π A := by linear_combination -(π' A) * s + π A * s' + r1 + r2 - r4
     have pG : π' G = π G := mul_left_cancel₀ hA.ne' (by linear_combination -r1 + π G * pA)
     have pC : π' C = π C := mul_left_cancel₀ hA.ne' (by linear_combination -r2 + π C * pA)
@@ -485,7 +480,7 @@ theorem lm23_params :
 private theorem isGTR_relabel {σ : Nucleotide → Nucleotide} (hσ : Function.Involutive σ)
     {π : Nucleotide → ℝ} {α β γ δ : ℝ} (h : IsLM1Param (π ∘ σ) α β γ δ) :
     IsGTR π (fun x y => lm1Rate (π ∘ σ) α β γ δ (σ x) (σ y)) := by
-  have hπ : IsPosDistribution π := by
+  have hπ : IsPosDist π := by
     have := isPosDistribution_comp hσ h.1
     rwa [Function.comp_assoc, hσ.comp_self, Function.comp_id] at this
   refine ⟨hπ, fun x y => lm1Exch (π ∘ σ) α β γ δ (σ x) (σ y), fun x y => lm1Exch_symm _ _ _ _ _ _ _,
@@ -538,7 +533,7 @@ theorem exists_isLM1_not_isTN93 :
 
 /-- F84 at a positive overall rate `μ` is TN93, with `α = μ λ`, `γ = μ λ (κ / π_R + 1)` and
 `δ = μ λ (κ / π_Y + 1)`; the normalization `λ` is positive, since `1 - ∑ π_x² > 0` and `κ ≥ 0`. -/
-private theorem f84_smul_isTN93 {π : Nucleotide → ℝ} {κ μ : ℝ} (hπ : IsPosDistribution π)
+private theorem f84_smul_isTN93 {π : Nucleotide → ℝ} {κ μ : ℝ} (hπ : IsPosDist π)
     (hκ : 0 ≤ κ) (hμ : 0 < μ) : IsTN93 π (μ • f84Rate π κ) := by
   have hR := piR_pos hπ
   have hY := piY_pos hπ
@@ -547,7 +542,7 @@ private theorem f84_smul_isTN93 {π : Nucleotide → ℝ} {κ μ : ℝ} (hπ : I
   have hC := hπ.1 C
   have hT := hπ.1 T
   have hs := hπ.2
-  rw [sum_nucleotide] at hs
+  rw [Nucleotide.sum_univ] at hs
   -- `1 - ∑ π_x² = 2 ∑_{x < y} π_x π_y > 0`, so the normalization `λ` is positive
   have h2 : 0 < 1 - π A ^ 2 - π G ^ 2 - π C ^ 2 - π T ^ 2 := by
     nlinarith [mul_pos hA hG, mul_pos hA hC, mul_pos hA hT, mul_pos hG hC, mul_pos hG hT,
@@ -591,7 +586,7 @@ theorem isLMi_of_isF81 {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleoti
   -- `β = 0`, `α = γ = δ = μ`: every off-diagonal rate of LM1 is `μ π_y`
   have hoff : ∀ (π : Nucleotide → ℝ) (x y : Nucleotide), x ≠ y → lm1Off π μ 0 μ μ x y = μ * π y :=
     fun π x y hxy => by cases x <;> cases y <;> simp_all [lm1Off, mul_comm]
-  have hpar : ∀ π, IsPosDistribution π → IsLM1Param π μ 0 μ μ := fun π hπ =>
+  have hpar : ∀ π, IsPosDist π → IsLM1Param π μ 0 μ μ := fun π hπ =>
     ⟨hπ, fun x y hxy => by rw [hoff π x y hxy]; exact mul_pos hμ (hπ.1 y)⟩
   refine ⟨⟨μ, 0, μ, μ, hpar π hπ, withDiagonal_congr fun x y hxy => (hoff π x y hxy).symm⟩,
     ⟨μ, 0, μ, μ, hpar _ (isPosDistribution_comp swapGT_involutive hπ), ?_⟩,

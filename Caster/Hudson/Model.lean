@@ -1,6 +1,10 @@
 module
 
-public import Wastral.Length.MSCTimes.Lineages
+public import Phylogenetics.MSC.Times.Basic
+public import Phylogenetics.Coalescent.Times.Kingman
+public import Wastral.Length.MSCTimes.Restrict
+public import Wastral.Length.MSCTimes.Induce
+public import Wastral.Length.MSCTimes.Valid
 public import Mathlib.Probability.ProductMeasure
 
 /-!
@@ -16,14 +20,15 @@ species tree `σ` on the finite set `X` of species, one lineage sampled per spec
 * **Sites** are `Fin k`. The breakpoint `b` lies between the sites `b` and `b + 1`; its
   recombination rate, in coalescent units, is `r b ≥ 0`.
 * **A lineage** (`Lineage`) carries its ancestral material, a set of sites, and for each site the
-  timed tree of that site below it (`Wastral.TimedTree`, on the species below it at that site).
+  timed tree of that site below it (`Phylogenetics.TimedTree`, on the species below it at that
+  site).
   The trees of the sites outside the material are not read.
 * **A state of a population** (`State`) is the list of its lineages and, for each site, the tree
   of that site if the site has found its most recent common ancestor (MRCA).
 * **The population of a cluster `A`** of `σ` is the branch above its node, from
-  `Wastral.speciesHeight σ A` to `Wastral.populationTop σ A` (`⊤` for the root), as in the
-  multispecies coalescent of `Wastral.mscLineages`. In it, events occur at the total rate
-  `rate r s`:
+  `Phylogenetics.speciesHeight σ A` to `Phylogenetics.populationTop σ A` (`⊤` for the root), as
+  in the multispecies coalescent of `Phylogenetics.mscLineages`. In it, events occur at the total
+  rate `rate r s`:
   * every pair of lineages coalesces at rate `1`. The new lineage carries the union of the
     materials; at a site carried by both, the two trees join at the current height; at a site
     carried by one, its tree is kept (`Lineage.coalesce`);
@@ -67,7 +72,7 @@ many events come before the top, `outPop` returns the state entering the populat
   along the process, each site is carried by at most `|X|` lineages, so there are at most `k |X|`
   lineages.
 * `Caster.Hudson.measurable_genealogy` (`Caster.Hudson.Measurable`): the clusters and heights of
-  the genealogies (`Wastral.TimedTree.profile`) are a measurable function of the sources.
+  the genealogies (`Phylogenetics.TimedTree.profile`) are a measurable function of the sources.
 * `Caster.Hudson.hudson_marginal` (`Caster.Hudson.Marginal`): the genealogy of each site has the
   law of the gene tree of the multispecies coalescent.
 -/

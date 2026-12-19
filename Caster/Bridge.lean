@@ -123,12 +123,12 @@ theorem toLibFreq_comp_swapGC (π : CasterChallenge.Nucleotide → ℝ) :
 
 /-- Positive frequencies summing to one remain so on the library's bases. -/
 theorem isPosDistribution_toLibFreq {π : CasterChallenge.Nucleotide → ℝ}
-    (hπ : CasterChallenge.IsPosDistribution π) : Phylogenetics.IsPosDistribution (toLibFreq π) :=
+    (hπ : CasterChallenge.IsPosDistribution π) : Phylogenetics.IsPosDist (toLibFreq π) :=
   ⟨fun x => hπ.1 _, by rw [← hπ.2, ← nucEquiv.symm.sum_comp]; rfl⟩
 
 /-- Positive frequencies summing to one on the library's bases remain so on the Challenge's. -/
 theorem isPosDistribution_comp {π : Phylogenetics.Nucleotide → ℝ}
-    (hπ : Phylogenetics.IsPosDistribution π) : CasterChallenge.IsPosDistribution (π ∘ nucEquiv) :=
+    (hπ : Phylogenetics.IsPosDist π) : CasterChallenge.IsPosDistribution (π ∘ nucEquiv) :=
   ⟨fun x => hπ.1 _, by rw [← hπ.2]; exact nucEquiv.sum_comp π⟩
 
 /-- A matrix of the Challenge, reindexed for the library. -/

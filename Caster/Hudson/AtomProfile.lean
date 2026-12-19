@@ -48,7 +48,7 @@ private theorem shapeMrca_spec {T : TimedTree X} (hT : T.Built) {S : Finset X}
     refine le_antisymm (Finset.inf_le (f := id) (mem_filter.2 hK)) ?_
     exact Finset.le_inf fun C hC => hsub C hC
   rw [hinf]
-  exact ⟨hK.1, TimedTree.mrcaHeight_eq_of ⟨K, hK.1, hK.2, rfl⟩ fun C hC hSC =>
+  exact ⟨hK.1, Phylogenetics.TimedTree.mrcaHeight_eq_of ⟨K, hK.1, hK.2, rfl⟩ fun C hC hSC =>
     hT.height_mono hK.1 hC (hsub C (mem_filter.2 ⟨hC, hSC⟩))⟩
 
 /-- **The path length between `x` and `y` read from a profile**: the increments of the integrals of
@@ -85,7 +85,7 @@ theorem profileDist_built (σ : SpeciesTree X) {ρ : MSCRateField X} (hρ0 : ∀
     rw [profile_height hC, h2]
   have hnn : ∀ C ∈ T.tree.clusters, C ≠ T.tree.leafSet → 0 ≤ mscSuLength σ ρ T C := by
     intro C hC hCr
-    have hle := hT.len_nonneg C (mem_erase.2 ⟨hCr, hC⟩)
+    have hle := Wastral.TimedTree.Built.len_nonneg hT C (mem_erase.2 ⟨hCr, hC⟩)
     simp only [TimedTree.toGeneTreeData, sub_nonneg] at hle
     exact intervalIntegral.integral_nonneg hle fun h _ => hρ0 _ _
   have hsplit : T.profile.1.2.filter (fun C => (x ∈ C ∧ y ∉ C) ∨ (y ∈ C ∧ x ∉ C)) =
@@ -113,8 +113,8 @@ theorem profileDist_built (σ : SpeciesTree X) {ρ : MSCRateField X} (hρ0 : ∀
         (lineageRateIntegral σ ρ y (T.mrcaHeight {y, x}) -
           lineageRateIntegral σ ρ y (T.height {y})) := by
     unfold profilePath
-    rw [pair_comm y x, hKh, ← hT.mrcaHeight_singleton hx, ← hT.mrcaHeight_singleton hy, hKxh,
-      hKyh]
+    rw [pair_comm y x, hKh, ← Wastral.TimedTree.Built.mrcaHeight_singleton hT hx,
+      ← Wastral.TimedTree.Built.mrcaHeight_singleton hT hy, hKxh, hKyh]
     simp only [show T.profile.1 = T.shape from rfl, profile_height hK, profile_height hKx,
       profile_height hKy]
   unfold profileDist

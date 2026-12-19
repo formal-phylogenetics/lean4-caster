@@ -169,13 +169,13 @@ variable [Nonempty X] (σ : SpeciesTree X) {r : ℕ → ℝ}
 private theorem measurable_enterObs (r : ℕ → ℝ) (i : Fin k) (A : Finset X) :
     Measurable (enterObs σ r i A) := by
   obtain ⟨x⟩ := ‹Nonempty X›
-  exact GoodForest.measurable_forestObs
+  exact Phylogenetics.GoodForest.measurable_forestObs
     ((goodState_enteringState_leavingState σ r x _ rfl).1.forest x i)
 
 private theorem measurable_leaveObs (r : ℕ → ℝ) (i : Fin k) (A : Finset X) :
     Measurable (leaveObs σ r i A) := by
   obtain ⟨x⟩ := ‹Nonempty X›
-  exact GoodForest.measurable_forestObs
+  exact Phylogenetics.GoodForest.measurable_forestObs
     ((goodState_enteringState_leavingState σ r x _ rfl).2.forest x i)
 
 /-- The clusters contained in the children of `A` are clusters properly contained in `A`, each in

@@ -53,7 +53,7 @@ theorem hudson_eq_singleton_of_complete {L : List (TimedTree X)} (hL : ValidFore
   have hnil : L.erase T = [] := by
     refine List.eq_nil_iff_forall_not_mem.2 fun T' hT' => ?_
     have hd := disjoint_leafSet_of_validForest_cons hv hT'
-    obtain ⟨x, hx⟩ := TimedTree.leafSet_nonempty T'.tree
+    obtain ⟨x, hx⟩ := GeneTree.leafSet_nonempty T'.tree
     exact Finset.disjoint_left.1 hd (hc ▸ mem_univ x) hx
   rw [hnil] at hp
   exact List.perm_singleton.1 hp
@@ -65,9 +65,9 @@ def siteTree (l : Lineage X k) (j : Fin k) : Option (TimedTree X) :=
   if j ∈ l.sites then some (l.tree j) else none
 
 private theorem siteTree_coalesce (u v : Lineage X k) (t : ℝ) (j : Fin k) :
-    (u.coalesce v t).siteTree j = joinOpt (u.siteTree j) (v.siteTree j) t := by
+    (u.coalesce v t).siteTree j = TimedTree.joinOpt (u.siteTree j) (v.siteTree j) t := by
   unfold siteTree coalesce
-  by_cases hu : j ∈ u.sites <;> by_cases hv : j ∈ v.sites <;> simp [hu, hv, joinOpt]
+  by_cases hu : j ∈ u.sites <;> by_cases hv : j ∈ v.sites <;> simp [hu, hv, TimedTree.joinOpt]
 
 private theorem siteTree_left_append_right (l : Lineage X k) (b : ℕ) (j : Fin k) :
     ((l.left b).siteTree j).toList ++ ((l.right b).siteTree j).toList = (l.siteTree j).toList := by
@@ -83,9 +83,9 @@ end Lineage
 
 /-- The taxa of a joined pair of optional trees. -/
 private theorem hudson_toList_joinOpt (a b : Option (TimedTree X)) (t : ℝ) :
-    (lineageTaxa (joinOpt a b t).toList).Perm (lineageTaxa (a.toList ++ b.toList)) := by
+    (lineageTaxa (TimedTree.joinOpt a b t).toList).Perm (lineageTaxa (a.toList ++ b.toList)) := by
   rcases a with _ | a <;> rcases b with _ | b <;>
-    simp [joinOpt, lineageTaxa, TimedTree.join, GeneTree.leaves]
+    simp [TimedTree.joinOpt, lineageTaxa, TimedTree.join, GeneTree.leaves]
 
 namespace State
 
@@ -124,11 +124,11 @@ theorem perm_forest_coalesce {s : State X k} {a b : ℕ} (hab : a < b) (hb : b <
     ((s.coalesce a b t).forest j).Perm
       ((((s.lins.eraseIdx b).eraseIdx a).filterMap (fun l => l.siteTree j) ++
         (s.found j).toList) ++
-        (joinOpt (s.lins[a].siteTree j) (s.lins[b].siteTree j) t).toList) := by
+        (TimedTree.joinOpt (s.lins[a].siteTree j) (s.lins[b].siteTree j) t).toList) := by
   rw [coalesce_eq hab hb, forest_eq]
   simp only [List.filterMap_append, List.filterMap_cons, List.filterMap_nil,
     Lineage.siteTree_coalesce]
-  rcases joinOpt (s.lins[a].siteTree j) (s.lins[b].siteTree j) t with _ | w
+  rcases TimedTree.joinOpt (s.lins[a].siteTree j) (s.lins[b].siteTree j) t with _ | w
   · simp
   · simp only [Option.toList_some, List.append_assoc]
     exact List.Perm.append_left _ List.perm_append_comm
@@ -158,13 +158,13 @@ theorem perm_forest_coalesce_of_none {s : State X k} {a b : ℕ} (hab : a < b)
   rcases h with h | h
   · rw [h]
     rcases s.lins[b].siteTree j with _ | v
-    · simp [joinOpt]
-    · simp only [joinOpt, Option.toList_some, Option.toList_none]
+    · simp [TimedTree.joinOpt]
+    · simp only [TimedTree.joinOpt, Option.toList_some, Option.toList_none]
       exact List.perm_append_comm
   · rw [h]
     rcases s.lins[a].siteTree j with _ | u
-    · simp [joinOpt]
-    · simp only [joinOpt, Option.toList_some, Option.toList_none]
+    · simp [TimedTree.joinOpt]
+    · simp only [TimedTree.joinOpt, Option.toList_some, Option.toList_none]
       exact List.perm_append_comm
 
 /-- The trees of a site of a list of lineages, the first lineage first. -/

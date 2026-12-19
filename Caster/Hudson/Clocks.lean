@@ -365,10 +365,10 @@ private theorem measurable_kStep [Nonempty X] (N : ℕ) (top : WithTop ℝ) (o :
     Measurable (kStep N top o) := by
   refine Measure.measurable_of_measurable_coe _ fun B hB => ?_
   simp_rw [kStep_apply N top o _ hB]
-  refine Measurable.ite ((measurableSet_coe_lt_top measurable_id top).inter
+  refine Measurable.ite ((Measurable.measurableSet_coe_lt measurable_id top).inter
     (MeasurableSet.const _)) ?_ measurable_const
   exact Measurable.div_const (Finset.measurable_sum _ fun P _ =>
-    measurable_kLaw_apply measurable_id (hudson_measurable_merge o P) top hB) _
+    measurable_kLaw_apply measurable_id (ForestObs.measurable_merge o P) top hB) _
 
 /-- `kLaw` is a measurable function of the height. -/
 private theorem measurable_kLaw_height [Nonempty X] (N : ℕ) (top : WithTop ℝ) (o : ForestObs X) :

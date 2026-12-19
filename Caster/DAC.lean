@@ -98,6 +98,7 @@ one (`Wastral.subsampleProb_card_lt_four_le`, `Wastral.subsampleProb_card_ge_le`
 @[expose] public noncomputable section
 
 open Finset Phylogenetics Phylogenetics.Nucleotide Wastral Filter Topology
+open PhyloAstral (place)
 open scoped Classical
 
 namespace Caster
@@ -308,7 +309,7 @@ private theorem dac_thm1 (hS : IsBinaryTree Sstar)
   intro L R P hR hP hn
   rw [search_rootedScore_eq, search_rootedScore_eq, quartetSupport_restrictWeight_congr hP]
   have hRu : ∀ s s', Displays R s → Displays R s' → s.taxa = s'.taxa → s = s' :=
-    fun _ _ h h' e => displays_eq_of_nested_or_disjoint hR.laminar h h' e
+    fun _ _ h h' e => Phylogenetics.displays_eq_of_nested_or_disjoint hR.laminar h h' e
   exact (quartetSupport_restrictWeight_lt
     (fun q hq h4 => exists_displays_of_isBinaryClusterTree hR hq h4) hRu
     (fun q _ h4 => hS.exists_displays h4)

@@ -242,7 +242,7 @@ private theorem Lineage.hasAtom_coalesce (u v : Lineage X 2) (t : ℝ) (a : Fin 
   unfold Lineage.HasAtom Lineage.coalesce
   simp only [mem_union]
   by_cases hu : atomSite a ∈ u.sites <;> by_cases hv : atomSite a ∈ v.sites
-  · simp only [hu, hv, ite_true, TimedTree.leafSet_join, mem_union, true_or, true_and]
+  · simp only [hu, hv, ite_true, Phylogenetics.TimedTree.leafSet_join, mem_union, true_or, true_and]
   · simp [hu, hv]
   · simp [hu, hv]
   · simp [hu, hv]
@@ -299,7 +299,7 @@ private theorem State.coalesce_facts (hs : s.Valid) (hC : C ≠ univ) (hcov : s.
         simp only at hi ⊢
         rw [mem_union] at hi
         by_cases hu : i ∈ s.lins[p].sites <;> by_cases hv : i ∈ s.lins[q].sites
-        · simp only [hu, hv, ite_true, TimedTree.leafSet_join]
+        · simp only [hu, hv, ite_true, Phylogenetics.TimedTree.leafSet_join]
           exact union_subset (hsub _ (List.getElem_mem hp) i hu)
             (hsub _ (List.getElem_mem hq) i hv)
         · simp only [hu, hv, ite_true, ite_false]

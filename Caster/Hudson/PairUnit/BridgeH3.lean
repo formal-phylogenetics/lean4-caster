@@ -174,7 +174,7 @@ moving from `x` into the class `c` is that of the lumped chain of Lemma 1 for th
 and `π` gives the classes the frequencies of `π'`, the two leaves of a tree with pendant lengths
 `ℓa`, `ℓb` fall in different classes with probability `2 π_R π_Y (1 - e^{-λ(ℓa + ℓb)})`. -/
 theorem sum_differ_two {κ : Nucleotide → Bool} {π π' : Nucleotide → ℝ}
-    {Q : Matrix Nucleotide Nucleotide ℝ} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {Q : Matrix Nucleotide Nucleotide ℝ} {α β : ℝ} (hπ' : IsPosDist π')
     (hlump : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hfreq : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c) (ℓa ℓb : ℝ) :
@@ -236,7 +236,7 @@ out (`treePatternProb_marginal`), leaving the tree on `a, b`, whose pendant leng
 theorem sum_treePatternProb_differ {Z : Type*} [Fintype Z] [DecidableEq Z]
     {H : Finset (Finset Z)} (hH : IsHierarchy H) (len : Finset Z → ℝ) {π : Nucleotide → ℝ}
     {Q : Matrix Nucleotide Nucleotide ℝ} (hQ : IsRateMatrix Q) (hπs : IsStationary π Q)
-    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDist π')
     (hlump : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hfreq : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c) {a b : Z} (hab : a ≠ b) :
@@ -549,7 +549,7 @@ theorem ae_genealogy_patternProb (σ : SpeciesTree X) {ρ : MSCRateField X}
     (hρ0 : ∀ D h, 0 ≤ ρ D h) (hρm : ∀ D, Measurable (ρ D)) {R : ℝ} (hR : 0 ≤ R)
     {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ} (hQ : IsRateMatrix Q)
     (hπs : IsStationary π Q) (hπ0 : ∀ x, 0 ≤ π x) (hπ1 : ∑ x, π x = 1)
-    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDist π')
     (hlump : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hfreq : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c) (e : Fin 4 ↪ X)
@@ -633,7 +633,7 @@ theorem gap_ge {σ : SpeciesTree X} {ρ : MSCRateField X} (hρ0 : ∀ D h, 0 ≤
     {e : Fin 4 ↪ X} {bal : Bool} (hs : QuartetShape σ e bal) {R : ℝ} (hR : 0 ≤ R)
     {π : Nucleotide → ℝ} {Q : Matrix Nucleotide Nucleotide ℝ} (hQ : IsRateMatrix Q)
     (hπs : IsStationary π Q) (hπ0 : ∀ x, 0 ≤ π x) (hπ1 : ∑ x, π x = 1)
-    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDistribution π')
+    {κ : Nucleotide → Bool} {π' : Nucleotide → ℝ} {α β : ℝ} (hπ' : IsPosDist π')
     (hlump : ∀ t x c, External.KemenySnell1976.toBlock (transition Q t) κ x c =
       transition (lumpedRate π' α β) t (κ x) c)
     (hfreq : ∀ c, ∑ x ∈ univ.filter (κ · = c), π x = lumpedFreq π' c)

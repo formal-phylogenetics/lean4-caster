@@ -19,7 +19,7 @@ field `r`, for every draw of the sources with nonnegative waiting times:
 
 @[expose] public noncomputable section
 
-open Finset MeasureTheory Phylogenetics Wastral Wastral.TimedTree
+open Finset MeasureTheory Phylogenetics Phylogenetics.TimedTree Wastral
 
 namespace Caster
 
@@ -38,9 +38,9 @@ theorem LeafHeights.join {σ : SpeciesTree X} {u v : TimedTree X} (hu : LeafHeig
   intro x hx
   rw [leafSet_join, mem_union] at hx
   rcases hx with hx | hx
-  · rw [height_join_of_mem_left s hd (singleton_mem_clusters hx)]
+  · rw [height_join_of_mem_left s hd (GeneTree.singleton_mem_clusters hx)]
     exact hu x hx
-  · rw [height_join_of_mem_right s hd (singleton_mem_clusters hx)]
+  · rw [height_join_of_mem_right s hd (GeneTree.singleton_mem_clusters hx)]
     exact hv x hx
 
 /-- **The lineages leaving a population keep their leaves at the heights of the species tree.** -/
@@ -81,7 +81,7 @@ theorem mscLineages_leafHeights (σ : SpeciesTree X) {ω : MSCSources X}
           ((childClusters σ.clusters A).toList.attach.flatMap fun B => B.1.toList) := by
         rw [lineageTaxa, List.flatMap_assoc]
         exact List.Perm.flatMap_left _ fun B _ =>
-          mscLineages_perm σ ω B.1 (mem_childClusters.1 (hch B)).1
+          (lineageTaxa_mscLineages_perm σ ω _ rfl (mem_childClusters.1 (hch B)).1).2
       refine ⟨fun T hT => ?_,
         (hperm.trans (perm_flatMap_childClusters σ hA2)).nodup_iff.2 (nodup_toList A)⟩
       obtain ⟨B, -, hTB⟩ := List.mem_flatMap.1 hT
@@ -103,7 +103,7 @@ theorem mscGeneTree_leafHeights (σ : SpeciesTree X) {ω : MSCSources X}
     (hw : ∀ A n, 0 ≤ ω.wait A n) (x : X) :
     (mscGeneTree σ ω).height {x} = speciesHeight σ {x} := by
   have hX := σ.nonempty_of_mem univ σ.univ_mem
-  have hperm := mscLineages_perm σ ω univ σ.univ_mem
+  have hperm := (lineageTaxa_mscLineages_perm σ ω _ rfl σ.univ_mem).2
   have hne : mscLineages σ ω univ ≠ [] := by
     intro h
     rw [h] at hperm
@@ -217,8 +217,9 @@ theorem pairLength_le_of_rate (σ : SpeciesTree X) {ω : MSCSources X}
     (mscSuGeneTree σ r (mscGeneTree σ ω)).pairLength {a, d} ≤ 2 * Real.pi * ε := by
   obtain ⟨hB, hl, hfit⟩ := mscGeneTree_spec σ hw
   have hloc := intervalIntegrable_lineage σ hrm hri
-  rw [hB.pairLength_eq had (by simp [hl]) (by simp [hl]) (mscSuGeneTree σ r (mscGeneTree σ ω)) rfl
-    (lineageRateIntegral σ r a) (lineageRateIntegral σ r d)
+  rw [Wastral.TimedTree.Built.pairLength_eq hB had (by simp [hl]) (by simp [hl])
+    (mscSuGeneTree σ r (mscGeneTree σ ω)) rfl (lineageRateIntegral σ r a)
+    (lineageRateIntegral σ r d)
     (fun C hC hCr hxC _ => mscSuLength_eq σ hB hfit r (hloc a) hC hCr hxC)
     (fun C hC hCr hyC _ => mscSuLength_eq σ hB hfit r (hloc d) hC hCr hyC)]
   unfold lineageRateIntegral

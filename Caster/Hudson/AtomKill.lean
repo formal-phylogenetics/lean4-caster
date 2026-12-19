@@ -385,7 +385,7 @@ theorem popSourceLaw_firstStep_lintegral [Nonempty X] {r : ℕ → ℝ} (hr : �
             ENNReal.ofReal Λ
         else B.indicator 1 φ₀) := funext fun w => hKB w B hB
     rw [e]
-    refine Measurable.ite (measurableSet_coe_lt_top (measurable_const_add t) top) ?_
+    refine Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add t) top) ?_
       measurable_const
     refine Measurable.div_const (Measurable.add ?_ ((hP ℝ _ hS0 B hB).const_mul _)) _
     exact hudson_measurable_list_sum _ _ fun p _ => (hP ℝ _ (hS p.1) B hB).const_mul _

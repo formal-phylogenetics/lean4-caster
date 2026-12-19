@@ -9,7 +9,7 @@ The process is built from the sources by countably many discrete choices (which 
 read from comparisons of the sources with finitely many thresholds) and by sums of waiting times.
 A random state is *good* (`GoodState`) when its discrete part (the materials of its lineages and
 the trees, without heights, of its sites) has measurable fibers and its heights are measurable, as
-the random forests of lean4-wastral (`Wastral.GoodForest`), site by site. Every step of a
+the random forests of `Phylogenetics` (`Phylogenetics.GoodForest`), site by site. Every step of a
 population keeps states good (`GoodState.stepPop`, `GoodState.runPop`, `GoodState.outPop`), and the
 forest of every site of a good state is a good forest (`GoodState.forest`).
 
@@ -78,13 +78,15 @@ private theorem hudson_goodForest_ite_nil {L : Ω → List (TimedTree X)} (hL : 
 /-- Filtering a good forest by a fixed mask keeps it good. -/
 private theorem hudson_goodForest_maskF (x : X) :
     ∀ (m : List Bool) {L : Ω → List (TimedTree X)}, GoodForest L → GoodForest fun ω => maskF m (L ω)
-  | [], L, _ => by simpa [maskF] using GoodForest.const (Ω := Ω) ([] : List (TimedTree X))
+  | [], L, _ => by
+    simpa [maskF] using Phylogenetics.GoodForest.const (Ω := Ω) ([] : List (TimedTree X))
   | b :: m, L, hL => by
     simp_rw [hudson_maskF_cons b m _ (TimedTree.leaf x 0)]
-    refine GoodForest.ite (p := fun ω => L ω = []) (hudson_goodForest_ite_nil hL)
-      (GoodForest.const _) (GoodForest.append ?_ (hudson_goodForest_maskF x m (hL.eraseIdx 0)))
+    refine Phylogenetics.GoodForest.ite (p := fun ω => L ω = []) (hudson_goodForest_ite_nil hL)
+      (Phylogenetics.GoodForest.const _)
+      (Phylogenetics.GoodForest.append ?_ (hudson_goodForest_maskF x m (hL.eraseIdx 0)))
     cases b
-    · simpa using GoodForest.const (Ω := Ω) ([] : List (TimedTree X))
+    · simpa using Phylogenetics.GoodForest.const (Ω := Ω) ([] : List (TimedTree X))
     · simpa using (hL.getD 0 x).singleton
 
 /-! ### Good states -/
@@ -129,16 +131,16 @@ private theorem measurableSet_sites_preimage (hS : GoodState S) (P : List (Finse
   measurableSet_preimage_of_countable_fibers hS.sites {b | P b}
 
 theorem const (st : State X k × ℝ) : GoodState fun _ : Ω => st :=
-  ⟨fun _ => MeasurableSet.const _, fun _ => GoodForest.const _, fun _ => GoodForest.const _,
-    measurable_const⟩
+  ⟨fun _ => MeasurableSet.const _, fun _ => Phylogenetics.GoodForest.const _,
+    fun _ => Phylogenetics.GoodForest.const _, measurable_const⟩
 
 /-- A state chosen among countably many good states along measurable fibers is good. -/
 theorem comp_countable {β : Type*} [Countable β] {N : Ω → β}
     (hN : ∀ b, MeasurableSet {ω | N ω = b}) {S : β → Ω → State X k × ℝ}
     (hS : ∀ b, GoodState (S b)) : GoodState fun ω => S (N ω) ω :=
   ⟨fun ms => measurableSet_of_countable_fibers hN fun b => (hS b).sites ms,
-    fun i => GoodForest.comp_countable hN fun b => (hS b).trees i,
-    fun i => GoodForest.comp_countable hN fun b => (hS b).found i,
+    fun i => Phylogenetics.GoodForest.comp_countable hN fun b => (hS b).trees i,
+    fun i => Phylogenetics.GoodForest.comp_countable hN fun b => (hS b).found i,
     measurable_of_countable_fibers hN fun b => (hS b).time⟩
 
 /-- An alternative along a measurable set between two good states is good. -/
@@ -246,8 +248,8 @@ theorem coalesce (hS : GoodState S) (x : X) (a b : ℕ) {τ : Ω → ℝ} (hτ :
       simp only [Lineage.coalesce, hudson_getD_tree]
       split_ifs <;> rfl
     simp_rw [e]
-    exact GoodForest.ite (hS.measurableSet_mem_sites a x i)
-      (GoodForest.ite (hS.measurableSet_mem_sites b x i) hj.singleton
+    exact Phylogenetics.GoodForest.ite (hS.measurableSet_mem_sites a x i)
+      (Phylogenetics.GoodForest.ite (hS.measurableSet_mem_sites b x i) hj.singleton
         ((hS.trees i).getD a x).singleton) ((hS.trees i).getD b x).singleton
 
 /-- **A recombination** of a fixed position keeps states good. -/
@@ -388,18 +390,20 @@ theorem settle (hS : GoodState S) (x : X) : GoodState fun ω => ((S ω).1.settle
         (fun p => decide (settleShape p).1.Nonempty) = m} := fun m =>
       hS.measurableSet_shape_preimage fun b =>
         b.map (fun p => decide (settleShape p).1.Nonempty) = m
-    exact GoodForest.comp_countable hN fun m => hudson_goodForest_maskF x m (hS.trees i)
+    exact Phylogenetics.GoodForest.comp_countable hN fun m =>
+      hudson_goodForest_maskF x m (hS.trees i)
   · simp_rw [hfound]
     have hN : ∀ m : List Bool, MeasurableSet {ω | ((S ω).1.lins.map Lineage.shape).map
         (fun p => decide (i ∈ p.1 ∧ (p.2 i).leafSet = univ)) = m} := fun m =>
       hS.measurableSet_shape_preimage fun b =>
         b.map (fun p => decide (i ∈ p.1 ∧ (p.2 i).leafSet = univ)) = m
-    refine GoodForest.comp_countable hN (L := fun m ω =>
+    refine Phylogenetics.GoodForest.comp_countable hN (L := fun m ω =>
       if maskF m ((S ω).1.lins.map fun l => l.tree i) = [] then ((S ω).1.found i).toList
       else [(maskF m ((S ω).1.lins.map fun l => l.tree i)).getD 0 (TimedTree.leaf x 0)])
       fun m => ?_
     have hm := hudson_goodForest_maskF x m (hS.trees i)
-    exact GoodForest.ite (hudson_goodForest_ite_nil hm) (hS.found i) (hm.getD 0 x).singleton
+    exact Phylogenetics.GoodForest.ite (hudson_goodForest_ite_nil hm) (hS.found i)
+      (hm.getD 0 x).singleton
 
 end GoodState
 
@@ -490,7 +494,7 @@ theorem stepPop (hS : GoodState S) (x : X) (r : ℕ → ℝ) (top : WithTop ℝ)
     rw [rate_eq, events_eq]
   have hcond : ∀ ms : List (Finset (Fin k)), MeasurableSet {ω | 0 < R ms ∧
       (((S ω).2 + (P ω).1 / R ms : ℝ) : WithTop ℝ) < top} := fun ms =>
-    (MeasurableSet.const _).inter (measurableSet_coe_lt_top
+    (MeasurableSet.const _).inter (Measurable.measurableSet_coe_lt
       (hS.time.add ((measurable_fst.comp hP).div_const _)) top)
   constructor
   · simp_rw [hstep]
@@ -618,8 +622,8 @@ theorem forest (hS : GoodState S) (x : X) (j : Fin k) :
     rw [State.forest_eq, List.map_map]
     exact congrArg (· ++ _) (hudson_filterMap_eq_maskF' s.lins (fun l => j ∈ l.sites) _)
   simp_rw [e]
-  refine GoodForest.append ?_ (hS.found j)
-  exact GoodForest.comp_countable (N := fun ω => ((S ω).1.lins.map Lineage.sites).map
+  refine Phylogenetics.GoodForest.append ?_ (hS.found j)
+  exact Phylogenetics.GoodForest.comp_countable (N := fun ω => ((S ω).1.lins.map Lineage.sites).map
     fun m => decide (j ∈ m)) (fun m => hS.measurableSet_sites_preimage fun ms =>
       ms.map (fun m => decide (j ∈ m)) = m) fun m => hudson_goodForest_maskF x m (hS.trees j)
 
@@ -643,7 +647,8 @@ theorem append {S₁ S₂ : Ω → State X k × ℝ} (h₁ : GoodState S₁) (h�
       simp only [State.append]
       rcases (S₁ ω).1.found i <;> rfl
     simp_rw [e]
-    exact GoodForest.ite (hudson_goodForest_ite_nil (h₁.found i)) (h₂.found i) (h₁.found i)
+    exact Phylogenetics.GoodForest.ite (hudson_goodForest_ite_nil (h₁.found i)) (h₂.found i)
+      (h₁.found i)
 
 end GoodState
 
@@ -756,12 +761,12 @@ theorem measurable_genealogy :
     simp only [genealogy, N]
     split_ifs <;> simp only [profileOfObs_forestObs]
   simp_rw [e]
-  refine measurable_profileOfObs.comp (GoodForest.measurable_forestObs
-    (GoodForest.comp_countable hN (L := fun b η => match b with
+  refine measurable_profileOfObs.comp (Phylogenetics.GoodForest.measurable_forestObs
+    (Phylogenetics.GoodForest.comp_countable hN (L := fun b η => match b with
       | some n => [((rootRun (k := k) σ r η n).1.found j).getD (defaultTree σ)]
       | none => [defaultTree σ]) fun b => ?_))
   rcases b with _ | n
-  · exact GoodForest.const _
+  · exact Phylogenetics.GoodForest.const _
   · have hf := (goodState_rootRun σ r x n).found j
     have e2 : ∀ η, [((rootRun (k := k) σ r η n).1.found j).getD (defaultTree σ)] =
         if ((rootRun (k := k) σ r η n).1.found j).toList = [] then [defaultTree σ]
@@ -769,7 +774,8 @@ theorem measurable_genealogy :
       intro η
       rcases (rootRun (k := k) σ r η n).1.found j <;> rfl
     simp_rw [e2]
-    exact GoodForest.ite (hudson_goodForest_ite_nil hf) (GoodForest.const _) hf
+    exact Phylogenetics.GoodForest.ite (hudson_goodForest_ite_nil hf)
+      (Phylogenetics.GoodForest.const _) hf
 
 end SpeciesTree
 

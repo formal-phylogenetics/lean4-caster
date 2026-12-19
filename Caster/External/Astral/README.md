@@ -3,7 +3,7 @@
 The four-taxon theorem of the multispecies coalescent, which Zhang, Nielsen, Mirarab (2025) state as
 the fact CASTER is built on ("for any four species (a quartet), the most likely gene tree is the
 species tree under the multi-species coalescent", refs. 35-38). The repository lean4-astral
-(Mirarab et al. 2014, Bioinformatics 30, i541-i548) proves it as [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/7653289da44010a21c215befe2d715092b89b957/Astral/Approach/Coalescent.lean#L288) (its row
+(Mirarab et al. 2014, Bioinformatics 30, i541-i548) proves it as [`Astral.quartet_prob_lt`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Coalescent.lean#L288) (its row
 `thm2:quartet`), from Degnan's four-taxon computation and Lemma 5 of Allman, Degnan, Rhodes 2011.
 
 | Lean | Statement | Proof |

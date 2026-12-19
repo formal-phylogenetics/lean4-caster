@@ -87,6 +87,7 @@ PRIVATE = ('notes',)
 LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
+    'PhyloAstral': 'https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/',
     'Astral': 'https://github.com/formal-phylogenetics/lean4-astral/blob/',
     'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
     'Wastral': 'https://github.com/formal-phylogenetics/lean4-wastral/blob/',

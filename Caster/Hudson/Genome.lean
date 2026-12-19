@@ -35,7 +35,7 @@ parameters and the pattern of one gene of Theorem 1.
 * `hudsonGenomeLaw_pair_le`: if the clusters and heights of the genealogies of two sites are within
   `ε` of independence on every measurable set, so are the data of the two sites.
 * `siteLaw_eq_profileSiteLaw`, `measurable_profileSiteLaw`: `siteLaw` reads only the clusters and
-  heights of the genealogy (`Wastral.TimedTree.profile`), measurably.
+  heights of the genealogy (`Phylogenetics.TimedTree.profile`), measurably.
 
 ## Proofs
 
@@ -88,7 +88,7 @@ def hudsonGenomeLaw (σ : SpeciesTree X) (r : ℕ → ℝ) (ν : Measure Ω') (�
 
 /-! ### The law of a site from the profile of its genealogy -/
 
-/-- The clusters and heights of a timed tree (`Wastral.TimedTree.profile`): its taxa and its
+/-- The clusters and heights of a timed tree (`Phylogenetics.TimedTree.profile`): its taxa and its
 clusters, and the height of each cluster. -/
 abbrev TreeProfile (X : Type*) : Type _ := (Finset X × Finset (Finset X)) × (Finset X → ℝ)
 

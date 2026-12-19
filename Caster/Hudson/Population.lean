@@ -88,7 +88,7 @@ theorem measurable_evObs [Nonempty X] (hS : GoodState S) (r : ℕ → ℝ) (top 
     exact (MeasurableSet.iInter fun m => hle n m).inter (MeasurableSet.biInter (Set.to_countable _)
       fun i _ => (MeasurableSet.iInter fun m => hle i m).compl)
   exact measurable_of_countable_fibers hN fun n =>
-    GoodForest.measurable_forestObs ((hrun n).forest x j)
+    Phylogenetics.GoodForest.measurable_forestObs ((hrun n).forest x j)
 
 end GoodState
 
@@ -175,7 +175,7 @@ theorem popSourceLaw_evObs [Nonempty X] {r : ℕ → ℝ} (hr : ∀ b, 0 ≤ r b
       ((events r st.1).map fun p => ENNReal.ofReal p.2 *
         H ((st.1.apply p.1 (st.2 + w)).settle, st.2 + w)).sum / ENNReal.ofReal lam
       else B.indicator 1 (forestObs (st.1.forest j)) := by
-    refine Measurable.ite (measurableSet_coe_lt_top (measurable_const_add _) top) ?_
+    refine Measurable.ite (Measurable.measurableSet_coe_lt (measurable_const_add _) top) ?_
       measurable_const
     refine Measurable.div_const (hudson_measurable_list_sum _ _ fun p _ => ?_) _
     exact (hnext p.1).const_mul _

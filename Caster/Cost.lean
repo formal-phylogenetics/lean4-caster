@@ -55,6 +55,7 @@ counts for any rule of ordering the children.
 @[expose] public noncomputable section
 
 open Finset Phylogenetics Wastral
+open PhyloAstral (place placements mem_place)
 open scoped Classical
 
 namespace Caster

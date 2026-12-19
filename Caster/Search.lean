@@ -74,6 +74,7 @@ with Algorithm 2 over all their tripartitions.
 
 open Finset MeasureTheory ProbabilityTheory Filter Topology Phylogenetics Phylogenetics.Nucleotide
   Wastral
+open PhyloAstral (place placements restrictWeight restrictWeight_univ)
 open scoped Classical
 
 namespace Caster
@@ -196,7 +197,7 @@ theorem search_isWeightTable_finalTable {ι : Type*} [Fintype ι] {w : ι → α
   split_ifs at ht with h
   · obtain ⟨i, -, -, -, -, -, -, h12, h13, h23, -⟩ := h
     rw [← Option.some.inj ht, tripWeight_eq_tripartitionWeight hw M h12 h13 h23,
-      search_restrictWeight_univ]
+      restrictWeight_univ]
 
 /-- A node `U` with child `A` of a rooted binary tree `O` on all the species but `a`, whose
 clusters are sides of splits of `T`, gives the node tripartition `(A|U - A|Uᶜ)` of `T`. -/
@@ -267,7 +268,7 @@ theorem alg2_optimal {ι : Type*} [Fintype ι] {w : ι → α → α → α → 
   have h1 := hv'.value_eq_treeWeight hW
   have h2 := hT.value_eq_treeWeight hW
   have h3 := hmax _ _ hv'
-  rw [search_restrictWeight_univ] at h1 h2
+  rw [restrictWeight_univ] at h1 h2
   have e1 := search_two_mul_quartetSupport_join (fun s => ∑ j, quartetWeight (w j) s (M j)) hO'
   have e2 := search_two_mul_quartetSupport_join (fun s => ∑ j, quartetWeight (w j) s (M j)) hbinO
   rw [search_casterScore_eq, search_casterScore_eq]
@@ -360,7 +361,7 @@ private def omW (a b c d : Fin 5) : ℤ := ∑ j : Fin 4, omJC (omM j a) (omM j 
 /-- `omW a b c d` is twice the summed JC69 weight of the quartet tree `ab|cd`. -/
 private theorem two_mul_omWeight (a b c d : Fin 5) (h : ({a, b, c, d} : Finset (Fin 5)).card = 4) :
     2 * ∑ j, quartetWeight jcWeight (quartetTree a b c d h) (omM j) = (omW a b c d : ℝ) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hnd : [a, b, c, d].Nodup := by simp [hab, hac, had, hbc, hbd, hcd]
   rw [mul_sum, omW]
   push_cast
@@ -534,7 +535,7 @@ theorem search_unroot_eq_of_agrees {R Sstar : Finset (Finset X)}
     unroot R = Sstar := by
   have hO : IsUnrootedTree (unroot R) := ⟨_, hR.isHierarchy, rfl⟩
   have hd : ∀ s, Displays (unroot R) s ↔ Displays Sstar s :=
-    fun s => displays_unroot_iff.trans (h s (subset_univ _))
+    fun s => Phylogenetics.displays_unroot_iff.trans (h s (subset_univ _))
   exact Subset.antisymm (subset_of_forall_displays hS.isUnrootedTree hO fun s h => (hd s).1 h)
     (subset_of_forall_displays hO hS.isUnrootedTree fun s h => (hd s).2 h)
 
@@ -542,7 +543,7 @@ theorem search_unroot_eq_of_agrees {R Sstar : Finset (Finset X)}
 theorem search_casterScore_unroot {ι : Type*} [Fintype ι] (w : ι → α → α → α → α → ℝ)
     (M : ι → X → α) (H : Finset (Finset X)) :
     casterScore w M (unroot H) = rootedScore w M univ H := by
-  simp only [casterScore, rootedScore, search_restrictWeight_univ, quartetSupport_unroot]
+  simp only [casterScore, rootedScore, restrictWeight_univ, Phylogenetics.quartetSupport_unroot]
 
 /-- **The search on the event of Theorem 1** (the deterministic part of Theorem 2): under the
 hypothesis of `search_isGreedyRun_agrees`, every greedy run on all the species builds `S*`, and
@@ -570,7 +571,7 @@ theorem search_eq_of_thm1 {ι : Type*} [Fintype ι] {w : ι → α → α → α
   obtain ⟨v, hT, -⟩ := hO.spec
   have hH := search_isBinaryClusterTree_join hT.isBinaryClusterTree
   obtain ⟨H₀, hH₀, he₀⟩ := hS.exists_isBinaryClusterTree (𝒞 := univ) (subset_univ _)
-  have hag₀ : Agrees H₀ univ Sstar := fun s _ => by rw [← he₀, displays_unroot_iff]
+  have hag₀ : Agrees H₀ univ Sstar := fun s _ => by rw [← he₀, Phylogenetics.displays_unroot_iff]
   by_contra hne
   have hlt := hthm1 univ _ H₀ hH hag₀ fun h => hne (search_unroot_eq_of_agrees hH hS h)
   rw [← he₀, search_casterScore_unroot, search_casterScore_unroot] at hle

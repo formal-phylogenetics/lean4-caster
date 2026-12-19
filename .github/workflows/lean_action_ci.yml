@@ -25,7 +25,7 @@ jobs:
       # imports; the audit reads all of them (lean4-phylogenetics, docs/CONVENTIONS.md, Section 3),
       # and the documentation links to them.
       - name: Build the libraries that the audit reads
-        run: lake build Phylogenetics PhyloSpeciesTree Allman2011 Astral Wastral Complexity
+        run: lake build Phylogenetics PhyloSpeciesTree PhyloAstral Allman2011 Astral Wastral Complexity
       # The audit sees a module's proofs only through its own `import all` line: every module of
       # Caster/ (Basic/, External/ and the paper's library), the paper's Solution in palomar/, and
       # every module of the required libraries, but not the Challenge. scripts/gen_audit.py
